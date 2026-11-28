@@ -1,0 +1,37 @@
+# Pendências
+
+Cada arquivo é uma decisão. Todas foram decididas em 28/11/2026; novas dúvidas viram novos arquivos (P30 em diante). Ao decidir: preencha "Decisão", mude o status para **Decidido**, atualize esta tabela e `docs/SPEC.md`.
+
+**Bloqueia o banco** = precisa ser resolvida antes das migrations.
+
+| ID | Tema | Bloqueia o banco | Status |
+|---|---|---|---|
+| P01 | Status NAO_ATUALIZADO | Sim | Decidido |
+| P02 | Acesso do barbeiro ao sistema | Não | Decidido |
+| P03 | Estado "cancelamento agendado" da assinatura | Não mais | Decidido |
+| P04 | Regra do "qualquer um" | Não | Decidido |
+| P05 | Campo "para quem" no agendamento | Não mais | Decidido (simultâneos adiados) |
+| P06 | Duração do plano em meses | Sim | Decidido |
+| P07 | Uma assinatura ativa por cliente | Sim | Decidido |
+| P08 | Contas de desenvolvedor e quem paga | Não | Decidido (revisto em 28/11: Hostinger) |
+| P09 | Assinantes existentes na virada | Não | Decidido |
+| P10 | Papéis LGPD e canal dos titulares | Não | Decidido (revisto em 28/11: Hostinger São Paulo) |
+| P11 | Lembrete para cliente sem app | Não | Decidido |
+| P12 | Mudanças de cadastro com agenda futura | Não | Decidido |
+| P13 | Regras de encaixe pelo painel | Não | Decidido |
+| P14 | Barbeiro em mais de uma unidade | Sim | Decidido |
+| P15 | Múltiplos pagamentos, desconto, gorjeta, correção | Sim | Decidido |
+| P16 | Visões de faturamento | Não | Decidido |
+| P17 | Produtos e fechamento de caixa | Não | Decidido |
+| P18 | Sessão, tokens e 2FA | Não | Decidido |
+| P19 | Proteção e parâmetros do SMS | Não | Decidido |
+| P20 | WhatsApp como canal | Não | Decidido |
+| P21 | Jobs com mais de uma instância | Não | Decidido (revisto em 28/11: heartbeat) |
+| P22 | Versionamento da API e do app | Não | Decidido |
+| P23 | Números de infraestrutura | Não | Decidido (revisto em 28/11: VPS + pgBackRest) |
+| P24 | Plano de virada | Não | Decidido |
+| P25 | Critérios de aceite | Não | Decidido |
+| P26 | Campos e tabelas novos do modelo | Sim | Decidido |
+| P27 | Permissões do painel: relatórios da atendente e equipe | Não | Decidido |
+| P28 | Motivo obrigatório na correção de pagamento e autor na auditoria | Sim | Decidido |
+| P29 | Pagamento na contratação e na renovação; limite de renovação antecipada | Não | Decidido |

@@ -1,0 +1,47 @@
+# Padrões de testes
+
+## Princípios
+- A SPEC é testável: cada regra de negócio tem ao menos um teste com o nome da regra.
+- Testes de banco rodam em **PostgreSQL real** (Testcontainers, PostgreSQL 18, a mesma versão da VPS), nunca H2: locks, restrições de exclusão, índices únicos parciais, `CHECK` e `UPDATE` condicional só valem no banco real.
+- Sem meta de cobertura em porcentagem. A cobertura obrigatória é a lista abaixo.
+- Teste quebrado na `main` é prioridade sobre qualquer funcionalidade nova.
+
+## API
+| Tipo | Ferramenta | Escopo |
+|---|---|---|
+| Unidade | JUnit 5 + AssertJ | Funções puras e entidades: cálculo de ciclo, transições de status, regra do "qualquer um", valor devido |
+| Integração | `@SpringBootTest` + Testcontainers (container reutilizado entre classes) | Casos de uso com banco, autorização, migrations |
+| Web | `@WebMvcTest` / MockMvc | Contrato HTTP: status, `codigo` do erro, validação |
+| Arquitetura | Spring Modulith `verify()` + ArchUnit | Fronteiras de módulo, camadas, proibição de `now()` sem `Clock` |
+
+- Nome do teste em português, descrevendo o comportamento: `deveDevolverCreditoQuandoCanceladoDentroDoPrazo()`. Estrutura dado / quando / então.
+- Relógio fixo (`Clock.fixed(...)` em São Paulo) em todo teste que envolve tempo.
+- Dados de teste por *builders* (`umAgendamento().doBarbeiro(b).em("2026-12-01T10:00")`), não por SQL solto.
+
+### Obrigatórios (CLAUDE.md e critérios de aceite da P25)
+- **Concorrência**: 20 requisições simultâneas para o mesmo barbeiro e horário → exatamente 1 sucesso (critério 3). Idem para a mesma conta com barbeiros diferentes (critério 24) e para duas contratações simultâneas (critério 22). Implementação com `ExecutorService` + `CountDownLatch`, cada thread com a própria transação.
+- **Restrições do banco**: inserção direta pelo repositório (sem o caso de uso) de agendamento sobreposto do barbeiro, da conta e de ciclo sobreposto → violação de exclusão traduzida para o `codigo` certo; segunda assinatura ativa e segundo pagamento válido → violação de índice único.
+- **Idempotência** ([ADR-0012](../adr/0012-idempotencia.md)):
+  - cancelamento concorrente (10 threads) → 1 devolução de crédito e 1 auditoria; os demais recebem 200 com o mesmo estado;
+  - renovação duplicada com o mesmo `numeroCiclo` → 1 ciclo; `numeroCiclo` errado → `CICLO_DIVERGENTE`;
+  - mesma `Idempotency-Key` repetida (inclusive em paralelo) → 1 recurso e a mesma resposta; outro corpo → `CHAVE_IDEMPOTENCIA_REUTILIZADA`; tentativa que falhou não grava a chave;
+  - job de `NAO_ATUALIZADO` e de expiração concorrendo com a ação manual → o estado final é o da ação, e o job não falha;
+  - realocação com prévia divergente → nada aplicado e `CONFIRMACAO_NECESSARIA` com a lista nova;
+  - evento reprocessado → 1 notificação e 1 push; o mesmo agendamento redistribuído duas vezes → 2 avisos.
+- **Sessão**: refresh em paralelo dentro da janela de 30 s → as duas sessões continuam válidas; reutilização fora da janela → família revogada ([ADR-0013](../adr/0013-autenticacao.md)).
+- **Crédito**: reserva na criação, devolução dentro do prazo, não devolução fora do prazo, falta consome, cancelamento pela barbearia devolve, `NAO_ATUALIZADO` mantém reservado, ilimitado respeita o máximo de futuros.
+- **Ciclo**: 31/01 → 28/02 → 31/03 → 30/04; 29/02 em ano bissexto; atendimento no dia `fim` não coberto; renovação antecipada começa no fim do ciclo atual.
+- **Autorização**: para cada rota, perfil errado → 403 e objeto de outro cliente → 404; contratação, renovação e cancelamento só ADMIN.
+- **Realocação**: redistribuição mantém preço e crédito, notifica e deixa sem barbeiro o que não couber.
+- **Pagamento**: um válido por agendamento; anulado libera novo; correção sem motivo → 400 `VALIDACAO`; correção e anulação gravam na auditoria o `usuario_id` do autenticado (mesmo que o corpo traga outro id) e o motivo (P28).
+- **Jobs**: idempotentes (rodar duas vezes não duplica lembrete nem expiração) e com recuperação de execução perdida. Com relógio fixo, o job fica "parado" por várias janelas (ex.: 6 h sem rodar) e depois roda uma vez: todos os pendentes do período são tratados (`NAO_ATUALIZADO`, expirações, lembretes ainda no futuro, avisos de vencimento), e nada que já passou do prazo gera lembrete. Avisos de vencimento não saem fora das 08:00 às 20:00. Uma linha com erro não impede as outras do lote.
+- **Logs**: nenhum telefone ou token nos logs dos testes de integração.
+
+## Fronts
+- Vitest / Jest + Testing Library para componentes e hooks com lógica; MSW para a rede.
+- E2E (depois do primeiro incremento): Playwright no painel para os fluxos de agenda e pagamento; Maestro no app para cadastro e agendamento.
+
+## Execução
+- API: `./mvnw verify` (unidade + integração + arquitetura + Spotless).
+- Fronts: `pnpm -r lint typecheck test`.
+- O CI roda tudo em todo PR; nada é integrado com teste vermelho.

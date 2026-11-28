@@ -1,0 +1,106 @@
+# Padrões da API (Java / Spring Boot)
+
+Complementa a [arquitetura](../ARQUITETURA.md). Em caso de dúvida, a regra mais simples que respeite a SPEC vence.
+
+## Projeto
+- Java 21, Spring Boot 4, Maven com Maven Wrapper (`./mvnw`). Pacote raiz `com.bladeflow`.
+- Um módulo de negócio = um pacote de primeiro nível (`com.bladeflow.agenda`). Teste `ModularidadeTest` com `ApplicationModules.of(BladeflowApplication.class).verify()`.
+- Formatação automática: Spotless com google-java-format (estilo AOSP, 4 espaços). `./mvnw spotless:apply` antes do commit; o CI roda `spotless:check`.
+- Análise: ArchUnit para as regras abaixo; avisos do compilador tratados como erro (`-Werror` com `-Xlint:all`, exceto `processing` e `serial`).
+
+## Idioma e nomes
+- **Domínio em português, termos técnicos em inglês**: `Agendamento`, `CicloAssinatura`, `cancelar()`, `AgendamentoController`, `AgendamentoRepository`. Eventos são records nomeados pelo fato no particípio, sem sufixo: `AgendamentoCriado`, `AssinaturaRenovada`.
+- Sem acento em identificadores (`Notificacao`, `situacao`). Comentários e mensagens em português, com acento.
+- Casos de uso: verbo no infinitivo + objeto: `CriarAgendamento`, `CancelarAgendamento`, `RealocarBarbeiro`. Uma classe por caso de uso com um método público `executar(...)`.
+- DTOs: `<Acao><Recurso>Request` / `<Recurso>Response` (ex.: `CriarAgendamentoRequest`, `AgendamentoResponse`). Sempre `record`.
+
+## Camadas
+| Camada | Pode | Não pode |
+|---|---|---|
+| `api` (controller) | Validar a entrada (`@Valid`), chamar **um** caso de uso, mapear para o Response | Regra de negócio, `@Transactional`, acessar repository |
+| `aplicacao` (caso de uso) | `@Transactional`, `@PreAuthorize`, orquestrar entidades, repositories e APIs de outros módulos, gravar auditoria, publicar evento | Conhecer HTTP (`HttpServletRequest`, `ResponseEntity`) |
+| `dominio` | Entidades JPA com regras e transições de estado (`agendamento.cancelar(motivo, origem, quem, agora)`), enums, exceções de negócio | Chamar repository, serviço ou relógio do sistema (recebe `Instant agora` por parâmetro) |
+| `infra` | Repositories Spring Data, consultas nativas (locks, `UPDATE` condicional), clientes HTTP externos | Regra de negócio |
+
+- A API pública de um módulo fica no pacote raiz dele (`agenda/AgendaApi.java` + tipos), com o mínimo necessário. Subpacotes são internos.
+- Entidade JPA nunca sai do módulo nem aparece em Response; outros módulos recebem ids ou records.
+- Mapeamento manual (método estático `AgendamentoResponse.de(agendamento)`); sem MapStruct.
+
+## Persistência
+- `spring.jpa.open-in-view=false`; `ddl-auto=validate` (o esquema vem só do Flyway).
+- Associações `@ManyToOne(fetch = LAZY)`; sem `@OneToMany` bidirecional, exceto agregado claro (`Agendamento` → `AgendamentoItem`, com `cascade = ALL, orphanRemoval = true`).
+- Locks e operações de concorrência são **consultas explícitas** e nomeadas no repository:
+  ```java
+  @Query(value = "SELECT id FROM barbeiro WHERE id IN (:ids) ORDER BY id FOR UPDATE", nativeQuery = true)
+  List<Long> travarBarbeiros(@Param("ids") Collection<Long> ids);
+
+  @Modifying
+  @Query(value = """
+      UPDATE saldo_ciclo SET quantidade_usada = quantidade_usada + 1
+      WHERE id = :id AND (quantidade_total IS NULL OR quantidade_usada < quantidade_total)
+      """, nativeQuery = true)
+  int consumirCredito(@Param("id") long id);
+  ```
+- Sem `@Version`/lock otimista nas regras da SPEC 6.2: o caminho decidido é o lock pessimista, com as restrições de exclusão como garantia final ([ADR-0011](../adr/0011-postgresql-e-invariantes-no-banco.md)).
+- **Transições de estado por `UPDATE` condicional** ([ADR-0012](../adr/0012-idempotencia.md)): o repository expõe `int cancelar(id, ..., Collection<Status> esperados)`; o caso de uso só devolve crédito, audita e publica evento se o retorno for 1. Se for 0, relê: no estado de destino → devolve o estado atual (200); em outro estado → `STATUS_INVALIDO`.
+- Violações de restrição (`23P01` exclusão, `23505` único) são traduzidas pelo nome da restrição para o `codigo` 409 correspondente, num único tradutor em `compartilhado`.
+- Leitura: métodos `@Transactional(readOnly = true)`; projeções em record para listas e relatórios.
+
+## Tempo e dinheiro
+- `Clock` injetado (bean em `compartilhado`); proibido `Instant.now()`, `LocalDate.now()`, `LocalDateTime` em entidade (ArchUnit).
+- `Instant` para momentos, `LocalDate` para datas civis, `LocalTime` para horas de parede. Conversões só via `Fuso.SAO_PAULO`.
+- Cálculo de ciclo numa função pura: `Ciclos.fim(dataBase, numero, duracaoMeses)` (SPEC 4.4), com testes de borda (31/01, 29/02, 31/12).
+- `BigDecimal` com `Dinheiro.de("59.90")`; nunca `new BigDecimal(double)`; comparar com `compareTo`, não `equals`.
+
+## REST
+- Base `/v1`. Recursos no plural, em português: `/v1/agendamentos`, `/v1/assinaturas/{id}/renovacao`.
+- Ações que não são CRUD viram sub-recurso com `POST`: `POST /v1/agendamentos/{id}/cancelamento`, `POST /v1/barbeiros/{id}/realocacao` (com `GET .../realocacao/previa`).
+- JSON em camelCase; datas e horas como em [ARQUITETURA 4](../ARQUITETURA.md#tempo-adr-0004); dinheiro como string.
+- Listas paginadas: `?pagina=0&tamanho=20` (máx. 100) → `{ "itens": [...], "pagina": 0, "tamanho": 20, "total": 134 }`.
+- `POST` que cria devolve `201` com o recurso.
+- **`Idempotency-Key`** (UUID, opcional) em `POST /v1/agendamentos`, `POST /v1/agendamentos/{id}/pagamentos`, `POST /v1/assinaturas` e `POST /v1/assinaturas/{id}/renovacao` ([ADR-0012](../adr/0012-idempotencia.md)):
+  - O caso de uso chama `Idempotencia.executar(usuarioId, chave, operacao, hashCorpo, () -> ...)` dentro da própria transação; a tabela `chave_idempotencia` guarda só o `recurso_id`.
+  - Repetição com o mesmo corpo em até 24 h → `201` com o recurso relido. Outro corpo → `422 CHAVE_IDEMPOTENCIA_REUTILIZADA`.
+  - Sem o header, a proteção é a de sempre: a sobreposição da conta, os índices únicos e o botão desabilitado no front.
+- **Transições** (`POST .../cancelamento`, `PATCH .../status`) são idempotentes por natureza: repetir devolve `200` com o estado atual.
+- **Renovação** recebe `numeroCiclo` no corpo; ciclo já existente → `200` com ele.
+- **Confirmação de realocação** (e de bloqueio, jornada e inativação com agenda futura) recebe `idsPrevia`; lista recalculada diferente → `422 CONFIRMACAO_NECESSARIA` com `afetados` no Problem Details.
+- Toda rota tem `@Operation` e `@ApiResponse` dos erros possíveis: o OpenAPI é o contrato dos fronts.
+
+## Erros
+- Exceções de negócio estendem `RegraNegocioException(codigo, mensagem)` ou `ConflitoException(codigo, mensagem)`; um `@RestControllerAdvice` em `compartilhado` converte para `ProblemDetail` com `codigo`.
+- Mensagem técnica no log, mensagem ao usuário pelo `codigo` no front. Nunca devolver stack trace nem SQL.
+- Catálogo inicial (cresce junto com o código, listado no OpenAPI):
+
+| Código | HTTP | Quando |
+|---|---|---|
+| `VALIDACAO` | 400 | Campo inválido (com `erros[]` por campo) |
+| `NAO_AUTENTICADO` | 401 | Sem sessão ou token expirado |
+| `SEM_PERMISSAO` | 403 | Perfil não autorizado |
+| `NAO_ENCONTRADO` | 404 | Inexistente ou de outro cliente |
+| `HORARIO_INDISPONIVEL` | 409 | Sobreposição do barbeiro, fora da jornada ou bloqueio |
+| `AGENDAMENTO_SOBREPOSTO_CONTA` | 409 | A conta já tem agendamento no horário |
+| `SALDO_INSUFICIENTE` | 409 | Crédito esgotado no ciclo |
+| `LIMITE_AGENDAMENTOS_FUTUROS` | 409 | Máximo de agendamentos futuros do plano |
+| `ASSINATURA_ATIVA_EXISTENTE` | 409 | Cliente já tem assinatura ativa |
+| `PAGAMENTO_JA_REGISTRADO` | 409 | Já existe pagamento válido |
+| `CICLO_DIVERGENTE` | 409 | `numeroCiclo` da renovação não é o próximo ciclo |
+| `CONFIRMACAO_NECESSARIA` | 422 | Encaixe ou alteração exige confirmar o aviso, ou a prévia mudou (traz `afetados`) |
+| `CHAVE_IDEMPOTENCIA_REUTILIZADA` | 422 | `Idempotency-Key` já usada com outro corpo |
+| `ANTECEDENCIA_INSUFICIENTE` | 422 | Menos de 1 h (app) |
+| `FORA_DO_HORIZONTE` | 422 | Mais de 1 mês à frente |
+| `STATUS_INVALIDO` | 422 | Transição de status não permitida |
+| `LIMITE_ENVIO` | 429 | Limite de SMS atingido |
+
+## Segurança no código
+- `@PreAuthorize("hasRole('ADMIN')")` no caso de uso (não só no controller) para contratação, renovação e cancelamento de assinatura.
+- Rotas `/v1/me/**` usam o id do token (`UsuarioAutenticado`); nunca aceitam `clienteId` do corpo.
+- Teste de autorização obrigatório para cada rota nova: perfil errado → 403; objeto de outro cliente → 404.
+
+## Logs
+- SLF4J com placeholders; nível INFO para eventos de negócio (`agendamento criado id={}`), WARN para regra recusada inesperada, ERROR só para falha que exige ação.
+- Só ids. Proibido: telefone, nome, código SMS, token, senha, corpo de requisição. Um teste varre o log dos testes de integração procurando padrões de telefone e token.
+
+## Configuração
+- `application.yml` com valores padrão seguros; `application-local.yml` para desenvolvimento; segredos só por variável de ambiente (`BLADEFLOW_JWT_CHAVE_PRIVADA`, `SPRING_DATASOURCE_PASSWORD`...).
+- `spring-boot-docker-compose` sobe o PostgreSQL local automaticamente a partir do `compose.yaml` da raiz.
