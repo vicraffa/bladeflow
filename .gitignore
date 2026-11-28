@@ -1,0 +1,34 @@
+# Sistema e editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Segredos e ambiente
+.env
+.env.*
+!.env.exemplo
+*.pem
+
+# Claude Code
+.claude/settings.local.json
+
+# Java / Maven
+target/
+
+# Node / painel / app
+node_modules/
+dist/
+.expo/
+coverage/
+*.tsbuildinfo
+
+# OpenTofu
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+
+# Logs
+*.log
