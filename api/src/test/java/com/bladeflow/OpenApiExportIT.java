@@ -38,6 +38,8 @@ class OpenApiExportIT {
         assertThat(contrato).contains("\"title\" : \"BladeFlow API\"");
 
         Files.createDirectories(CONTRATO.getParent());
-        Files.writeString(CONTRATO, contrato.strip() + "\n", StandardCharsets.UTF_8);
+        // Sempre LF, igual no Windows e no CI (o pretty printer usa o separador do sistema).
+        String normalizado = contrato.replace("\r\n", "\n").strip() + "\n";
+        Files.writeString(CONTRATO, normalizado, StandardCharsets.UTF_8);
     }
 }
