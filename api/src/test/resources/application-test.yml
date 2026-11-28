@@ -1,0 +1,4 @@
+# Testes de integração: banco pelo Testcontainers (PostgresTestcontainer), contrato OpenAPI ligado.
+springdoc:
+  api-docs:
+    enabled: true

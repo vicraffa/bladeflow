@@ -1,0 +1,55 @@
+name: api
+
+# Sem "paths" no gatilho de propósito: o job "api" é um check obrigatório do ruleset da main e
+# precisa reportar status em todo PR. A detecção de mudança acontece dentro do job
+# (docs/padroes/git-e-ci.md).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Detectar mudanças na API
+        id: mudancas
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+        run: |
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            echo "api=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if git diff --name-only "$BASE...HEAD" | grep -qE '^(api/|compose\.yaml$|pacotes/api-client/|\.github/workflows/api\.yml$)'; then
+            echo "api=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "api=false" >> "$GITHUB_OUTPUT"
+            echo "Sem mudanças na API; verificação dispensada."
+          fi
+
+      - uses: actions/setup-java@v6
+        if: steps.mudancas.outputs.api == 'true'
+        with:
+          distribution: corretto
+          java-version: '21'
+          cache: maven
+
+      - name: Verificar (formatação, testes, Modulith, ArchUnit, migrations, OpenAPI)
+        if: steps.mudancas.outputs.api == 'true'
+        working-directory: api
+        run: ./mvnw -B verify
+
+      - name: Conferir contrato OpenAPI versionado
+        if: steps.mudancas.outputs.api == 'true'
+        run: git diff --exit-code pacotes/api-client/openapi.json

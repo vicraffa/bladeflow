@@ -1,0 +1,12 @@
+# Desenvolvimento: ./mvnw spring-boot:run -Dspring-boot.run.profiles=local (a partir de api/)
+spring:
+  docker:
+    compose:
+      enabled: true
+      file: ../compose.yaml # PostgreSQL 18 da raiz do repositório
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
