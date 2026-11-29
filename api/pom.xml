@@ -23,6 +23,8 @@
         <shedlock.version>7.12.0</shedlock.version>
         <archunit.version>1.5.1</archunit.version>
         <spotless.version>3.12.0</spotless.version>
+        <tink.version>1.24.0</tink.version>
+        <bouncycastle.version>1.87</bouncycastle.version>
     </properties>
 
     <dependencies>
@@ -42,6 +44,24 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <!-- Sessão: JWT EdDSA validado como resource server; Argon2id (ADR-0013, ADR-0015) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+        </dependency>
+        <dependency>
+            <!-- Exigido pelo Nimbus para assinar e verificar Ed25519 -->
+            <groupId>com.google.crypto.tink</groupId>
+            <artifactId>tink</artifactId>
+            <version>${tink.version}</version>
+        </dependency>
+        <dependency>
+            <!-- Argon2PasswordEncoder e derivação da chave pública Ed25519 -->
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk18on</artifactId>
+            <version>${bouncycastle.version}</version>
         </dependency>
 
         <!-- Persistência (ADR-0011) -->

@@ -7,6 +7,7 @@ Complementa a [arquitetura](../ARQUITETURA.md). Em caso de dúvida, a regra mais
 - **Versões fixadas no `pom.xml`** (atualizações pelo Renovate):
   - Spring Boot **4.2.0** e Spring Modulith **2.2.0** (GA; o start.spring.io sugeria um milestone);
   - springdoc-openapi **3.2.1**, ShedLock **7.12.0**, ArchUnit **1.5.1** e spotless-maven-plugin **3.12.0**;
+  - Tink **1.24.0** (Ed25519 no Nimbus) e BouncyCastle `bcprov-jdk18on` **1.87** (Argon2id e chave pública Ed25519), ADR-0015;
   - PostgreSQL JDBC, Flyway e Testcontainers 2.x gerenciados pelo Boot;
   - imagem `postgres:18` nos testes e no `compose.yaml`.
 - `compartilhado` é um módulo **aberto** (`@ApplicationModule(type = OPEN)`): todos os módulos usam seus subpacotes, como `erro`. Os demais módulos são fechados.
@@ -82,7 +83,9 @@ Complementa a [arquitetura](../ARQUITETURA.md). Em caso de dúvida, a regra mais
 | Código | HTTP | Quando |
 |---|---|---|
 | `VALIDACAO` | 400 | Campo inválido (com `erros[]` por campo) |
-| `NAO_AUTENTICADO` | 401 | Sem sessão ou token expirado |
+| `NAO_AUTENTICADO` | 401 | Sem sessão ou token de acesso vencido (filtro de segurança) |
+| `CREDENCIAIS_INVALIDAS` | 401 | Login recusado; a mesma resposta para telefone inexistente, senha errada, inativo, sem senha ou anonimizado |
+| `SESSAO_INVALIDA` | 401 | Renovação recusada (token vencido, revogado, reutilizado depois de 30 s ou de outro canal) |
 | `SEM_PERMISSAO` | 403 | Perfil não autorizado |
 | `NAO_ENCONTRADO` | 404 | Inexistente ou de outro cliente |
 | `HORARIO_INDISPONIVEL` | 409 | Sobreposição do barbeiro, fora da jornada ou bloqueio |

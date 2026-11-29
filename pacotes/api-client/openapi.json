@@ -9,6 +9,271 @@
     "url" : "http://localhost",
     "description" : "Generated server url"
   } ],
-  "paths" : { },
-  "components" : { }
+  "paths" : {
+    "/v1/auth/renovacao" : {
+      "post" : {
+        "tags" : [ "Autenticação" ],
+        "summary" : "Renovar a sessão",
+        "description" : "App: token de renovação no corpo. Painel: cookie bf_renovacao e cabeçalho X-XSRF-TOKEN.",
+        "operationId" : "renovacao",
+        "parameters" : [ {
+          "name" : "bf_renovacao",
+          "in" : "cookie",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RenovacaoRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Canal APP: tokens novos no corpo",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessaoAppResponse"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Canal PAINEL: cookies novos",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessaoAppResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "SESSAO_INVALIDA",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessaoAppResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/logout" : {
+      "post" : {
+        "tags" : [ "Autenticação" ],
+        "summary" : "Sair: encerra a sessão atual",
+        "operationId" : "logout",
+        "parameters" : [ {
+          "name" : "usuario",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UsuarioAutenticado"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Sessão encerrada (repetir não tem efeito)"
+          }
+        }
+      }
+    },
+    "/v1/auth/login" : {
+      "post" : {
+        "tags" : [ "Autenticação" ],
+        "summary" : "Entrar com telefone e senha",
+        "operationId" : "login",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Canal APP: tokens no corpo",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessaoAppResponse"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Canal PAINEL: sessão em cookies",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessaoAppResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "VALIDACAO",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessaoAppResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "CREDENCIAIS_INVALIDAS",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessaoAppResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me" : {
+      "get" : {
+        "tags" : [ "Minha conta" ],
+        "summary" : "Minha conta: nome e perfis",
+        "operationId" : "me",
+        "parameters" : [ {
+          "name" : "usuario",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UsuarioAutenticado"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Conta de quem está autenticado",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "NAO_AUTENTICADO ou SESSAO_INVALIDA",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "RenovacaoRequest" : {
+        "type" : "object",
+        "properties" : {
+          "tokenRenovacao" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SessaoAppResponse" : {
+        "type" : "object",
+        "properties" : {
+          "tokenAcesso" : {
+            "type" : "string"
+          },
+          "acessoExpiraEm" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "tokenRenovacao" : {
+            "type" : "string"
+          },
+          "renovacaoExpiraEm" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "UsuarioAutenticado" : {
+        "type" : "object",
+        "properties" : {
+          "usuarioId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "perfis" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "ADMIN", "ATENDENTE", "BARBEIRO", "CLIENTE" ]
+            },
+            "uniqueItems" : true
+          },
+          "canal" : {
+            "type" : "string",
+            "enum" : [ "APP", "PAINEL" ]
+          },
+          "sessaoId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "LoginRequest" : {
+        "type" : "object",
+        "properties" : {
+          "telefone" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "senha" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "canal" : {
+            "type" : "string",
+            "enum" : [ "APP", "PAINEL" ]
+          }
+        },
+        "required" : [ "canal", "senha", "telefone" ]
+      },
+      "MeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "perfis" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      }
+    }
+  }
 }

@@ -21,6 +21,7 @@ Cada ADR registra uma decisão técnica: o contexto, o que foi decidido, as alte
 | [0012](0012-idempotencia.md) | Idempotência: `UPDATE` condicional, `Idempotency-Key` na criação, chave única de notificação | Aceito |
 | [0013](0013-autenticacao.md) | Autenticação própria com refresh em voo único e janela de tolerância | Aceito |
 | [0014](0014-infra-vps-hostinger.md) | VPS Hostinger em São Paulo com Docker Compose; backup pgBackRest no S3 sa-east-1 | Aceito |
+| [0015](0015-sessao-implementacao.md) | Sessão: cookies do painel, CSRF, chave JWT por perfil e primeiro ADMIN por variáveis (detalha o 0013) | Aceito |
 
 ## Modelo
 

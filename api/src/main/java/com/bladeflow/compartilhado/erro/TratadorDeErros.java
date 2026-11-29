@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -32,6 +33,27 @@ class TratadorDeErros extends ResponseEntityExceptionHandler {
     @ExceptionHandler(ConflitoException.class)
     ProblemDetail conflito(ConflitoException erro) {
         return problema(HttpStatus.CONFLICT, erro.getCodigo(), erro.getMessage());
+    }
+
+    @ExceptionHandler(NaoAutenticadoException.class)
+    ProblemDetail naoAutenticado(NaoAutenticadoException erro) {
+        return problema(HttpStatus.UNAUTHORIZED, erro.getCodigo(), erro.getMessage());
+    }
+
+    @ExceptionHandler(EntradaInvalidaException.class)
+    ProblemDetail entradaInvalida(EntradaInvalidaException erro) {
+        ProblemDetail problema =
+                problema(HttpStatus.BAD_REQUEST, "VALIDACAO", "Há campos inválidos.");
+        problema.setProperty(
+                "erros", List.of(Map.of("campo", erro.getCampo(), "mensagem", erro.getMessage())));
+        return problema;
+    }
+
+    /** Perfil sem permissão num {@code @PreAuthorize}: 403, nunca 500. */
+    @ExceptionHandler(AccessDeniedException.class)
+    ProblemDetail semPermissao(AccessDeniedException erro) {
+        return problema(
+                HttpStatus.FORBIDDEN, "SEM_PERMISSAO", "Você não tem permissão para esta ação.");
     }
 
     @ExceptionHandler(Exception.class)

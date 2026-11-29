@@ -21,7 +21,7 @@ import org.springframework.test.web.servlet.MockMvc;
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import(PostgresTestcontainer.class)
+@Import({PostgresTestcontainer.class, RelogioDeTeste.Config.class})
 class OpenApiExportIT {
 
     private static final Path CONTRATO = Path.of("..", "pacotes", "api-client", "openapi.json");

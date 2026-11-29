@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @SpringBootTest
 @ActiveProfiles("test")
-@Import(PostgresTestcontainer.class)
+@Import({PostgresTestcontainer.class, RelogioDeTeste.Config.class})
 @Transactional
 class RestricoesDoBancoIT {
 
