@@ -59,7 +59,7 @@ public class EntrarNaConta {
         Optional<Usuario> encontrado = usuarios.findByTelefoneAndTelefoneVerificadoTrue(telefone);
         String hash =
                 encontrado.map(Usuario::getSenhaHash).filter(h -> h != null).orElse(hashFicticio);
-        boolean senhaConfere = limites.verificar(() -> senhas.matches(senha, hash));
+        boolean senhaConfere = limites.noTetoDeArgon2(() -> senhas.matches(senha, hash));
         if (encontrado.isEmpty() || !encontrado.get().podeEntrar() || !senhaConfere) {
             limites.registrarFalha(telefone);
             throw credenciaisInvalidas();

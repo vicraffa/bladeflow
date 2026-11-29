@@ -23,6 +23,7 @@ Cada ADR registra uma decisão técnica: o contexto, o que foi decidido, as alte
 | [0014](0014-infra-vps-hostinger.md) | VPS Hostinger em São Paulo com Docker Compose; backup pgBackRest no S3 sa-east-1 | Aceito |
 | [0015](0015-sessao-implementacao.md) | Sessão: cookies do painel, CSRF, chave JWT por perfil e primeiro ADMIN por variáveis (detalha o 0013) | Aceito |
 | [0016](0016-limites-de-tentativa.md) | Limites de tentativa com Bucket4j sobre PostgreSQL (login, depois SMS) e na borda (Caddy) | Aceito |
+| [0017](0017-cadastro-e-codigo-sms.md) | Cadastro, código SMS (HMAC, uso único) e recuperação; canal de verificação e limites de envio | Aceito |
 
 ## Modelo
 

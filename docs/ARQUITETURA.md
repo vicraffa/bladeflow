@@ -130,7 +130,7 @@ Detalhes em [`padroes/api.md`](padroes/api.md).
 - Painel: tokens em cookies `httpOnly; Secure; SameSite=Strict` + token CSRF. App: `Authorization: Bearer`, tokens no SecureStore.
 - Senhas com Argon2id. Códigos SMS com HMAC-SHA256 e segredo do servidor.
 - Perfil por `@PreAuthorize` no caso de uso; objeto pelo id do usuário autenticado (rotas `/v1/me`).
-- Limites de SMS com Bucket4j sobre PostgreSQL (funciona com mais de uma instância).
+- Limites de login e de SMS com Bucket4j sobre PostgreSQL (funciona com mais de uma instância; ADR-0016, ADR-0017).
 
 ### Auditoria
 - Gravada na mesma transação da alteração, por chamada explícita a `Auditoria.registrar(...)` no caso de uso.

@@ -4,6 +4,7 @@ import com.bladeflow.compartilhado.erro.NaoAutenticadoException;
 import com.bladeflow.compartilhado.seguranca.Canal;
 import com.bladeflow.compartilhado.seguranca.CookiesDeSessao;
 import com.bladeflow.compartilhado.seguranca.UsuarioAutenticado;
+import com.bladeflow.identidade.api.RespostaDeSessao.SessaoAppResponse;
 import com.bladeflow.identidade.aplicacao.EntrarNaConta;
 import com.bladeflow.identidade.aplicacao.RenovarSessao;
 import com.bladeflow.identidade.aplicacao.SairDaConta;
@@ -17,7 +18,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import java.time.Instant;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CookieValue;
@@ -39,16 +39,19 @@ class AutenticacaoController {
     private final RenovarSessao renovar;
     private final SairDaConta sair;
     private final CookiesDeSessao cookies;
+    private final RespostaDeSessao resposta;
 
     AutenticacaoController(
             EntrarNaConta entrar,
             RenovarSessao renovar,
             SairDaConta sair,
-            CookiesDeSessao cookies) {
+            CookiesDeSessao cookies,
+            RespostaDeSessao resposta) {
         this.entrar = entrar;
         this.renovar = renovar;
         this.sair = sair;
         this.cookies = cookies;
+        this.resposta = resposta;
     }
 
     @PostMapping("/login")
@@ -115,37 +118,10 @@ class AutenticacaoController {
     }
 
     private ResponseEntity<SessaoAppResponse> responder(Sessao sessao) {
-        if (sessao.canal() == Canal.APP) {
-            return ResponseEntity.ok(SessaoAppResponse.de(sessao));
-        }
-        return ResponseEntity.noContent()
-                .header(HttpHeaders.SET_COOKIE, cookies.csrf(sessao.renovacaoValidade()).toString())
-                .header(
-                        HttpHeaders.SET_COOKIE,
-                        cookies.acesso(sessao.tokenAcesso(), sessao.acessoValidade()).toString())
-                .header(
-                        HttpHeaders.SET_COOKIE,
-                        cookies.renovacao(sessao.tokenRenovacao(), sessao.renovacaoValidade())
-                                .toString())
-                .build();
+        return resposta.responder(sessao);
     }
 
     record LoginRequest(@NotBlank String telefone, @NotBlank String senha, @NotNull Canal canal) {}
 
     record RenovacaoRequest(String tokenRenovacao) {}
-
-    record SessaoAppResponse(
-            String tokenAcesso,
-            Instant acessoExpiraEm,
-            String tokenRenovacao,
-            Instant renovacaoExpiraEm) {
-
-        static SessaoAppResponse de(Sessao sessao) {
-            return new SessaoAppResponse(
-                    sessao.tokenAcesso(),
-                    sessao.acessoExpiraEm(),
-                    sessao.tokenRenovacao(),
-                    sessao.renovacaoExpiraEm());
-        }
-    }
 }

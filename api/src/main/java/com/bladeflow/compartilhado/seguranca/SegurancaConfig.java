@@ -94,12 +94,13 @@ class SegurancaConfig {
         return http.build();
     }
 
-    /** Muda estado, chegou com cookie de sessão e sem Bearer; login fica de fora (SameSite). */
+    /** Muda estado, chegou com cookie de sessão e sem Bearer; login e afins ficam de fora. */
     private static RequestMatcher precisaDeCsrf() {
         return requisicao ->
                 !METODOS_SEGUROS.contains(requisicao.getMethod())
                         && requisicao.getHeader(HttpHeaders.AUTHORIZATION) == null
-                        && !requisicao.getRequestURI().equals("/v1/auth/login")
+                        && !ResolvedorDeTokenDeAcesso.ROTAS_SEM_CSRF.contains(
+                                requisicao.getRequestURI())
                         && temCookieDeSessao(requisicao);
     }
 

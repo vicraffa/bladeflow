@@ -102,7 +102,10 @@ Complementa a [arquitetura](../ARQUITETURA.md). Em caso de dúvida, a regra mais
 | `FORA_DO_HORIZONTE` | 422 | Mais de 1 mês à frente |
 | `STATUS_INVALIDO` | 422 | Transição de status não permitida |
 | `LIMITE_TENTATIVAS` | 429 | Limite de login atingido (IP, telefone ou verificações simultâneas); vem com `Retry-After` (P31) |
-| `LIMITE_ENVIO` | 429 | Limite de SMS atingido |
+| `LIMITE_ENVIO` | 429 | Limite de SMS atingido (IP ou número); vem com `Retry-After` (P19, ADR-0017) |
+| `CODIGO_INVALIDO` | 422 | Código SMS errado, vencido, já usado ou sem tentativas; sempre a mesma mensagem (ADR-0017) |
+| `TERMOS_DESATUALIZADOS` | 422 | Cadastro com versão dos termos diferente da atual (`GET /v1/config/termos`, P32) |
+| `ENVIO_INDISPONIVEL` | 503 | SMS desligado (sem provedor) ou teto diário atingido (P32) |
 
 ## Segurança no código
 - `@PreAuthorize("hasRole('ADMIN')")` no caso de uso (não só no controller) para contratação, renovação e cancelamento de assinatura.

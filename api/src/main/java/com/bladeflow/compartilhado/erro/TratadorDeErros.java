@@ -36,6 +36,11 @@ class TratadorDeErros extends ResponseEntityExceptionHandler {
         return problema(HttpStatus.CONFLICT, erro.getCodigo(), erro.getMessage());
     }
 
+    @ExceptionHandler(IndisponivelException.class)
+    ProblemDetail indisponivel(IndisponivelException erro) {
+        return problema(HttpStatus.SERVICE_UNAVAILABLE, erro.getCodigo(), erro.getMessage());
+    }
+
     @ExceptionHandler(NaoAutenticadoException.class)
     ProblemDetail naoAutenticado(NaoAutenticadoException erro) {
         return problema(HttpStatus.UNAUTHORIZED, erro.getCodigo(), erro.getMessage());

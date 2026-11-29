@@ -16,3 +16,6 @@ bladeflow:
     temporaria: true # par Ed25519 em memória; sessões caem ao reiniciar
   cookies:
     seguros: false # http://localhost
+  sms:
+    canal: falso # mensagem no log, com o telefone mascarado
+    temporario: true # segredo do HMAC gerado em memória
