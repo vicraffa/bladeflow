@@ -1,6 +1,6 @@
 # Pendências
 
-Cada arquivo é uma decisão. Todas foram decididas em 28/11/2026; novas dúvidas viram novos arquivos (P30 em diante). Ao decidir: preencha "Decisão", mude o status para **Decidido**, atualize esta tabela e `docs/SPEC.md`.
+Cada arquivo é uma decisão. Todas foram decididas em 28/11/2026; novas dúvidas viram novos arquivos (P31 em diante). Ao decidir: preencha "Decisão", mude o status para **Decidido**, atualize esta tabela e `docs/SPEC.md`.
 
 **Bloqueia o banco** = precisa ser resolvida antes das migrations.
 
@@ -35,3 +35,4 @@ Cada arquivo é uma decisão. Todas foram decididas em 28/11/2026; novas dúvida
 | P27 | Permissões do painel: relatórios da atendente e equipe | Não | Decidido |
 | P28 | Motivo obrigatório na correção de pagamento e autor na auditoria | Sim | Decidido |
 | P29 | Pagamento na contratação e na renovação; limite de renovação antecipada | Não | Decidido |
+| P30 | Campos e restrições definidos ao escrever o esquema (V2) | Sim | Decidido |

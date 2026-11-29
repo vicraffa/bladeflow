@@ -29,6 +29,9 @@ Decisão em [ADR-0011](../adr/0011-postgresql-e-invariantes-no-banco.md); idempo
 | Enumeração | `VARCHAR(30)` + `CHECK (col IN (...))`, nunca `CREATE TYPE ... AS ENUM` | `status` |
 | JSON | `JSONB` | `auditoria.antes` |
 | Autor | `<acao>_por BIGINT` → `usuario.id` | `registrado_por` |
+| Dia da semana | `SMALLINT` de 1 a 7, ISO (1 = segunda), igual a `java.time.DayOfWeek` | `jornada_barbeiro.dia_semana` |
+| Telefone | `VARCHAR(20)` em E.164, só +55: `CHECK (col ~ '^\+55[1-9][0-9]{9,10}$')` | `usuario.telefone` |
+| Restrição de exclusão | `ex_<tabela>_<regra>` | `ex_agendamento_barbeiro` |
 
 - Banco criado com `ENCODING 'UTF8'`; comparação de texto sem acento ou sem caixa, quando precisar, por `lower()`/`unaccent` em índice de expressão, decidido caso a caso.
 - Toda coluna `NOT NULL`, salvo quando a SPEC prevê nulo (e então o significado do nulo está no comentário da coluna).
@@ -65,6 +68,29 @@ CONSTRAINT ck_ciclo_assinatura_intervalo CHECK (fim > inicio)
 - O intervalo é sempre `[inicio, fim)`: um atendimento que termina às 10:00 não conflita com outro que começa às 10:00.
 - `barbeiro_id` nulo não conflita (agendamento sem barbeiro após redistribuição).
 - As restrições não substituem o `FOR UPDATE`: o lock serializa e dá a mensagem certa; a exclusão é a rede de segurança.
+
+### Hora de parede: tipo `intervalo_hora` (P30)
+O PostgreSQL não tem range de `time`. A V2 cria um tipo para isso:
+```sql
+CREATE TYPE intervalo_hora AS RANGE (subtype = time);
+
+-- jornada_barbeiro (o mesmo padrão em horario_funcionamento, por unidade)
+CONSTRAINT ex_jornada_barbeiro_intervalo EXCLUDE USING gist (
+  barbeiro_id WITH =, dia_semana WITH =, intervalo_hora(inicio, fim, '[)') WITH &&
+)
+```
+Intervalos encostados (08:00–12:00 e 12:00–13:00) são aceitos; sobrepostos, recusados.
+
+## Coerência entre colunas por `CHECK`
+Campos que só fazem sentido juntos são garantidos no banco, não só na aplicação. Exemplos:
+- **Cancelamento:** `CANCELADO` exige `cancelado_em`, `origem_cancelamento` e `motivo_cancelamento`, e o inverso também vale.
+- **Anulação de pagamento:** `anulado_em`, `anulado_por` e `motivo_anulacao` são preenchidos juntos ou ficam todos nulos.
+- **Alvo do pagamento:** `num_nonnulls(agendamento_id, ciclo_assinatura_id) = 1`.
+- **Encaixe:** só com `origem = 'PAINEL'`.
+- **Devolução de crédito:** `credito_devolvido_em` só existe em item coberto.
+- **Telefone nulo:** só em conta anonimizada.
+
+Todas as restrições têm teste em `RestricoesDoBancoIT`, que usa SQL direto e confere o nome da restrição violada.
 
 ## Consultas de concorrência
 - Ordem de locks fixa para evitar deadlock: cliente → barbeiros em ordem crescente de id → saldos.
