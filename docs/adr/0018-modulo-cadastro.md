@@ -20,7 +20,8 @@ O módulo `cadastro` implementa unidades, funcionamento, exceções, serviços, 
   - Na mesma transação: `DELETE` e `INSERT`, depois de travar a unidade ou o barbeiro com `SELECT ... FOR UPDATE`.
   - A validação (grade de 15 min, sem sobreposição) roda antes, sobre a lista inteira.
   - O `EXCLUDE` da V2 continua como garantia final.
-- **Ordem das travas:** unidade antes de barbeiro. A realocação trava a unidade de destino e depois o barbeiro.
+- **Ordem das travas:** unidade, depois telefone, depois barbeiro. A realocação trava a unidade de destino e depois o barbeiro.
+- **Conta por telefone serializada:** `ContasDaEquipe.garantirPerfil` usa a mesma trava por telefone do cadastro pelo app (`pg_advisory_xact_lock`), até o fim da transação. Sem ela, dois ADMINs criando barbeiro com o mesmo telefone novo, em unidades diferentes, recebiam 500 (revisão do PR #7, coberta por `BarbeirosIT`). O índice `uk_usuario_telefone` também é traduzido (409 `TELEFONE_EM_USO`) para quem ainda não trava.
 - **Tradutor de restrições** (`compartilhado.erro.RestricoesDoBanco`), como pede `padroes/api.md`.
   - Uma `DataIntegrityViolationException` com o nome de uma restrição conhecida vira 409 com o `codigo` correspondente: `ex_*_intervalo` → `HORARIOS_SOBREPOSTOS`, `uk_barbeiro_usuario_id` → `JA_E_BARBEIRO`.
   - Restrição desconhecida continua 500, com log.

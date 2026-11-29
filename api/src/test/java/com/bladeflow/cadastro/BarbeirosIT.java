@@ -7,9 +7,15 @@ import com.bladeflow.RelogioDeTeste;
 import com.bladeflow.identidade.CanalDeTeste;
 import java.sql.Timestamp;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -123,6 +129,43 @@ class BarbeirosIT {
         assertThat(apoio.codigo(conta)).isEqualTo("CONTA_DESATIVADA");
         assertThat(repetido.getStatus()).isEqualTo(409);
         assertThat(apoio.codigo(repetido)).isEqualTo("JA_E_BARBEIRO");
+    }
+
+    /**
+     * Regressão (revisão do PR #7): dois ADMINs criando barbeiro com o mesmo telefone novo ao mesmo
+     * tempo, em unidades diferentes (a trava da unidade não os serializa). Um cria; os outros
+     * recebem 409, nunca 500, e só existe uma conta.
+     */
+    @Test
+    void criacaoSimultaneaComOMesmoTelefoneNovoCriaUmaContaSoESemErro500() throws Exception {
+        for (int rodada = 0; rodada < 5; rodada++) {
+            String telefone = apoio.telefone();
+            int simultaneas = 4;
+            List<Long> unidades = new ArrayList<>();
+            for (int i = 0; i < simultaneas; i++) {
+                unidades.add(apoio.unidade(admin, "Corrida " + rodada + "-" + i));
+            }
+            CountDownLatch largada = new CountDownLatch(1);
+            List<Future<MockHttpServletResponse>> respostas = new ArrayList<>();
+            try (ExecutorService executor = Executors.newFixedThreadPool(simultaneas)) {
+                for (long unidadeDaVez : unidades) {
+                    respostas.add(
+                            executor.submit(() -> {
+                                largada.await();
+                                return criar("Rui", telefone, unidadeDaVez);
+                            }));
+                }
+                largada.countDown();
+                List<Integer> status = new ArrayList<>();
+                for (Future<MockHttpServletResponse> resposta : respostas) {
+                    status.add(resposta.get(30, TimeUnit.SECONDS).getStatus());
+                }
+                assertThat(status).as("rodada " + rodada).containsOnly(201, 409);
+                assertThat(status).filteredOn(s -> s == 201).hasSize(1);
+            }
+            assertThat(apoio.contar("SELECT count(*) FROM usuario WHERE telefone = ?", telefone))
+                    .isEqualTo(1);
+        }
     }
 
     @Test

@@ -4,6 +4,7 @@ import com.bladeflow.compartilhado.Telefone;
 import com.bladeflow.compartilhado.erro.ConflitoException;
 import com.bladeflow.compartilhado.seguranca.Perfil;
 import com.bladeflow.identidade.dominio.Usuario;
+import com.bladeflow.identidade.infra.CadastroJdbc;
 import com.bladeflow.identidade.infra.UsuarioRepository;
 import java.time.Clock;
 import java.time.Instant;
@@ -28,10 +29,12 @@ public class ContasDaEquipe {
     public record Conta(long usuarioId, boolean contaExistente) {}
 
     private final UsuarioRepository usuarios;
+    private final CadastroJdbc cadastro;
     private final Clock relogio;
 
-    ContasDaEquipe(UsuarioRepository usuarios, Clock relogio) {
+    ContasDaEquipe(UsuarioRepository usuarios, CadastroJdbc cadastro, Clock relogio) {
         this.usuarios = usuarios;
+        this.cadastro = cadastro;
         this.relogio = relogio;
     }
 
@@ -44,6 +47,9 @@ public class ContasDaEquipe {
     @Transactional(propagation = Propagation.MANDATORY)
     public Conta garantirPerfil(String nome, String telefoneInformado, Perfil perfil) {
         String telefone = Telefone.normalizar(telefoneInformado);
+        // Mesma trava do cadastro pelo app: quem cria conta para o telefone espera a vez, até o
+        // fim da transação (regressão da revisão do PR #7).
+        cadastro.travarTelefone(telefone);
         Optional<Usuario> existente = usuarios.contaDoTelefone(telefone);
         if (existente.isPresent()) {
             Usuario usuario = existente.get();

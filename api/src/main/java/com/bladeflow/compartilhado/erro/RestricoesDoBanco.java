@@ -23,6 +23,10 @@ final class RestricoesDoBanco {
                     SOBREPOSTOS,
                     "uk_barbeiro_usuario_id",
                     new Traducao("JA_E_BARBEIRO", "Esta conta já é de um barbeiro."),
+                    "uk_usuario_telefone",
+                    new Traducao(
+                            "TELEFONE_EM_USO",
+                            "Este telefone acabou de ser usado em outra conta. Tente de novo."),
                     "uk_excecao_funcionamento_unidade_data",
                     new Traducao(
                             "CONFLITO_DE_ALTERACAO",

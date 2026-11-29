@@ -25,6 +25,23 @@ class RestricoesDoBancoTest {
                 .isEqualTo("HORARIOS_SOBREPOSTOS");
     }
 
+    /** Regressão (revisão do PR #7): conta criada ao mesmo tempo para o mesmo telefone. */
+    @Test
+    void telefoneUnicoViraConflitoENao500() {
+        var erro =
+                new DataIntegrityViolationException(
+                        "x",
+                        new SQLException(
+                                "duplicate key value violates unique constraint"
+                                        + " \"uk_usuario_telefone\"",
+                                "23505"));
+
+        assertThat(RestricoesDoBanco.traduzir(erro))
+                .get()
+                .extracting(RestricoesDoBanco.Traducao::codigo)
+                .isEqualTo("TELEFONE_EM_USO");
+    }
+
     @Test
     void restricaoDesconhecidaNaoETraduzida() {
         var erro =
