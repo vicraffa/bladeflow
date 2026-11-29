@@ -1,9 +1,10 @@
 # Spec do MVP: Sistema de gestão e agendamento para barbearia
 
-Versão: 1.20
+Versão: 1.21
 Data: 29/11/2026
 
 Histórico:
+- 1.21: decidida P33 (cadastro da barbearia: realocação, bloqueio, jornada e inativação de barbeiro diretos até existir a agenda, que acrescenta a prévia e a redistribuição; barbeiro com telefone de conta existente reaproveita a conta; grade de 15 min nos horários; regras de inativação).
 - 1.20: decidida P32 (cadastro pelo app com resposta neutra e SMS de orientação para número com conta; sem provedor de SMS na fase pessoal, envio desligado com 503 `ENVIO_INDISPONIVEL`; alerta ao ADMIN no teto diário; versão dos termos por configuração). Recuperação de senha encerra as outras sessões. Confirmação por código limitada a 20 por minuto por IP e 5 falhas em 15 min por telefone.
 - 1.19: decidida P31 (limites de tentativa no login: 20 por minuto por IP, 5 falhas em 15 min por telefone, no máximo 4 verificações de senha simultâneas; 429 `LIMITE_TENTATIVAS`). Tabela técnica `bucket4j` (V3).
 - 1.18: revisão da P18. A sessão do app dura 30 dias contados de cada renovação (deslizante); a do painel, 12 horas fixas desde o login. Primeiro ADMIN criado por variáveis de ambiente (ADR-0015).
@@ -24,7 +25,7 @@ Histórico:
 - 1.3: decididas P06 (ciclo em meses, fim exclusivo), P07 (uma assinatura ativa, garantida no banco) e P15 (pagamentos); P03 parcialmente decidida (cancelamento agendado por coluna, não por status).
 - 1.2: consolidada após revisão.
 
-> Fonte da verdade do projeto. Todas as pendências foram decididas; o histórico de cada decisão está em `docs/pendencias/Pxx-*.md`. Dúvida nova vira um arquivo novo (P33 em diante), marcado aqui como **[PENDENTE Pxx]**. Não implemente uma regra pendente sem confirmar.
+> Fonte da verdade do projeto. Todas as pendências foram decididas; o histórico de cada decisão está em `docs/pendencias/Pxx-*.md`. Dúvida nova vira um arquivo novo (P34 em diante), marcado aqui como **[PENDENTE Pxx]**. Não implemente uma regra pendente sem confirmar.
 
 ## 1. Objetivo
 
@@ -48,12 +49,12 @@ Não existe gestor por unidade.
 - Login com perfis (ADMIN, ATENDENTE, BARBEIRO), com perfis N:N por usuário
 - Equipe (somente ADMIN): criar usuário da equipe (nome e telefone; primeiro acesso pela recuperação de senha), marcar perfis e desativar (revoga as sessões). O usuário do barbeiro nasce no cadastro de barbeiro (P27)
 - Cadastro de unidades (nome, endereço, telefone, antecedência de cancelamento em horas)
-- Cadastro de barbeiros e dos serviços que cada um faz, com preço por barbeiro
+- Cadastro de barbeiros e dos serviços que cada um faz, com preço por barbeiro. O telefone de uma conta existente (ex.: o dono, que também corta) reaproveita a conta, que ganha o perfil Barbeiro; sem conta, o barbeiro faz o primeiro acesso pela recuperação de senha (P33)
 - Catálogo de serviços (nome, duração, preço de referência)
 - Horário de funcionamento por unidade, com exceções por data (feriados, horários especiais)
 - Alocação e realocação do barbeiro em uma unidade, com aviso de agendamentos pendentes antes de confirmar (ver 4.1)
 - Jornada por barbeiro com mais de um intervalo por dia
-- Bloqueios de horário por barbeiro
+- Bloqueios de horário por barbeiro. Horários de funcionamento, exceções, jornada e bloqueios seguem a grade de 15 minutos; intervalos do mesmo dia não se sobrepõem (P33)
 - Tela de controle de agendamentos por dia, semana e mês, filtrável por unidade e barbeiro, onde a equipe altera os status
 - Criação, edição e cancelamento de agendamentos, incluindo encaixe (ver 4.1)
 - Lista de pendências: atendimentos concluídos com valor devido e sem pagamento válido, agendamentos em `NAO_ATUALIZADO` e agendamentos sem barbeiro após realocação
@@ -118,6 +119,7 @@ Não existe gestor por unidade.
 - Todo agendamento, inclusive encaixe, tem cliente cadastrado. Para quem não tem conta, a recepção faz um cadastro rápido (nome e telefone, sem senha), o mesmo cadastro pela recepção da seção 3.2; depois o cliente pode acessar o app pela recuperação de senha.
 - **"Qualquer um" (P04):** entre os barbeiros livres que fazem todos os serviços, fica o que tiver menos atendimentos ativos no dia; empate por sorteio. Na escolha, o app mostra "a partir de R$ X" (menor preço possível); na confirmação, o nome do barbeiro e o preço exato. O agendamento fica com `sem_preferencia = true`. A mesma regra escolhe o destino nas redistribuições.
 - **Mudanças com agenda futura (P12):** bloqueio, alteração de jornada ou inativação de barbeiro sobre agendamentos ativos seguem o fluxo da realocação: o painel mostra os afetados e o admin confirma; cada um é redistribuído com preço e crédito mantidos e o cliente é notificado; o que não couber vai para a lista de pendências. Mudança de duração de serviço não altera agendamentos existentes (vale a `duracao_snapshot`).
+- **Inativações (P33):** unidade com barbeiro ativo não é inativada; barbeiro não é alocado em unidade inativa; serviço e barbeiro inativos somem do app. Até existir a agenda, realocação, bloqueio, jornada e inativação mudam o cadastro direto; o PR da agenda acrescenta a prévia e a redistribuição acima (ADR-0018).
 - Status só pode ser marcado como concluído ou não compareceu após o horário de início.
 
 ### 4.2 Estados do agendamento

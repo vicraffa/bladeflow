@@ -10,6 +10,1035 @@
     "description" : "Generated server url"
   } ],
   "paths" : {
+    "/v1/unidades/{id}" : {
+      "get" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Unidade com a semana de funcionamento",
+        "operationId" : "detalhe",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "usuario",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UsuarioAutenticado"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UnidadeResposta"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Editar unidade (ADMIN)",
+        "operationId" : "editar",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "usuario",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UsuarioAutenticado"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UnidadeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UnidadeResposta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/unidades/{id}/funcionamento" : {
+      "put" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Substituir a semana de funcionamento (ADMIN)",
+        "operationId" : "funcionamento",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "usuario",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UsuarioAutenticado"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "array",
+                "items" : {
+                  "$ref" : "#/components/schemas/IntervaloJson"
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "VALIDACAO (dia, grade de 15 min, fim antes do início)",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/IntervaloResposta"
+                  }
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "HORARIOS_SOBREPOSTOS",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/IntervaloResposta"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/unidades/{id}/excecoes/{data}" : {
+      "put" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Criar ou trocar a exceção do dia (ADMIN); sem horários = fechado",
+        "operationId" : "gravarExcecao",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "data",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "usuario",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UsuarioAutenticado"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExcecaoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExcecaoResposta"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Remover a exceção do dia (ADMIN); repetir não tem efeito",
+        "operationId" : "apagarExcecao",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "data",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "usuario",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UsuarioAutenticado"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/v1/servicos/{id}" : {
+      "put" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Editar serviço (ADMIN); não altera agendamentos existentes",
+        "operationId" : "editar_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "usuario",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UsuarioAutenticado"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ServicoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ServicoResposta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/barbeiros/{id}/servicos" : {
+      "put" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Substituir os serviços que o barbeiro faz, com o preço dele (ADMIN)",
+        "operationId" : "servicos",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "usuario",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UsuarioAutenticado"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "array",
+                "items" : {
+                  "$ref" : "#/components/schemas/PrecoRequest"
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "422" : {
+            "description" : "SERVICO_INATIVO ou BARBEIRO_INATIVO",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BarbeiroResposta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/barbeiros/{id}/jornada" : {
+      "put" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Substituir a jornada da semana (ADMIN)",
+        "operationId" : "jornada",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "usuario",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UsuarioAutenticado"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "array",
+                "items" : {
+                  "$ref" : "#/components/schemas/IntervaloJson"
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "VALIDACAO (dia, grade de 15 min, fim antes do início)",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/IntervaloResposta"
+                  }
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "HORARIOS_SOBREPOSTOS ou BARBEIRO_INATIVO",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/IntervaloResposta"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/unidades" : {
+      "get" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Listar unidades (inativas só para o ADMIN, com incluirInativos)",
+        "operationId" : "listar",
+        "parameters" : [ {
+          "name" : "incluirInativos",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        }, {
+          "name" : "usuario",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UsuarioAutenticado"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/UnidadeResposta"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Criar unidade (ADMIN)",
+        "operationId" : "criar",
+        "parameters" : [ {
+          "name" : "usuario",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UsuarioAutenticado"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UnidadeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "VALIDACAO",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UnidadeResposta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "SEM_PERMISSAO",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UnidadeResposta"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UnidadeResposta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/unidades/{id}/reativacao" : {
+      "post" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Reativar unidade (ADMIN); repetir não tem efeito",
+        "operationId" : "reativar",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "usuario",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UsuarioAutenticado"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UnidadeResposta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/unidades/{id}/inativacao" : {
+      "post" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Inativar unidade (ADMIN); repetir não tem efeito",
+        "operationId" : "inativar",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "usuario",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UsuarioAutenticado"
+          }
+        } ],
+        "responses" : {
+          "409" : {
+            "description" : "UNIDADE_COM_BARBEIROS",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UnidadeResposta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/servicos" : {
+      "get" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Listar serviços (inativos só para o ADMIN, com incluirInativos)",
+        "operationId" : "listar_1",
+        "parameters" : [ {
+          "name" : "incluirInativos",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        }, {
+          "name" : "usuario",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UsuarioAutenticado"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ServicoResposta"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Criar serviço (ADMIN)",
+        "operationId" : "criar_1",
+        "parameters" : [ {
+          "name" : "usuario",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UsuarioAutenticado"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ServicoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "VALIDACAO (duração de 15 em 15 min, preço)",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ServicoResposta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "SEM_PERMISSAO",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ServicoResposta"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ServicoResposta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/servicos/{id}/reativacao" : {
+      "post" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Reativar serviço (ADMIN); repetir não tem efeito",
+        "operationId" : "reativar_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "usuario",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UsuarioAutenticado"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ServicoResposta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/servicos/{id}/inativacao" : {
+      "post" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Inativar serviço (ADMIN); repetir não tem efeito",
+        "operationId" : "inativar_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "usuario",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UsuarioAutenticado"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ServicoResposta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/barbeiros" : {
+      "get" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Barbeiros com serviços e preços (inativos só para o ADMIN)",
+        "operationId" : "listar_2",
+        "parameters" : [ {
+          "name" : "unidadeId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "incluirInativos",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        }, {
+          "name" : "usuario",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UsuarioAutenticado"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/BarbeiroResposta"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Criar barbeiro (ADMIN)",
+        "description" : "Telefone com conta: a conta ganha o perfil BARBEIRO (contaExistente). Sem conta: nasce uma sem senha, com primeiro acesso pela recuperação.",
+        "operationId" : "criar_2",
+        "parameters" : [ {
+          "name" : "usuario",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UsuarioAutenticado"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BarbeiroRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "409" : {
+            "description" : "CONTA_DESATIVADA ou JA_E_BARBEIRO",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BarbeiroCriado"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "UNIDADE_INATIVA",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BarbeiroCriado"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BarbeiroCriado"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/barbeiros/{id}/reativacao" : {
+      "post" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Reativar barbeiro (ADMIN); repetir não tem efeito",
+        "operationId" : "reativar_2",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "usuario",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UsuarioAutenticado"
+          }
+        } ],
+        "responses" : {
+          "422" : {
+            "description" : "UNIDADE_INATIVA",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BarbeiroResposta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/barbeiros/{id}/realocacao" : {
+      "post" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Realocar o barbeiro em outra unidade (ADMIN); vale na hora",
+        "operationId" : "realocar",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "usuario",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UsuarioAutenticado"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RealocacaoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "422" : {
+            "description" : "UNIDADE_INATIVA ou BARBEIRO_INATIVO",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BarbeiroResposta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/barbeiros/{id}/inativacao" : {
+      "post" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Inativar barbeiro (ADMIN); repetir não tem efeito",
+        "operationId" : "inativar_2",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "usuario",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UsuarioAutenticado"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BarbeiroResposta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/barbeiros/{id}/bloqueios" : {
+      "get" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Bloqueios que tocam o período (ADMIN; padrão: próximos 30 dias)",
+        "operationId" : "bloqueios",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "de",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "ate",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/BloqueioResposta"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Bloquear um período do barbeiro (ADMIN)",
+        "operationId" : "bloquear",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "usuario",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UsuarioAutenticado"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BloqueioRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "422" : {
+            "description" : "BLOQUEIO_ENCERRADO ou BARBEIRO_INATIVO",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BloqueioResposta"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BloqueioResposta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/auth/renovacao" : {
       "post" : {
         "tags" : [ "Autenticação" ],
@@ -382,6 +1411,60 @@
         }
       }
     },
+    "/v1/unidades/{id}/excecoes" : {
+      "get" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Exceções de funcionamento do período (padrão: próximos 90 dias)",
+        "operationId" : "excecoes",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "de",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "ate",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "usuario",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UsuarioAutenticado"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ExcecaoResposta"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/me" : {
       "get" : {
         "tags" : [ "Minha conta" ],
@@ -437,10 +1520,378 @@
           }
         }
       }
+    },
+    "/v1/barbeiros/{id}" : {
+      "get" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Detalhe do barbeiro com jornada e bloqueios futuros (ADMIN)",
+        "operationId" : "detalhe_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BarbeiroDetalheResposta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/bloqueios/{id}" : {
+      "delete" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Apagar bloqueio que ainda não terminou (ADMIN)",
+        "operationId" : "apagarBloqueio",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "usuario",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UsuarioAutenticado"
+          }
+        } ],
+        "responses" : {
+          "422" : {
+            "description" : "BLOQUEIO_ENCERRADO"
+          }
+        }
+      }
     }
   },
   "components" : {
     "schemas" : {
+      "UnidadeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "nome" : {
+            "type" : "string"
+          },
+          "endereco" : {
+            "type" : "string"
+          },
+          "telefone" : {
+            "type" : "string"
+          },
+          "antecedenciaCancelamentoHoras" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "UsuarioAutenticado" : {
+        "type" : "object",
+        "properties" : {
+          "usuarioId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "perfis" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "ADMIN", "ATENDENTE", "BARBEIRO", "CLIENTE" ]
+            },
+            "uniqueItems" : true
+          },
+          "canal" : {
+            "type" : "string",
+            "enum" : [ "APP", "PAINEL" ]
+          },
+          "sessaoId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "IntervaloResposta" : {
+        "type" : "object",
+        "properties" : {
+          "diaSemana" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "inicio" : {
+            "type" : "string"
+          },
+          "fim" : {
+            "type" : "string"
+          }
+        }
+      },
+      "UnidadeResposta" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "endereco" : {
+            "type" : "string"
+          },
+          "telefone" : {
+            "type" : "string"
+          },
+          "antecedenciaCancelamentoHoras" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "ativa" : {
+            "type" : "boolean"
+          },
+          "funcionamento" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IntervaloResposta"
+            }
+          }
+        }
+      },
+      "IntervaloJson" : {
+        "type" : "object",
+        "properties" : {
+          "diaSemana" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "inicio" : {
+            "type" : "string",
+            "format" : "time-local"
+          },
+          "fim" : {
+            "type" : "string",
+            "format" : "time-local"
+          }
+        }
+      },
+      "ExcecaoRequest" : {
+        "type" : "object",
+        "properties" : {
+          "abre" : {
+            "type" : "string",
+            "format" : "time-local"
+          },
+          "fecha" : {
+            "type" : "string",
+            "format" : "time-local"
+          },
+          "motivo" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ExcecaoResposta" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "abre" : {
+            "type" : "string"
+          },
+          "fecha" : {
+            "type" : "string"
+          },
+          "fechado" : {
+            "type" : "boolean"
+          },
+          "motivo" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ServicoRequest" : {
+        "type" : "object",
+        "properties" : {
+          "nome" : {
+            "type" : "string"
+          },
+          "duracaoMinutos" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "precoReferencia" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ServicoResposta" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "duracaoMinutos" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "precoReferencia" : {
+            "type" : "string"
+          },
+          "ativo" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "PrecoRequest" : {
+        "type" : "object",
+        "properties" : {
+          "servicoId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "preco" : {
+            "type" : "string"
+          }
+        }
+      },
+      "BarbeiroResposta" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "unidadeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "ativo" : {
+            "type" : "boolean"
+          },
+          "servicos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ServicoDoBarbeiroResposta"
+            }
+          }
+        }
+      },
+      "ServicoDoBarbeiroResposta" : {
+        "type" : "object",
+        "properties" : {
+          "servicoId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "duracaoMinutos" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "preco" : {
+            "type" : "string"
+          }
+        }
+      },
+      "BarbeiroRequest" : {
+        "type" : "object",
+        "properties" : {
+          "nome" : {
+            "type" : "string"
+          },
+          "telefone" : {
+            "type" : "string"
+          },
+          "unidadeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "BarbeiroCriado" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "usuarioId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "contaExistente" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "RealocacaoRequest" : {
+        "type" : "object",
+        "properties" : {
+          "unidadeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "BloqueioRequest" : {
+        "type" : "object",
+        "properties" : {
+          "inicio" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "fim" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "motivo" : {
+            "type" : "string"
+          }
+        }
+      },
+      "BloqueioResposta" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "inicio" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "fim" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "motivo" : {
+            "type" : "string"
+          }
+        }
+      },
       "RenovacaoRequest" : {
         "type" : "object",
         "properties" : {
@@ -509,31 +1960,6 @@
           }
         },
         "required" : [ "canal", "codigo", "novaSenha", "telefone" ]
-      },
-      "UsuarioAutenticado" : {
-        "type" : "object",
-        "properties" : {
-          "usuarioId" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "perfis" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string",
-              "enum" : [ "ADMIN", "ATENDENTE", "BARBEIRO", "CLIENTE" ]
-            },
-            "uniqueItems" : true
-          },
-          "canal" : {
-            "type" : "string",
-            "enum" : [ "APP", "PAINEL" ]
-          },
-          "sessaoId" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }
       },
       "LoginRequest" : {
         "type" : "object",
@@ -615,6 +2041,26 @@
         "properties" : {
           "versao" : {
             "type" : "string"
+          }
+        }
+      },
+      "BarbeiroDetalheResposta" : {
+        "type" : "object",
+        "properties" : {
+          "barbeiro" : {
+            "$ref" : "#/components/schemas/BarbeiroResposta"
+          },
+          "jornada" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IntervaloResposta"
+            }
+          },
+          "bloqueiosFuturos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BloqueioResposta"
+            }
           }
         }
       }

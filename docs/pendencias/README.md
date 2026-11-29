@@ -1,6 +1,6 @@
 # Pendências
 
-Cada arquivo é uma decisão. Todas foram decididas entre 28 e 29/11/2026; novas dúvidas viram novos arquivos (P33 em diante). Ao decidir: preencha "Decisão", mude o status para **Decidido**, atualize esta tabela e `docs/SPEC.md`.
+Cada arquivo é uma decisão. Todas foram decididas entre 28 e 29/11/2026; novas dúvidas viram novos arquivos (P34 em diante). Ao decidir: preencha "Decisão", mude o status para **Decidido**, atualize esta tabela e `docs/SPEC.md`.
 
 **Bloqueia o banco** = precisa ser resolvida antes das migrations.
 
@@ -38,3 +38,4 @@ Cada arquivo é uma decisão. Todas foram decididas entre 28 e 29/11/2026; novas
 | P30 | Campos e restrições definidos ao escrever o esquema (V2) | Sim | Decidido |
 | P31 | Limites de tentativa no login | Sim | Decidido |
 | P32 | Cadastro pelo app, provedor de SMS, teto e aceite de termos | Sim | Decidido |
+| P33 | Cadastro da barbearia: agenda futura, conta do barbeiro e regras de cadastro | Não | Decidido |

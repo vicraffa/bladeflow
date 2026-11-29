@@ -1,8 +1,8 @@
 package com.bladeflow.identidade.aplicacao;
 
 import com.bladeflow.compartilhado.Auditoria;
+import com.bladeflow.compartilhado.Telefone;
 import com.bladeflow.compartilhado.seguranca.Perfil;
-import com.bladeflow.identidade.dominio.Telefone;
 import com.bladeflow.identidade.dominio.Usuario;
 import com.bladeflow.identidade.infra.UsuarioRepository;
 import java.time.Clock;

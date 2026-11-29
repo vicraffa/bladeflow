@@ -5,11 +5,13 @@ import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -34,6 +36,20 @@ class TratadorDeErros extends ResponseEntityExceptionHandler {
     @ExceptionHandler(ConflitoException.class)
     ProblemDetail conflito(ConflitoException erro) {
         return problema(HttpStatus.CONFLICT, erro.getCodigo(), erro.getMessage());
+    }
+
+    @ExceptionHandler(NaoEncontradoException.class)
+    ProblemDetail naoEncontrado(NaoEncontradoException erro) {
+        return problema(HttpStatus.NOT_FOUND, erro.getCodigo(), erro.getMessage());
+    }
+
+    /** Restrição do banco violada numa corrida: 409 com o código da restrição, ou 500. */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ProblemDetail restricaoVioladaNoBanco(DataIntegrityViolationException erro) {
+        return RestricoesDoBanco.traduzir(erro)
+                .map(traducao ->
+                        problema(HttpStatus.CONFLICT, traducao.codigo(), traducao.mensagem()))
+                .orElseGet(() -> inesperado(erro));
     }
 
     @ExceptionHandler(IndisponivelException.class)
@@ -78,6 +94,23 @@ class TratadorDeErros extends ResponseEntityExceptionHandler {
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 "ERRO_INTERNO",
                 "Não foi possível concluir. Tente de novo.");
+    }
+
+    /**
+     * Corpo que não é JSON válido ou com tipo errado (ex.: hora "25:00"): 400 {@code VALIDACAO}.
+     */
+    @Override
+    protected ResponseEntity<Object> handleHttpMessageNotReadable(
+            HttpMessageNotReadableException erro,
+            HttpHeaders headers,
+            HttpStatusCode status,
+            WebRequest request) {
+        return ResponseEntity.badRequest()
+                .body(
+                        problema(
+                                HttpStatus.BAD_REQUEST,
+                                "VALIDACAO",
+                                "O corpo da requisição tem um formato inválido."));
     }
 
     @Override

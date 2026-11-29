@@ -1,9 +1,9 @@
 package com.bladeflow.identidade.aplicacao;
 
+import com.bladeflow.compartilhado.Telefone;
 import com.bladeflow.compartilhado.erro.RegraNegocioException;
 import com.bladeflow.compartilhado.seguranca.Canal;
 import com.bladeflow.identidade.dominio.Proposito;
-import com.bladeflow.identidade.dominio.Telefone;
 import com.bladeflow.identidade.dominio.Usuario;
 import com.bladeflow.identidade.infra.CadastroJdbc;
 import com.bladeflow.identidade.infra.UsuarioRepository;
