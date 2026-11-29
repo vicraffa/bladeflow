@@ -4,3 +4,8 @@ logging:
   structured:
     format:
       console: ecs # logs em JSON no journald, sem dado pessoal
+
+# Atrás do Caddy (ADR-0014): o IP real do cliente vem do X-Forwarded-For, aceito só de proxies
+# da rede interna (padrão do Tomcat: 10/8, 172.16/12, 192.168/16, 127/8). Usado no limite por IP.
+server:
+  forward-headers-strategy: native

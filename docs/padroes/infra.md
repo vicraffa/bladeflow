@@ -37,6 +37,8 @@ infra/
 - KVM 1 (1 vCPU, 4 GB) na fase pessoal; subir de plano pelo painel quando a latência medida pedir.
 - Limites de memória no Compose: api ~1,2 GB (heap ~768 MB, `-XX:+UseSerialGC` em 1 vCPU), postgres ~1,2 GB (`shared_buffers` 512 MB), caddy 128 MB. Swap de 2 GB.
 - Só o Caddy publica portas (80 e 443). O PostgreSQL não sai da rede interna; acesso de administração por túnel SSH.
+- **Limite na borda (ADR-0016, P31; obrigatório):** a imagem do Caddy é montada com `xcaddy build --with github.com/mholt/caddy-ratelimit`. No `Caddyfile`, a rota `/v1/auth/*` fica limitada a 30 requisições por minuto por `{remote_host}`, com resposta 429. É a primeira barreira, antes da JVM; os limites por telefone e IP continuam na API.
+- O Caddy encaminha o IP do cliente em `X-Forwarded-For`, e a API (perfil `nuvem`, `server.forward-headers-strategy=native`) só confia nesse cabeçalho vindo da rede interna.
 - SSH só por chave, sem root, `fail2ban`; `ufw` + firewall da Hostinger com 22, 80 e 443.
 - `unattended-upgrades` com reinício automático às 04:00 (São Paulo); `restart: unless-stopped` em todos os serviços.
 
