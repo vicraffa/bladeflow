@@ -5,6 +5,12 @@
 - Testes de banco rodam em **PostgreSQL real** (Testcontainers, PostgreSQL 18, a mesma versão da VPS), nunca H2: locks, restrições de exclusão, índices únicos parciais, `CHECK` e `UPDATE` condicional só valem no banco real.
 - Sem meta de cobertura em porcentagem. A cobertura obrigatória é a lista abaixo.
 - Teste quebrado na `main` é prioridade sobre qualquer funcionalidade nova.
+- **Teste de regressão para todo bug** encontrado, seja no código, em revisão de PR (inclusive a revisão automática) ou relatado:
+  1. escrever o teste que reproduz o bug e confirmar que ele falha;
+  2. corrigir e ver o teste passar;
+  3. commitar o teste junto com a correção.
+
+  O nome do teste descreve o comportamento certo, não o bug (ex.: `contaAtivaEBloqueadaDoMesmoJeitoMesmoComOCodigoCerto`). O teste nunca é removido depois.
 
 ## API
 | Tipo | Ferramenta | Escopo |
