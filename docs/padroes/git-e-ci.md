@@ -25,7 +25,8 @@
   - ativo, sem bypass, alvo na `main`;
   - restringe exclusão, exige histórico linear e PR (0 aprovações enquanto houver um único desenvolvedor, conversas resolvidas, só squash) e bloqueia force push;
   - sem assinatura obrigatória de commits por enquanto;
-  - status check obrigatório: o job `api`, depois do primeiro CI verde, com "branches up to date".
+  - **status checks obrigatórios (ativo desde 28/11/2026):** o job `api`, com origem GitHub Actions e "Require branches to be up to date before merging". Quando a `main` anda, o PR precisa de "Update branch" e de um CI verde de novo antes do merge;
+  - workflow novo com check obrigatório (`fronts`, `infra`): segue o padrão abaixo e só entra no ruleset depois de rodar uma vez num PR.
 - **Repositório:** só squash merge, com o título do PR como mensagem (Conventional Commits); branches apagadas depois do merge.
 - **Check obrigatório sempre presente:** um workflow cujo job é check obrigatório **não usa `paths` no gatilho**. Se usasse, um PR que não toca a pasta nunca receberia o status e ficaria bloqueado. A detecção de mudança acontece dentro do job (`git diff` contra a base), e os passos pesados só rodam quando a pasta mudou. Exemplo: `.github/workflows/api.yml`.
 - **Versionados de propósito:**
