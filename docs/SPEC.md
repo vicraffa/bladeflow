@@ -1,9 +1,10 @@
 # Spec do MVP: Sistema de gestão e agendamento para barbearia
 
-Versão: 1.19
-Data: 28/11/2026
+Versão: 1.20
+Data: 29/11/2026
 
 Histórico:
+- 1.20: decidida P32 (cadastro pelo app com resposta neutra e SMS de orientação para número com conta; sem provedor de SMS na fase pessoal, envio desligado com 503 `ENVIO_INDISPONIVEL`; alerta ao ADMIN no teto diário; versão dos termos por configuração). Recuperação de senha encerra as outras sessões. Confirmação por código limitada a 20 por minuto por IP e 5 falhas em 15 min por telefone.
 - 1.19: decidida P31 (limites de tentativa no login: 20 por minuto por IP, 5 falhas em 15 min por telefone, no máximo 4 verificações de senha simultâneas; 429 `LIMITE_TENTATIVAS`). Tabela técnica `bucket4j` (V3).
 - 1.18: revisão da P18. A sessão do app dura 30 dias contados de cada renovação (deslizante); a do painel, 12 horas fixas desde o login. Primeiro ADMIN criado por variáveis de ambiente (ADR-0015).
 - 1.17: decidida P30 ao escrever o esquema (V2): `agendamento.encaixe`, `agendamento_item.credito_devolvido_em`, jornada e horário de funcionamento sem sobreposição no banco, `usuario.anonimizado_em` com telefone nulo na conta anonimizada.
@@ -23,7 +24,7 @@ Histórico:
 - 1.3: decididas P06 (ciclo em meses, fim exclusivo), P07 (uma assinatura ativa, garantida no banco) e P15 (pagamentos); P03 parcialmente decidida (cancelamento agendado por coluna, não por status).
 - 1.2: consolidada após revisão.
 
-> Fonte da verdade do projeto. Todas as pendências foram decididas; o histórico de cada decisão está em `docs/pendencias/Pxx-*.md`. Dúvida nova vira um arquivo novo (P32 em diante), marcado aqui como **[PENDENTE Pxx]**. Não implemente uma regra pendente sem confirmar.
+> Fonte da verdade do projeto. Todas as pendências foram decididas; o histórico de cada decisão está em `docs/pendencias/Pxx-*.md`. Dúvida nova vira um arquivo novo (P33 em diante), marcado aqui como **[PENDENTE Pxx]**. Não implemente uma regra pendente sem confirmar.
 
 ## 1. Objetivo
 
@@ -65,8 +66,8 @@ Não existe gestor por unidade.
 
 ### 3.2 Aplicativo do cliente (iOS e Android)
 
-- Cadastro com telefone e senha, com verificação por código SMS
-- Recuperação de senha por código SMS. Cliente cadastrado pela recepção acessa o app usando esse fluxo no telefone já registrado
+- Cadastro com telefone e senha, com verificação por código SMS e aceite da versão atual dos termos. A resposta é sempre a mesma; se o número já tem conta, o SMS orienta a usar "Esqueci minha senha" (P32). Sem o código confirmado, o cadastro expira em 1 hora
+- Recuperação de senha por código SMS, também pelo painel. Cliente cadastrado pela recepção acessa o app usando esse fluxo no telefone já registrado. Definir a senha nova encerra todas as outras sessões
 - Escolha de unidade, serviço, barbeiro (ou "qualquer um", ver 4.1) e horário
 - Saldo da assinatura com "usado" e "reservado" separados
 - Agendamento usando assinatura quando coberto e com saldo; caso contrário, avulso pago presencialmente
@@ -285,7 +286,7 @@ Restrições:
 - **Consistência de saldo:** consumo e devolução em transação.
 - **Autorização:** por perfil e por objeto, no backend. Cliente só acessa os próprios dados.
 - **LGPD:** controladora: a barbearia; operadores: o dev e os fornecedores (Hostinger, servidor; AWS, só backups cifrados; SMS; Expo). Base legal de execução de contrato para o serviço; consentimento só para marketing, fora do MVP. Aceite de termos versionado; exclusão com anonimização. Canal dos titulares: e-mail da barbearia, respondido por ela e executado pelo dev. Política e termos escritos pela barbearia a partir de rascunho técnico do dev. Dados em São Paulo: servidor no datacenter da Hostinger em São Paulo e backups na AWS sa-east-1.
-- **Segurança:** senhas com hash forte. **Login (P31):** 20 tentativas por minuto por IP; 5 falhas em 15 minutos bloqueiam o telefone por até 15 minutos (vale também para telefone inexistente; login certo não conta); no máximo 4 verificações de senha ao mesmo tempo; resposta 429 com "Muitas tentativas. Tente de novo em alguns minutos." e um limite adicional por IP na borda. SMS só para +55; código de 6 dígitos guardado em hash, válido por 5 minutos, com 5 tentativas; por número, 1 envio a cada 60 s e 5 por dia; por IP, 10 por hora; teto de 300 SMS por dia, que suspende os envios e alerta o admin; resposta neutra ("se o número estiver cadastrado, enviaremos o código"). Troca de número: código no número novo; sem acesso ao antigo e sem senha, só a atendente troca, presencialmente.
+- **Segurança:** senhas com hash forte. **Login (P31):** 20 tentativas por minuto por IP; 5 falhas em 15 minutos bloqueiam o telefone por até 15 minutos (vale também para telefone inexistente; login certo não conta); no máximo 4 verificações de senha ao mesmo tempo; resposta 429 com "Muitas tentativas. Tente de novo em alguns minutos." e um limite adicional por IP na borda. SMS só para +55; código de 6 dígitos guardado em hash, válido por 5 minutos, com 5 tentativas; por número, 1 envio a cada 60 s e 5 por dia; por IP, 10 por hora; teto de 300 SMS por dia, que suspende os envios até o dia seguinte e avisa cada ADMIN por notificação no painel (P32); resposta neutra ("se o número estiver cadastrado, enviaremos o código"). Confirmação do código: 20 por minuto por IP e 5 falhas em 15 minutos por telefone, iguais com e sem conta (P32). Troca de número: código no número novo; sem acesso ao antigo e sem senha, só a atendente troca, presencialmente.
 - **Responsividade:** o painel funciona no celular.
 - **Backup e logs:** backup contínuo do banco com pgBackRest fora do servidor (perda máxima de 5 minutos, retenção de 7 dias, restauração testada), volta em algumas horas, logs por 30 dias, auditoria por cerca de 5 anos. Disponibilidade de 99%, sem plantão.
 - **Disponibilidade:** mensagem clara ao usuário se o SMS estiver indisponível.
@@ -310,7 +311,7 @@ Lista em `docs/pendencias/P25-criterios-de-aceite.md`: os 20 critérios originai
 
 ## 11. Próximos passos
 
-1. Pendências: todas decididas (28/11/2026).
+1. Pendências: todas decididas (28 e 29/11/2026).
 2. Modelar o banco e criar as migrations iniciais.
 3. Primeiro incremento vertical: cadastro com SMS, disponibilidade por barbeiro e criação de agendamento com prevenção de sobreposição.
 4. Consumo e devolução de créditos, com testes para falta, cancelamento, expiração e restrição de contratação ao admin.

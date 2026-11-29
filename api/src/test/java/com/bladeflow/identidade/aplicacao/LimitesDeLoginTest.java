@@ -28,7 +28,7 @@ class LimitesDeLoginTest {
             for (int i = 0; i < LimitesDeLogin.VERIFICACOES_SIMULTANEAS; i++) {
                 emAndamento.add(
                         executor.submit(() ->
-                                limites.verificar(() -> {
+                                limites.noTetoDeArgon2(() -> {
                                     ocupadas.countDown();
                                     aguardar(liberar);
                                     return true;
@@ -37,7 +37,7 @@ class LimitesDeLoginTest {
             assertThat(ocupadas.await(5, TimeUnit.SECONDS)).isTrue();
 
             long inicio = System.nanoTime();
-            assertThatThrownBy(() -> limites.verificar(() -> true))
+            assertThatThrownBy(() -> limites.noTetoDeArgon2(() -> true))
                     .isInstanceOf(LimiteExcedidoException.class);
             assertThat(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - inicio))
                     .isGreaterThanOrEqualTo(1900);
@@ -47,7 +47,7 @@ class LimitesDeLoginTest {
                 assertThat(verificacao.get(5, TimeUnit.SECONDS)).isTrue();
             }
         }
-        assertThat(limites.verificar(() -> true)).isTrue();
+        assertThat(limites.noTetoDeArgon2(() -> true)).isTrue();
     }
 
     private static void aguardar(CountDownLatch trava) {

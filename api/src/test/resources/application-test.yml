@@ -6,3 +6,6 @@ springdoc:
 bladeflow:
   jwt:
     temporaria: true
+  sms:
+    canal: falso # mensagem no log, com o telefone mascarado
+    temporario: true # segredo do HMAC gerado em memória

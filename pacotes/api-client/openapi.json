@@ -67,6 +67,114 @@
         }
       }
     },
+    "/v1/auth/recuperacao" : {
+      "post" : {
+        "tags" : [ "Autenticação" ],
+        "summary" : "Esqueci minha senha: envia o código por SMS",
+        "operationId" : "recuperacao",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecuperacaoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Resposta sempre igual, exista ou não a conta",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EnvioResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "LIMITE_ENVIO (cabeçalho Retry-After)",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EnvioResponse"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "ENVIO_INDISPONIVEL",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EnvioResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/recuperacao/confirmacao" : {
+      "post" : {
+        "tags" : [ "Autenticação" ],
+        "summary" : "Definir senha nova com o código: encerra as outras sessões e entra",
+        "operationId" : "confirmacaoDaRecuperacao",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RedefinicaoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Canal APP: tokens no corpo",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessaoAppResponse"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Canal PAINEL: sessão em cookies",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessaoAppResponse"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "CODIGO_INVALIDO",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessaoAppResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "LIMITE_TENTATIVAS (cabeçalho Retry-After)",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessaoAppResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/auth/logout" : {
       "post" : {
         "tags" : [ "Autenticação" ],
@@ -156,6 +264,124 @@
         }
       }
     },
+    "/v1/auth/cadastro" : {
+      "post" : {
+        "tags" : [ "Autenticação" ],
+        "summary" : "Criar conta pelo app: envia o código por SMS",
+        "operationId" : "cadastro",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CadastroRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Resposta sempre igual, exista ou não a conta",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EnvioResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "VALIDACAO",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EnvioResponse"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "TERMOS_DESATUALIZADOS",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EnvioResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "LIMITE_ENVIO (cabeçalho Retry-After)",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EnvioResponse"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "ENVIO_INDISPONIVEL",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EnvioResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/cadastro/confirmacao" : {
+      "post" : {
+        "tags" : [ "Autenticação" ],
+        "summary" : "Confirmar o cadastro com o código: abre a sessão do app",
+        "operationId" : "confirmacaoDoCadastro",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConfirmacaoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Tokens do app no corpo",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessaoAppResponse"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "CODIGO_INVALIDO",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessaoAppResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "LIMITE_TENTATIVAS (cabeçalho Retry-After)",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessaoAppResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/me" : {
       "get" : {
         "tags" : [ "Minha conta" ],
@@ -192,6 +418,25 @@
           }
         }
       }
+    },
+    "/v1/config/termos" : {
+      "get" : {
+        "tags" : [ "Configuração" ],
+        "summary" : "Versão atual dos termos de uso e da política de privacidade",
+        "operationId" : "termos",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TermosResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components" : {
@@ -222,6 +467,48 @@
             "format" : "date-time"
           }
         }
+      },
+      "RecuperacaoRequest" : {
+        "type" : "object",
+        "properties" : {
+          "telefone" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "telefone" ]
+      },
+      "EnvioResponse" : {
+        "type" : "object",
+        "properties" : {
+          "mensagem" : {
+            "type" : "string"
+          }
+        }
+      },
+      "RedefinicaoRequest" : {
+        "type" : "object",
+        "properties" : {
+          "telefone" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "codigo" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "\\d{6}"
+          },
+          "novaSenha" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 8
+          },
+          "canal" : {
+            "type" : "string",
+            "enum" : [ "APP", "PAINEL" ]
+          }
+        },
+        "required" : [ "canal", "codigo", "novaSenha", "telefone" ]
       },
       "UsuarioAutenticado" : {
         "type" : "object",
@@ -266,6 +553,45 @@
         },
         "required" : [ "canal", "senha", "telefone" ]
       },
+      "CadastroRequest" : {
+        "type" : "object",
+        "properties" : {
+          "nome" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "telefone" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "senha" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 8
+          },
+          "versaoTermos" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "nome", "senha", "telefone", "versaoTermos" ]
+      },
+      "ConfirmacaoRequest" : {
+        "type" : "object",
+        "properties" : {
+          "telefone" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "codigo" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "\\d{6}"
+          }
+        },
+        "required" : [ "codigo", "telefone" ]
+      },
       "MeResponse" : {
         "type" : "object",
         "properties" : {
@@ -281,6 +607,14 @@
             "items" : {
               "type" : "string"
             }
+          }
+        }
+      },
+      "TermosResponse" : {
+        "type" : "object",
+        "properties" : {
+          "versao" : {
+            "type" : "string"
           }
         }
       }

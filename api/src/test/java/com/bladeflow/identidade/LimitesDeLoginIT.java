@@ -110,7 +110,8 @@ class LimitesDeLoginIT {
         String ip = ipNovo();
         login(telefone, "errada", ip);
 
-        List<String> chaves = jdbc.queryForList("SELECT id FROM bucket4j", String.class);
+        List<String> chaves =
+                jdbc.queryForList("SELECT id FROM bucket4j WHERE id LIKE 'login-%'", String.class);
         assertThat(chaves).isNotEmpty();
         assertThat(chaves).noneMatch(chave -> chave.contains(telefone) || chave.contains(ip));
         assertThat(chaves).allMatch(chave -> chave.matches("^login-(ip|telefone):[0-9a-f]{64}$"));

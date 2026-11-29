@@ -57,6 +57,46 @@ public class Usuario {
         return usuario;
     }
 
+    /** Cadastro pelo app, ainda sem o código SMS confirmado: não entra e expira em 1 hora. */
+    public static Usuario cadastroPendente(
+            String nome, String telefone, String senhaHash, Instant agora) {
+        Usuario usuario = new Usuario();
+        usuario.nome = nome;
+        usuario.telefone = telefone;
+        usuario.senhaHash = senhaHash;
+        usuario.telefoneVerificado = false;
+        usuario.ativo = true;
+        usuario.criadoEm = agora;
+        return usuario;
+    }
+
+    /** Novo pedido de cadastro do mesmo telefone: vale o nome e a senha mais recentes. */
+    public void refazerCadastroPendente(String nome, String senhaHash, Instant agora) {
+        this.nome = nome;
+        this.senhaHash = senhaHash;
+        this.criadoEm = agora;
+    }
+
+    /** Código de cadastro confirmado: o telefone é do usuário, que passa a ser cliente. */
+    public void confirmarCadastro() {
+        this.telefoneVerificado = true;
+        this.perfis.add(Perfil.CLIENTE);
+    }
+
+    /**
+     * Senha nova pelo código de recuperação. Confirma o telefone: é assim que o cliente cadastrado
+     * pela recepção ganha acesso ao app.
+     */
+    public void redefinirSenha(String senhaHash) {
+        this.senhaHash = senhaHash;
+        this.telefoneVerificado = true;
+    }
+
+    /** Pode receber código de recuperação: conta ativa e não anonimizada. */
+    public boolean podeRecuperar() {
+        return ativo && anonimizadoEm == null;
+    }
+
     /** Só entra quem está ativo, não anonimizado, com telefone confirmado e senha definida. */
     public boolean podeEntrar() {
         return ativo && anonimizadoEm == null && telefoneVerificado && senhaHash != null;

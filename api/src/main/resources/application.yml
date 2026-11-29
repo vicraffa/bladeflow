@@ -45,3 +45,12 @@ bladeflow:
     temporaria: false
   cookies:
     seguros: true
+  # SMS de verificação (ADR-0017, P32). Sem provedor ainda: desligado responde 503 ENVIO_INDISPONIVEL.
+  # Na nuvem: BLADEFLOW_SMS_SEGREDO (32+ caracteres) é obrigatória.
+  sms:
+    canal: desligado
+    temporario: false
+    teto: 300
+  # Versão atual dos termos (BLADEFLOW_TERMOS_VERSAO); trocar pede novo aceite.
+  termos:
+    versao: "2026-12"

@@ -16,4 +16,18 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
     @Query("select count(u) > 0 from Usuario u join u.perfis p where p = :perfil")
     boolean existeComPerfil(@Param("perfil") Perfil perfil);
+
+    /**
+     * A conta do telefone: confirmada, ou criada pela recepção sem senha. São as que o índice
+     * {@code uk_usuario_telefone} mantém únicas (SPEC 5).
+     */
+    @Query(
+            "select u from Usuario u where u.telefone = :telefone"
+                    + " and (u.telefoneVerificado = true or u.senhaHash is null)")
+    Optional<Usuario> contaDoTelefone(@Param("telefone") String telefone);
+
+    /** Cadastro pelo app ainda não confirmado do telefone, o mais recente. */
+    Optional<Usuario>
+            findFirstByTelefoneAndTelefoneVerificadoFalseAndSenhaHashNotNullOrderByCriadoEmDesc(
+                    String telefone);
 }

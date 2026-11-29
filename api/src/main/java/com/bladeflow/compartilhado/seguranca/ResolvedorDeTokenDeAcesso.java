@@ -7,12 +7,33 @@ import org.springframework.security.oauth2.server.resource.web.DefaultBearerToke
 
 /**
  * Lê o token de acesso do cabeçalho {@code Authorization: Bearer} (app) ou do cookie {@code
- * bf_acesso} (painel). Nas rotas públicas de login e renovação não lê nada: um cookie de acesso
- * vencido não pode impedir de entrar de novo.
+ * bf_acesso} (painel). Nas rotas públicas (login, renovação, cadastro...) não lê nada: um cookie de
+ * acesso vencido não pode impedir de entrar de novo.
  */
 class ResolvedorDeTokenDeAcesso implements BearerTokenResolver {
 
-    static final Set<String> ROTAS_PUBLICAS = Set.of("/v1/auth/login", "/v1/auth/renovacao");
+    /** Rotas abertas: não exigem nem leem o token de acesso. */
+    static final Set<String> ROTAS_PUBLICAS =
+            Set.of(
+                    "/v1/auth/login",
+                    "/v1/auth/renovacao",
+                    "/v1/auth/cadastro",
+                    "/v1/auth/cadastro/confirmacao",
+                    "/v1/auth/recuperacao",
+                    "/v1/auth/recuperacao/confirmacao",
+                    "/v1/config/termos");
+
+    /**
+     * Rotas que abrem sessão ou pedem código sem estar logado: ficam fora do CSRF (protegidas pelo
+     * {@code SameSite=Strict}), para um cookie antigo no navegador não impedir de entrar.
+     */
+    static final Set<String> ROTAS_SEM_CSRF =
+            Set.of(
+                    "/v1/auth/login",
+                    "/v1/auth/cadastro",
+                    "/v1/auth/cadastro/confirmacao",
+                    "/v1/auth/recuperacao",
+                    "/v1/auth/recuperacao/confirmacao");
 
     private final DefaultBearerTokenResolver cabecalho = new DefaultBearerTokenResolver();
 

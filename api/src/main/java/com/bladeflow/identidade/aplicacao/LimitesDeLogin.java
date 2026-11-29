@@ -71,8 +71,11 @@ class LimitesDeLogin {
         limitador.registrar("login-telefone", telefone, FALHAS_POR_TELEFONE);
     }
 
-    /** Executa a verificação de senha dentro do teto de verificações simultâneas. */
-    boolean verificar(Supplier<Boolean> verificacao) {
+    /**
+     * Executa o trabalho de Argon2 (conferir ou gerar hash de senha) dentro do teto de execuções
+     * simultâneas; também usado no cadastro e na redefinição de senha.
+     */
+    <T> T noTetoDeArgon2(Supplier<T> verificacao) {
         boolean liberado;
         try {
             liberado = verificacoes.tryAcquire(ESPERA_MAXIMA.toMillis(), TimeUnit.MILLISECONDS);
