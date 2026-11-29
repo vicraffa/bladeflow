@@ -1,0 +1,16 @@
+# Banco local para desenvolvimento (perfil "local" da API, via spring-boot-docker-compose).
+# Credenciais só de desenvolvimento; nunca usadas fora da sua máquina.
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: bladeflow
+      POSTGRES_USER: bladeflow
+      POSTGRES_PASSWORD: bladeflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - bladeflow-postgres:/var/lib/postgresql # PostgreSQL 18: o PGDATA fica em /var/lib/postgresql/18/docker
+
+volumes:
+  bladeflow-postgres:

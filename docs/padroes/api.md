@@ -4,6 +4,13 @@ Complementa a [arquitetura](../ARQUITETURA.md). Em caso de dúvida, a regra mais
 
 ## Projeto
 - Java 21, Spring Boot 4, Maven com Maven Wrapper (`./mvnw`). Pacote raiz `com.bladeflow`.
+- **Versões fixadas no `pom.xml`** (atualizações pelo Renovate):
+  - Spring Boot **4.2.0** e Spring Modulith **2.2.0** (GA; o start.spring.io sugeria um milestone);
+  - springdoc-openapi **3.2.1**, ShedLock **7.12.0**, ArchUnit **1.5.1** e spotless-maven-plugin **3.12.0**;
+  - PostgreSQL JDBC, Flyway e Testcontainers 2.x gerenciados pelo Boot;
+  - imagem `postgres:18` nos testes e no `compose.yaml`.
+- `compartilhado` é um módulo **aberto** (`@ApplicationModule(type = OPEN)`): todos os módulos usam seus subpacotes, como `erro`. Os demais módulos são fechados.
+- Eventos do Modulith na estrutura atual (`event_publication` v2), criada pela V1; `spring.modulith.events.jdbc.schema-initialization.enabled=false`.
 - Um módulo de negócio = um pacote de primeiro nível (`com.bladeflow.agenda`). Teste `ModularidadeTest` com `ApplicationModules.of(BladeflowApplication.class).verify()`.
 - Formatação automática: Spotless com google-java-format (estilo AOSP, 4 espaços). `./mvnw spotless:apply` antes do commit; o CI roda `spotless:check`.
 - Análise: ArchUnit para as regras abaixo; avisos do compilador tratados como erro (`-Werror` com `-Xlint:all`, exceto `processing` e `serial`).

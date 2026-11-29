@@ -1,0 +1,40 @@
+# Valores padrão seguros. Segredos só por variável de ambiente (docs/padroes/api.md).
+spring:
+  application:
+    name: bladeflow-api
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate # o esquema é só do Flyway
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC # ADR-0004
+  modulith:
+    events:
+      jdbc:
+        schema-initialization:
+          enabled: false # a tabela event_publication vem da V1
+  mvc:
+    problemdetails:
+      enabled: true
+  docker:
+    compose:
+      enabled: false # ligado só no perfil local
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true # /actuator/health/liveness e /readiness (deploy)
+
+springdoc:
+  api-docs:
+    enabled: false # ligado no perfil local e nos testes
+  swagger-ui:
+    enabled: false
+  writer-with-default-pretty-printer: true

@@ -21,6 +21,13 @@
   - `target/`, `node_modules/`, `dist/`, `.expo/`, `coverage/` e `*.tsbuildinfo`;
   - `.terraform/`, `*.tfstate*` e `crash.log`;
   - `*.log`.
+- **Ruleset `proteger-main` (GitHub → Settings → Rules):**
+  - ativo, sem bypass, alvo na `main`;
+  - restringe exclusão, exige histórico linear e PR (0 aprovações enquanto houver um único desenvolvedor, conversas resolvidas, só squash) e bloqueia force push;
+  - sem assinatura obrigatória de commits por enquanto;
+  - status check obrigatório: o job `api`, depois do primeiro CI verde, com "branches up to date".
+- **Repositório:** só squash merge, com o título do PR como mensagem (Conventional Commits); branches apagadas depois do merge.
+- **Check obrigatório sempre presente:** um workflow cujo job é check obrigatório **não usa `paths` no gatilho**. Se usasse, um PR que não toca a pasta nunca receberia o status e ficaria bloqueado. A detecção de mudança acontece dentro do job (`git diff` contra a base), e os passos pesados só rodam quando a pasta mudou. Exemplo: `.github/workflows/api.yml`.
 - **Versionados de propósito:**
   - `terraform.tfvars` de cada ambiente, sem segredos;
   - `.terraform.lock.hcl`;
@@ -44,7 +51,7 @@ Workflows por pasta, disparados só quando a pasta muda (`paths`):
 
 | Workflow | Quando | Passos |
 |---|---|---|
-| `api.yml` | `api/**` | `./mvnw verify` (Spotless, testes com Testcontainers, Modulith/ArchUnit); exporta o OpenAPI e falha se diferir de `pacotes/api-client/openapi.json` |
+| `api.yml` | todo PR e push na `main` (o `verify` só roda se mudar `api/**`, `compose.yaml`, `pacotes/api-client/**` ou o próprio workflow) | `./mvnw verify` (Spotless, testes com Testcontainers, Modulith/ArchUnit); exporta o OpenAPI e falha se diferir de `pacotes/api-client/openapi.json` |
 | `fronts.yml` | `painel/**`, `app/**`, `pacotes/**` | `pnpm install --frozen-lockfile`, `lint`, `typecheck`, `test`, `build` do painel |
 | `infra.yml` | `infra/**` | `tofu fmt -check`, `tofu validate`, `tflint`; `tofu plan` comentado no PR |
 | `deploy.yml` | push na `main` | Imagem da API → GHCR (tag = SHA); SSH na VPS como `deploy` → `docker compose pull api && docker compose up -d`, espera o readiness e volta para a imagem anterior se falhar; painel construído e copiado (`rsync`) para o volume do Caddy; `tofu apply` só manual (`workflow_dispatch`) |

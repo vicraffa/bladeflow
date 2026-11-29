@@ -1,0 +1,6 @@
+# VPS (ADR-0014). Banco e segredos vêm do /opt/bladeflow/.env:
+# SPRING_DATASOURCE_URL, SPRING_DATASOURCE_USERNAME, SPRING_DATASOURCE_PASSWORD, ...
+logging:
+  structured:
+    format:
+      console: ecs # logs em JSON no journald, sem dado pessoal
