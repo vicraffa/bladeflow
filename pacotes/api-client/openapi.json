@@ -161,6 +161,16 @@
                 }
               }
             }
+          },
+          "429" : {
+            "description" : "LIMITE_TENTATIVAS (cabeçalho Retry-After)",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessaoAppResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -351,6 +361,16 @@
           },
           "422" : {
             "description" : "CODIGO_INVALIDO",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessaoAppResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "LIMITE_TENTATIVAS (cabeçalho Retry-After)",
             "content" : {
               "*/*" : {
                 "schema" : {

@@ -83,8 +83,11 @@ class CadastroController {
             description = "Tokens do app no corpo",
             content = @Content(schema = @Schema(implementation = SessaoAppResponse.class)))
     @ApiResponse(responseCode = "422", description = "CODIGO_INVALIDO")
-    SessaoAppResponse confirmacaoDoCadastro(@Valid @RequestBody ConfirmacaoRequest pedido) {
-        return SessaoAppResponse.de(confirmar.executar(pedido.telefone(), pedido.codigo()));
+    @ApiResponse(responseCode = "429", description = "LIMITE_TENTATIVAS (cabeçalho Retry-After)")
+    SessaoAppResponse confirmacaoDoCadastro(
+            @Valid @RequestBody ConfirmacaoRequest pedido, HttpServletRequest requisicao) {
+        return SessaoAppResponse.de(
+                confirmar.executar(pedido.telefone(), pedido.codigo(), requisicao.getRemoteAddr()));
     }
 
     @PostMapping("/recuperacao")
@@ -107,11 +110,16 @@ class CadastroController {
             content = @Content(schema = @Schema(implementation = SessaoAppResponse.class)))
     @ApiResponse(responseCode = "204", description = "Canal PAINEL: sessão em cookies")
     @ApiResponse(responseCode = "422", description = "CODIGO_INVALIDO")
+    @ApiResponse(responseCode = "429", description = "LIMITE_TENTATIVAS (cabeçalho Retry-After)")
     ResponseEntity<SessaoAppResponse> confirmacaoDaRecuperacao(
-            @Valid @RequestBody RedefinicaoRequest pedido) {
+            @Valid @RequestBody RedefinicaoRequest pedido, HttpServletRequest requisicao) {
         return resposta.responder(
                 redefinir.executar(
-                        pedido.telefone(), pedido.codigo(), pedido.novaSenha(), pedido.canal()));
+                        pedido.telefone(),
+                        pedido.codigo(),
+                        pedido.novaSenha(),
+                        pedido.canal(),
+                        requisicao.getRemoteAddr()));
     }
 
     record CadastroRequest(

@@ -10,6 +10,7 @@ import com.bladeflow.identidade.infra.UsuarioRepository;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,6 +30,7 @@ public class RedefinirSenha {
     private final UsuarioRepository usuarios;
     private final CodigosDeVerificacao codigos;
     private final LimitesDeLogin limites;
+    private final LimitesDeConfirmacao limitesDeConfirmacao;
     private final PasswordEncoder senhas;
     private final SairDaConta sair;
     private final EmissaoDeSessao emissao;
@@ -39,6 +41,7 @@ public class RedefinirSenha {
             UsuarioRepository usuarios,
             CodigosDeVerificacao codigos,
             LimitesDeLogin limites,
+            LimitesDeConfirmacao limitesDeConfirmacao,
             PasswordEncoder senhas,
             SairDaConta sair,
             EmissaoDeSessao emissao,
@@ -47,6 +50,7 @@ public class RedefinirSenha {
         this.usuarios = usuarios;
         this.codigos = codigos;
         this.limites = limites;
+        this.limitesDeConfirmacao = limitesDeConfirmacao;
         this.senhas = senhas;
         this.sair = sair;
         this.emissao = emissao;
@@ -56,15 +60,20 @@ public class RedefinirSenha {
 
     /** A tentativa gasta fica gravada mesmo quando o código é recusado. */
     @Transactional(noRollbackFor = RegraNegocioException.class)
-    public Sessao executar(String telefoneInformado, String codigo, String novaSenha, Canal canal) {
+    public Sessao executar(
+            String telefoneInformado, String codigo, String novaSenha, Canal canal, String ip) {
         String telefone = Telefone.normalizar(telefoneInformado);
-        Usuario usuario =
-                usuarios.contaDoTelefone(telefone)
-                        .filter(Usuario::podeRecuperar)
-                        .orElseThrow(ConfirmarCadastro::codigoInvalido);
-        if (!codigos.conferir(usuario.getId(), Proposito.RECUPERACAO, codigo)) {
+        limitesDeConfirmacao.conferir(ip, telefone);
+        Optional<Usuario> conta = usuarios.contaDoTelefone(telefone).filter(Usuario::podeRecuperar);
+        boolean confere =
+                conta.isPresent()
+                        ? codigos.conferir(conta.get().getId(), Proposito.RECUPERACAO, codigo)
+                        : codigos.recusarSemCodigo(codigo);
+        if (!confere) {
+            limitesDeConfirmacao.registrarFalha(telefone);
             throw ConfirmarCadastro.codigoInvalido();
         }
+        Usuario usuario = conta.get();
         usuario.redefinirSenha(limites.noTetoDeArgon2(() -> senhas.encode(novaSenha)));
         sair.encerrarTodas(usuario.getId());
         auditoria.registrar(

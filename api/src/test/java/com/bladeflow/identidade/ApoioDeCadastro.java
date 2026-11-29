@@ -54,10 +54,15 @@ class ApoioDeCadastro {
     }
 
     MockHttpServletResponse confirmarCadastro(String telefone, String codigo) throws Exception {
+        return confirmarCadastro(telefone, codigo, ip());
+    }
+
+    MockHttpServletResponse confirmarCadastro(String telefone, String codigo, String ip)
+            throws Exception {
         return enviar(
                 "/v1/auth/cadastro/confirmacao",
                 Map.of("telefone", telefone, "codigo", codigo),
-                ip());
+                ip);
     }
 
     MockHttpServletResponse recuperar(String telefone, String ip) throws Exception {
@@ -66,12 +71,18 @@ class ApoioDeCadastro {
 
     MockHttpServletResponse redefinir(
             String telefone, String codigo, String novaSenha, String canal) throws Exception {
+        return redefinir(telefone, codigo, novaSenha, canal, ip());
+    }
+
+    MockHttpServletResponse redefinir(
+            String telefone, String codigo, String novaSenha, String canal, String ip)
+            throws Exception {
         Map<String, Object> corpo = new HashMap<>();
         corpo.put("telefone", telefone);
         corpo.put("codigo", codigo);
         corpo.put("novaSenha", novaSenha);
         corpo.put("canal", canal);
-        return enviar("/v1/auth/recuperacao/confirmacao", corpo, ip());
+        return enviar("/v1/auth/recuperacao/confirmacao", corpo, ip);
     }
 
     MockHttpServletResponse login(String telefone, String senha) throws Exception {

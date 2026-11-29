@@ -114,7 +114,7 @@ class CadastroIT {
     }
 
     @Test
-    void cincoErrosInvalidamOCodigoMesmoQueOCertoVenhaDepois() throws Exception {
+    void cincoErrosBloqueiamONumeroMesmoQueOCodigoCertoVenhaDepois() throws Exception {
         String telefone = apoio.telefone();
         apoio.cadastrar(telefone, SENHA, VERSAO_TERMOS, apoio.ip());
         String certo = canal.codigo(telefone);
@@ -126,7 +126,9 @@ class CadastroIT {
             assertThat(apoio.codigoDoErro(recusa)).isEqualTo("CODIGO_INVALIDO");
         }
 
-        assertThat(apoio.confirmarCadastro(telefone, certo).getStatus()).isEqualTo(422);
+        MockHttpServletResponse bloqueio = apoio.confirmarCadastro(telefone, certo);
+        assertThat(bloqueio.getStatus()).isEqualTo(429);
+        assertThat(apoio.codigoDoErro(bloqueio)).isEqualTo("LIMITE_TENTATIVAS");
     }
 
     @Test

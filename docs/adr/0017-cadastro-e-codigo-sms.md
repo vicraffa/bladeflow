@@ -46,6 +46,12 @@ O app precisa de cadastro com código SMS e de recuperação de senha. A recuper
 
   - O teto é consultado antes e gasto só quando um SMS sai de fato, para a resposta não mudar entre número com e sem conta.
   - O primeiro pedido recusado pelo teto no dia insere um alerta para cada ADMIN, com `ON CONFLICT (chave) DO NOTHING`, numa transação própria para o alerta ficar mesmo com o pedido recusado. Também sai um log ERROR.
+- **Limites das confirmações** (cadastro e recuperação), checados antes de qualquer consulta e iguais para número com e sem conta:
+  - por IP: 20 por minuto;
+  - por telefone: 5 falhas em 15 min bloqueiam o número; acerto não conta;
+  - resposta 429 `LIMITE_TENTATIVAS` com `Retry-After`, como no login.
+
+  Sem conta ou sem código, o HMAC é comparado do mesmo jeito. A diferença que sobra é de 1 a 2 consultas ao banco; o limite torna inviável juntar amostras suficientes para medir isso (apontamento da revisão automática do PR).
 - **Cadastro não confirmado expira em 1 hora** (SPEC 5): um job a cada 15 min (ShedLock) apaga o usuário com códigos e aceites. A conta da recepção (sem senha) e as confirmadas ficam.
 - **Notificação sem o módulo `notificacao`:** por enquanto o alerta é um `INSERT` direto na tabela. Vira evento (ADR-0007) quando o módulo existir.
 
@@ -58,4 +64,5 @@ O app precisa de cadastro com código SMS e de recuperação de senha. A recuper
 ## Consequências
 - Na nuvem, sem provedor, cadastro e recuperação pelo app respondem 503. Até haver provedor, o cliente entra pela conta criada pela recepção mais a recuperação, que também depende de SMS. Ou seja: **o app só funciona de ponta a ponta com um provedor**. Isso fica aceito na fase pessoal.
 - `BLADEFLOW_SMS_SEGREDO` passa a ser obrigatória na nuvem.
-- Testes obrigatórios: `CadastroIT`, `RecuperacaoIT`, `LimitesDeEnvioIT`, `TetoDeSmsIT`, `ExpirarCadastrosPendentesIT` e `CodigosDeVerificacaoTest`.
+- **Obrigatório no PR do provedor de SMS:** enviar depois do commit, de forma assíncrona (evento, ADR-0007). Com um provedor real, o envio leva centenas de milissegundos e só acontece quando há conta (recuperação), o que revelaria a conta pelo tempo de resposta numa requisição só.
+- Testes obrigatórios: `CadastroIT`, `RecuperacaoIT`, `LimitesDeEnvioIT`, `LimitesDeConfirmacaoIT`, `TetoDeSmsIT`, `ExpirarCadastrosPendentesIT` e `CodigosDeVerificacaoTest`.

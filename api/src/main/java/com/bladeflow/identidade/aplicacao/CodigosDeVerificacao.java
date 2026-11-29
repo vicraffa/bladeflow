@@ -31,12 +31,14 @@ class CodigosDeVerificacao {
     private final CodigoVerificacaoRepository codigos;
     private final Clock relogio;
     private final SecretKeySpec chave;
+    private final String hmacFicticio;
 
     CodigosDeVerificacao(
             CodigoVerificacaoRepository codigos, PropriedadesSms propriedades, Clock relogio) {
         this.codigos = codigos;
         this.relogio = relogio;
         this.chave = new SecretKeySpec(segredo(propriedades), "HmacSHA256");
+        this.hmacFicticio = hmac("000000");
     }
 
     /** Código novo para o usuário; os anteriores da mesma finalidade deixam de valer. */
@@ -61,7 +63,7 @@ class CodigosDeVerificacao {
                 codigos.findFirstByUsuarioIdAndPropositoOrderByCriadoEmDescIdDesc(
                         usuarioId, proposito);
         if (atual.isEmpty()) {
-            return false;
+            return recusarSemCodigo(informado);
         }
         long id = atual.get().getId();
         if (codigos.gastarTentativa(id, Instant.now(relogio)) == 0) {
@@ -72,6 +74,17 @@ class CodigosDeVerificacao {
                         atual.get().getCodigoHash().getBytes(StandardCharsets.US_ASCII),
                         hmac(informado).getBytes(StandardCharsets.US_ASCII));
         return confere && codigos.marcarUsado(id) == 1;
+    }
+
+    /**
+     * Caminho da falha sem conta ou sem código: faz a mesma comparação de HMAC, para a CPU gasta
+     * não diferenciar os casos. Sempre {@code false}.
+     */
+    boolean recusarSemCodigo(String informado) {
+        MessageDigest.isEqual(
+                hmacFicticio.getBytes(StandardCharsets.US_ASCII),
+                hmac(informado).getBytes(StandardCharsets.US_ASCII));
+        return false;
     }
 
     String hmac(String codigo) {
