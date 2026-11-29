@@ -13,6 +13,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -59,8 +60,15 @@ class AutenticacaoController {
     @ApiResponse(responseCode = "204", description = "Canal PAINEL: sessão em cookies")
     @ApiResponse(responseCode = "400", description = "VALIDACAO")
     @ApiResponse(responseCode = "401", description = "CREDENCIAIS_INVALIDAS")
-    ResponseEntity<SessaoAppResponse> login(@Valid @RequestBody LoginRequest pedido) {
-        return responder(entrar.executar(pedido.telefone(), pedido.senha(), pedido.canal()));
+    @ApiResponse(responseCode = "429", description = "LIMITE_TENTATIVAS (cabeçalho Retry-After)")
+    ResponseEntity<SessaoAppResponse> login(
+            @Valid @RequestBody LoginRequest pedido, HttpServletRequest requisicao) {
+        return responder(
+                entrar.executar(
+                        pedido.telefone(),
+                        pedido.senha(),
+                        pedido.canal(),
+                        requisicao.getRemoteAddr()));
     }
 
     @PostMapping("/renovacao")

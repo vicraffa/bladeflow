@@ -1,5 +1,6 @@
 package com.bladeflow.compartilhado.erro;
 
+import com.bladeflow.compartilhado.limites.LimiteExcedidoException;
 import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
@@ -38,6 +39,15 @@ class TratadorDeErros extends ResponseEntityExceptionHandler {
     @ExceptionHandler(NaoAutenticadoException.class)
     ProblemDetail naoAutenticado(NaoAutenticadoException erro) {
         return problema(HttpStatus.UNAUTHORIZED, erro.getCodigo(), erro.getMessage());
+    }
+
+    /** 429 com Retry-After em segundos (arredondado para cima, no mínimo 1). */
+    @ExceptionHandler(LimiteExcedidoException.class)
+    ResponseEntity<ProblemDetail> limiteExcedido(LimiteExcedidoException erro) {
+        long segundos = Math.max(1, (erro.getEspera().toMillis() + 999) / 1000);
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, Long.toString(segundos))
+                .body(problema(HttpStatus.TOO_MANY_REQUESTS, erro.getCodigo(), erro.getMessage()));
     }
 
     @ExceptionHandler(EntradaInvalidaException.class)

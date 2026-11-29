@@ -29,6 +29,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -303,6 +304,16 @@ class AutenticacaoIT {
 
     // ------------------------------------------------------------------------- apoio
 
+    /** Cada login vem de um IP diferente: os testes não esgotam o limite por IP uns dos outros. */
+    private static RequestPostProcessor ipUnico() {
+        int n = SEQUENCIA.incrementAndGet();
+        return requisicao -> {
+            requisicao.setRemoteAddr(
+                    "10." + (n / 65536 % 256) + "." + (n / 256 % 256) + "." + (n % 256));
+            return requisicao;
+        };
+    }
+
     private String proximoTelefone() {
         return String.format("+55219%08d", SEQUENCIA.incrementAndGet());
     }
@@ -338,6 +349,7 @@ class AutenticacaoIT {
                         java.util.Map.of("telefone", telefone, "senha", senha, "canal", canal));
         return mvc.perform(
                         post("/v1/auth/login")
+                                .with(ipUnico())
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(corpo))
                 .andReturn()

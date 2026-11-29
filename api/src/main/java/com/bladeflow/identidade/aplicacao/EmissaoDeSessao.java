@@ -16,6 +16,7 @@ import java.util.Base64;
 import java.util.HexFormat;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Emite o par de tokens de uma sessão: o JWT de acesso e um token de renovação novo na família
@@ -42,6 +43,7 @@ class EmissaoDeSessao {
         this.tokens = tokens;
     }
 
+    @Transactional
     Sessao emitir(
             Usuario usuario, Canal canal, UUID familia, Instant renovacaoExpiraEm, Instant agora) {
         String tokenRenovacao = gerarToken();

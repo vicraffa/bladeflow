@@ -8,6 +8,7 @@ Complementa a [arquitetura](../ARQUITETURA.md). Em caso de dúvida, a regra mais
   - Spring Boot **4.2.0** e Spring Modulith **2.2.0** (GA; o start.spring.io sugeria um milestone);
   - springdoc-openapi **3.2.1**, ShedLock **7.12.0**, ArchUnit **1.5.1** e spotless-maven-plugin **3.12.0**;
   - Tink **1.24.0** (Ed25519 no Nimbus) e BouncyCastle `bcprov-jdk18on` **1.87** (Argon2id e chave pública Ed25519), ADR-0015;
+  - Bucket4j `bucket4j_jdk17-postgresql` **8.23.0** (limites de tentativa, ADR-0016);
   - PostgreSQL JDBC, Flyway e Testcontainers 2.x gerenciados pelo Boot;
   - imagem `postgres:18` nos testes e no `compose.yaml`.
 - `compartilhado` é um módulo **aberto** (`@ApplicationModule(type = OPEN)`): todos os módulos usam seus subpacotes, como `erro`. Os demais módulos são fechados.
@@ -100,6 +101,7 @@ Complementa a [arquitetura](../ARQUITETURA.md). Em caso de dúvida, a regra mais
 | `ANTECEDENCIA_INSUFICIENTE` | 422 | Menos de 1 h (app) |
 | `FORA_DO_HORIZONTE` | 422 | Mais de 1 mês à frente |
 | `STATUS_INVALIDO` | 422 | Transição de status não permitida |
+| `LIMITE_TENTATIVAS` | 429 | Limite de login atingido (IP, telefone ou verificações simultâneas); vem com `Retry-After` (P31) |
 | `LIMITE_ENVIO` | 429 | Limite de SMS atingido |
 
 ## Segurança no código

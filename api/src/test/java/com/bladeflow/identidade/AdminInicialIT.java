@@ -63,7 +63,13 @@ class AdminInicialIT {
 
     @Test
     void adminInicialDeveConseguirEntrar() {
-        assertThat(entrar.executar("11988887777", "senha-do-admin", Canal.PAINEL).tokenAcesso())
+        assertThat(
+                        entrar.executar(
+                                        "11988887777",
+                                        "senha-do-admin",
+                                        Canal.PAINEL,
+                                        "203.0.113.10")
+                                .tokenAcesso())
                 .isNotBlank();
     }
 }

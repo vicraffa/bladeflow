@@ -29,6 +29,7 @@
   - realocação com prévia divergente → nada aplicado e `CONFIRMACAO_NECESSARIA` com a lista nova;
   - evento reprocessado → 1 notificação e 1 push; o mesmo agendamento redistribuído duas vezes → 2 avisos.
 - **Sessão**: refresh em paralelo dentro da janela de 30 s → as duas sessões continuam válidas; reutilização fora da janela → família revogada ([ADR-0013](../adr/0013-autenticacao.md)).
+- **Limites de login** (P31, ADR-0016): 5 falhas bloqueiam o telefone (inclusive inexistente) e liberam depois de 15 min; login certo não conta; o 21º login do mesmo IP no minuto recebe 429; a 5ª verificação de senha simultânea é recusada; nenhum telefone ou IP em claro na tabela `bucket4j`.
 - **Crédito**: reserva na criação, devolução dentro do prazo, não devolução fora do prazo, falta consome, cancelamento pela barbearia devolve, `NAO_ATUALIZADO` mantém reservado, ilimitado respeita o máximo de futuros.
 - **Ciclo**: 31/01 → 28/02 → 31/03 → 30/04; 29/02 em ano bissexto; atendimento no dia `fim` não coberto; renovação antecipada começa no fim do ciclo atual.
 - **Autorização**: para cada rota, perfil errado → 403 e objeto de outro cliente → 404; contratação, renovação e cancelamento só ADMIN.
