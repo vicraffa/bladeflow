@@ -1,9 +1,10 @@
 # Spec do MVP: Sistema de gestão e agendamento para barbearia
 
-Versão: 1.16
+Versão: 1.17
 Data: 28/11/2026
 
 Histórico:
+- 1.17: decidida P30 ao escrever o esquema (V2): `agendamento.encaixe`, `agendamento_item.credito_devolvido_em`, jornada e horário de funcionamento sem sobreposição no banco, `usuario.anonimizado_em` com telefone nulo na conta anonimizada.
 - 1.16: decidida P29 (pagamento do ciclo obrigatório no mesmo fluxo da contratação e da renovação; no máximo um ciclo futuro na renovação antecipada).
 - 1.15: decidida P28 (motivo obrigatório na correção de pagamento, em `auditoria.motivo`; `auditoria.usuario_id` sempre do usuário autenticado, nulo só em job).
 - 1.14: decidida P27 (atendente vê o relatório de caixa; tela Equipe para o ADMIN gerir usuários, perfis e desativação). Estrutura do painel v1 em `docs/painel-v1.md`.
@@ -20,7 +21,7 @@ Histórico:
 - 1.3: decididas P06 (ciclo em meses, fim exclusivo), P07 (uma assinatura ativa, garantida no banco) e P15 (pagamentos); P03 parcialmente decidida (cancelamento agendado por coluna, não por status).
 - 1.2: consolidada após revisão.
 
-> Fonte da verdade do projeto. Todas as pendências foram decididas; o histórico de cada decisão está em `docs/pendencias/Pxx-*.md`. Dúvida nova vira um arquivo novo (P30 em diante), marcado aqui como **[PENDENTE Pxx]**. Não implemente uma regra pendente sem confirmar.
+> Fonte da verdade do projeto. Todas as pendências foram decididas; o histórico de cada decisão está em `docs/pendencias/Pxx-*.md`. Dúvida nova vira um arquivo novo (P31 em diante), marcado aqui como **[PENDENTE Pxx]**. Não implemente uma regra pendente sem confirmar.
 
 ## 1. Objetivo
 
@@ -191,7 +192,7 @@ Não existe gestor por unidade.
 
 - **unidade:** id, nome, endereco, telefone, antecedencia_cancelamento_horas, ativa
 - **excecao_funcionamento:** id, unidade_id, data, abre (nulo = fechado), fecha, motivo
-- **usuario:** id, nome, telefone, senha_hash (nula para cadastro pela recepção), telefone_verificado, criado_em, ativo (telefone único por índice parcial, ver restrições)
+- **usuario:** id, nome, telefone (nulo só em conta anonimizada, P30), senha_hash (nula para cadastro pela recepção), telefone_verificado, criado_em, ativo, anonimizado_em (telefone único por índice parcial, ver restrições)
 - **usuario_perfil:** usuario_id, perfil (ADMIN, ATENDENTE, BARBEIRO, CLIENTE)
 - **codigo_verificacao:** id, usuario_id, telefone_destino, proposito (CADASTRO, RECUPERACAO, TROCA_TELEFONE), codigo_hash, expira_em, tentativas, usado
 - **aceite_termos:** id, usuario_id, versao, aceito_em
@@ -202,15 +203,15 @@ Não existe gestor por unidade.
 - **cliente:** id, usuario_id, observacoes (orientar a não registrar dados de saúde)
 - **servico:** id, nome, duracao_minutos, preco_referencia, ativo
 - **horario_funcionamento:** id, unidade_id, dia_semana, abre, fecha
-- **jornada_barbeiro:** id, barbeiro_id, dia_semana, inicio, fim (várias linhas por dia; vale na unidade atual do barbeiro)
+- **jornada_barbeiro:** id, barbeiro_id, dia_semana (1 a 7, ISO: 1 = segunda), inicio, fim (várias linhas por dia, sem sobreposição, P30; vale na unidade atual do barbeiro)
 - **bloqueio:** id, barbeiro_id, inicio, fim, motivo, criado_por
 - **plano:** id, nome, preco, duracao_meses, max_agendamentos_futuros, ativo
 - **plano_item:** id, plano_id, servico_id, quantidade_por_ciclo (nulo = ilimitado)
 - **assinatura:** id, cliente_id, plano_id, status (ATIVA, EXPIRADA, CANCELADA), data_base (DATE), contratada_por, unidade_contratacao_id, cancelamento_agendado_em, cancelamento_agendado_por, cancelada_em, cancelada_por
 - **ciclo_assinatura:** id, assinatura_id, numero, inicio (DATE), fim (DATE, exclusivo), preco_pago (o pagamento aponta para o ciclo por `pagamento.ciclo_assinatura_id`)
 - **saldo_ciclo:** id, ciclo_id, servico_id, quantidade_total (nulo = ilimitado), quantidade_usada
-- **agendamento:** id, unidade_id, cliente_id, barbeiro_id (nulo só quando a redistribuição não encontrou barbeiro), sem_preferencia (cliente escolheu "qualquer um" ou foi redistribuído), inicio, fim, status, assinatura_id, desconto (padrão 0), motivo_desconto, criado_por, origem, criado_em, cancelado_por, cancelado_em, origem_cancelamento, motivo_cancelamento
-- **agendamento_item:** id, agendamento_id, servico_id, preco_snapshot, duracao_snapshot, saldo_ciclo_id (nulo se avulso)
+- **agendamento:** id, unidade_id, cliente_id, barbeiro_id (nulo só quando a redistribuição não encontrou barbeiro), sem_preferencia (cliente escolheu "qualquer um" ou foi redistribuído), encaixe (só pelo painel, P30), inicio, fim, status, assinatura_id, desconto (padrão 0), motivo_desconto, criado_por, origem, criado_em, cancelado_por, cancelado_em, origem_cancelamento, motivo_cancelamento
+- **agendamento_item:** id, agendamento_id, servico_id, preco_snapshot, duracao_snapshot, saldo_ciclo_id (nulo se avulso), credito_devolvido_em (quando o crédito voltou ao saldo; P30). Reservado = item coberto em agendamento `AGENDADO` ou `NAO_ATUALIZADO`; usado = `CONCLUIDO`, `NAO_COMPARECEU` ou cancelado sem devolução
 - **pagamento:** id, unidade_id, agendamento_id (nulo para assinatura), ciclo_assinatura_id (nulo para avulso), valor, gorjeta (padrão 0), forma (DINHEIRO, PIX, CARTAO), registrado_por, registrado_em, anulado_em, anulado_por, motivo_anulacao
 - **auditoria:** id, entidade, entidade_id, acao, antes (json), depois (json), motivo (texto, até 200; obrigatório na correção de pagamento, P28), usuario_id (sempre o usuário autenticado; nulo só em alteração feita por job), ocorrido_em
 - **pedido_exclusao:** id, telefone, usuario_id (nulo se não encontrado), origem (APP, WEB), status (RECEBIDO, CONCLUIDO, RECUSADO), criado_em, processado_em, processado_por
@@ -226,7 +227,10 @@ Restrições:
 - `pagamento`: exatamente um entre `agendamento_id` e `ciclo_assinatura_id` preenchido (`CHECK`); `valor > 0`, `gorjeta >= 0`.
 - Um pagamento válido por agendamento e por ciclo: índices únicos parciais `ON pagamento (agendamento_id) WHERE anulado_em IS NULL` e `ON pagamento (ciclo_assinatura_id) WHERE anulado_em IS NULL`. Pagamentos anulados ficam no histórico sem bloquear o novo lançamento.
 - `agendamento.desconto` entre 0 e a soma dos itens avulsos (validado na aplicação).
-- Dados de exclusão de conta: anonimização mantendo registros financeiros.
+- Dados de exclusão de conta: anonimização mantendo registros financeiros. O nome vira "Cliente excluído", o telefone vira nulo e `anonimizado_em` é preenchido; o banco só aceita telefone nulo em conta anonimizada (P30).
+- Jornada do barbeiro e horário de funcionamento da unidade sem intervalos sobrepostos no mesmo dia: restrição de exclusão sobre o tipo `intervalo_hora` (P30).
+- Encaixe só em agendamento criado pelo painel (`CHECK`).
+- Esquema completo, com todas as restrições: `api/src/main/resources/db/migration/V2__esquema_de_negocio.sql`.
 
 ## 6. Arquitetura técnica
 
