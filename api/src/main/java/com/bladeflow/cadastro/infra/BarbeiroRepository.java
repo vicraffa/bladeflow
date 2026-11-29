@@ -12,6 +12,8 @@ public interface BarbeiroRepository extends JpaRepository<Barbeiro, Long> {
 
     boolean existsByUsuarioId(long usuarioId);
 
+    Optional<Barbeiro> findByUsuarioId(long usuarioId);
+
     boolean existsByUnidadeIdAndAtivoTrue(long unidadeId);
 
     List<Barbeiro> findAllByOrderByIdAsc();

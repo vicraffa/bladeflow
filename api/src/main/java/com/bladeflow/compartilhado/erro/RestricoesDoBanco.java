@@ -30,7 +30,15 @@ final class RestricoesDoBanco {
                     "uk_excecao_funcionamento_unidade_data",
                     new Traducao(
                             "CONFLITO_DE_ALTERACAO",
-                            "Outra pessoa alterou este registro. Tente de novo."));
+                            "Outra pessoa alterou este registro. Tente de novo."),
+                    "ex_agendamento_barbeiro",
+                    new Traducao(
+                            "HORARIO_INDISPONIVEL",
+                            "Este horário acabou de ser reservado. Escolha outro."),
+                    "ex_agendamento_cliente",
+                    new Traducao(
+                            "AGENDAMENTO_SOBREPOSTO_CONTA",
+                            "O cliente já tem um horário marcado nesse período."));
 
     private RestricoesDoBanco() {}
 
