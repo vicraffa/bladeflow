@@ -23,19 +23,22 @@
             "type" : "integer",
             "format" : "int64"
           }
-        }, {
-          "name" : "usuario",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "$ref" : "#/components/schemas/UsuarioAutenticado"
-          }
         } ],
         "responses" : {
           "404" : {
             "description" : "NAO_ENCONTRADO",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Sucesso",
+            "content" : {
+              "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/UnidadeResposta"
                 }
@@ -56,13 +59,6 @@
             "type" : "integer",
             "format" : "int64"
           }
-        }, {
-          "name" : "usuario",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "$ref" : "#/components/schemas/UsuarioAutenticado"
-          }
         } ],
         "requestBody" : {
           "content" : {
@@ -78,7 +74,17 @@
           "404" : {
             "description" : "NAO_ENCONTRADO",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Sucesso",
+            "content" : {
+              "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/UnidadeResposta"
                 }
@@ -101,13 +107,6 @@
             "type" : "integer",
             "format" : "int64"
           }
-        }, {
-          "name" : "usuario",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "$ref" : "#/components/schemas/UsuarioAutenticado"
-          }
         } ],
         "requestBody" : {
           "content" : {
@@ -126,12 +125,9 @@
           "400" : {
             "description" : "VALIDACAO (dia, grade de 15 min, fim antes do início)",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "type" : "array",
-                  "items" : {
-                    "$ref" : "#/components/schemas/IntervaloResposta"
-                  }
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -139,7 +135,17 @@
           "422" : {
             "description" : "HORARIOS_SOBREPOSTOS",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Sucesso",
+            "content" : {
+              "application/json" : {
                 "schema" : {
                   "type" : "array",
                   "items" : {
@@ -173,13 +179,6 @@
             "type" : "string",
             "format" : "date"
           }
-        }, {
-          "name" : "usuario",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "$ref" : "#/components/schemas/UsuarioAutenticado"
-          }
         } ],
         "requestBody" : {
           "content" : {
@@ -195,7 +194,7 @@
           "200" : {
             "description" : "OK",
             "content" : {
-              "*/*" : {
+              "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ExcecaoResposta"
                 }
@@ -224,16 +223,9 @@
             "type" : "string",
             "format" : "date"
           }
-        }, {
-          "name" : "usuario",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "$ref" : "#/components/schemas/UsuarioAutenticado"
-          }
         } ],
         "responses" : {
-          "200" : {
+          "204" : {
             "description" : "OK"
           }
         }
@@ -252,13 +244,6 @@
             "type" : "integer",
             "format" : "int64"
           }
-        }, {
-          "name" : "usuario",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "$ref" : "#/components/schemas/UsuarioAutenticado"
-          }
         } ],
         "requestBody" : {
           "content" : {
@@ -274,7 +259,17 @@
           "404" : {
             "description" : "NAO_ENCONTRADO",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Sucesso",
+            "content" : {
+              "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ServicoResposta"
                 }
@@ -297,13 +292,6 @@
             "type" : "integer",
             "format" : "int64"
           }
-        }, {
-          "name" : "usuario",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "$ref" : "#/components/schemas/UsuarioAutenticado"
-          }
         } ],
         "requestBody" : {
           "content" : {
@@ -322,7 +310,17 @@
           "422" : {
             "description" : "SERVICO_INATIVO ou BARBEIRO_INATIVO",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Sucesso",
+            "content" : {
+              "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/BarbeiroResposta"
                 }
@@ -345,13 +343,6 @@
             "type" : "integer",
             "format" : "int64"
           }
-        }, {
-          "name" : "usuario",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "$ref" : "#/components/schemas/UsuarioAutenticado"
-          }
         } ],
         "requestBody" : {
           "content" : {
@@ -370,12 +361,9 @@
           "400" : {
             "description" : "VALIDACAO (dia, grade de 15 min, fim antes do início)",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "type" : "array",
-                  "items" : {
-                    "$ref" : "#/components/schemas/IntervaloResposta"
-                  }
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -383,7 +371,17 @@
           "422" : {
             "description" : "HORARIOS_SOBREPOSTOS ou BARBEIRO_INATIVO",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Sucesso",
+            "content" : {
+              "application/json" : {
                 "schema" : {
                   "type" : "array",
                   "items" : {
@@ -409,19 +407,12 @@
             "type" : "boolean",
             "default" : false
           }
-        }, {
-          "name" : "usuario",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "$ref" : "#/components/schemas/UsuarioAutenticado"
-          }
         } ],
         "responses" : {
           "200" : {
             "description" : "OK",
             "content" : {
-              "*/*" : {
+              "application/json" : {
                 "schema" : {
                   "type" : "array",
                   "items" : {
@@ -437,14 +428,6 @@
         "tags" : [ "Cadastro" ],
         "summary" : "Criar unidade (ADMIN)",
         "operationId" : "criar",
-        "parameters" : [ {
-          "name" : "usuario",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "$ref" : "#/components/schemas/UsuarioAutenticado"
-          }
-        } ],
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -459,9 +442,9 @@
           "400" : {
             "description" : "VALIDACAO",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/UnidadeResposta"
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -469,9 +452,9 @@
           "403" : {
             "description" : "SEM_PERMISSAO",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/UnidadeResposta"
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -479,7 +462,7 @@
           "201" : {
             "description" : "Created",
             "content" : {
-              "*/*" : {
+              "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/UnidadeResposta"
                 }
@@ -502,19 +485,12 @@
             "type" : "integer",
             "format" : "int64"
           }
-        }, {
-          "name" : "usuario",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "$ref" : "#/components/schemas/UsuarioAutenticado"
-          }
         } ],
         "responses" : {
           "200" : {
             "description" : "OK",
             "content" : {
-              "*/*" : {
+              "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/UnidadeResposta"
                 }
@@ -537,19 +513,22 @@
             "type" : "integer",
             "format" : "int64"
           }
-        }, {
-          "name" : "usuario",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "$ref" : "#/components/schemas/UsuarioAutenticado"
-          }
         } ],
         "responses" : {
           "409" : {
             "description" : "UNIDADE_COM_BARBEIROS",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Sucesso",
+            "content" : {
+              "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/UnidadeResposta"
                 }
@@ -572,19 +551,12 @@
             "type" : "boolean",
             "default" : false
           }
-        }, {
-          "name" : "usuario",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "$ref" : "#/components/schemas/UsuarioAutenticado"
-          }
         } ],
         "responses" : {
           "200" : {
             "description" : "OK",
             "content" : {
-              "*/*" : {
+              "application/json" : {
                 "schema" : {
                   "type" : "array",
                   "items" : {
@@ -600,14 +572,6 @@
         "tags" : [ "Cadastro" ],
         "summary" : "Criar serviço (ADMIN)",
         "operationId" : "criar_1",
-        "parameters" : [ {
-          "name" : "usuario",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "$ref" : "#/components/schemas/UsuarioAutenticado"
-          }
-        } ],
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -622,9 +586,9 @@
           "400" : {
             "description" : "VALIDACAO (duração de 15 em 15 min, preço)",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ServicoResposta"
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -632,9 +596,9 @@
           "403" : {
             "description" : "SEM_PERMISSAO",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ServicoResposta"
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -642,7 +606,7 @@
           "201" : {
             "description" : "Created",
             "content" : {
-              "*/*" : {
+              "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ServicoResposta"
                 }
@@ -665,19 +629,12 @@
             "type" : "integer",
             "format" : "int64"
           }
-        }, {
-          "name" : "usuario",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "$ref" : "#/components/schemas/UsuarioAutenticado"
-          }
         } ],
         "responses" : {
           "200" : {
             "description" : "OK",
             "content" : {
-              "*/*" : {
+              "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ServicoResposta"
                 }
@@ -700,19 +657,12 @@
             "type" : "integer",
             "format" : "int64"
           }
-        }, {
-          "name" : "usuario",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "$ref" : "#/components/schemas/UsuarioAutenticado"
-          }
         } ],
         "responses" : {
           "200" : {
             "description" : "OK",
             "content" : {
-              "*/*" : {
+              "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ServicoResposta"
                 }
@@ -743,19 +693,12 @@
             "type" : "boolean",
             "default" : false
           }
-        }, {
-          "name" : "usuario",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "$ref" : "#/components/schemas/UsuarioAutenticado"
-          }
         } ],
         "responses" : {
           "200" : {
             "description" : "OK",
             "content" : {
-              "*/*" : {
+              "application/json" : {
                 "schema" : {
                   "type" : "array",
                   "items" : {
@@ -772,14 +715,6 @@
         "summary" : "Criar barbeiro (ADMIN)",
         "description" : "Telefone com conta: a conta ganha o perfil BARBEIRO (contaExistente). Sem conta: nasce uma sem senha, com primeiro acesso pela recuperação.",
         "operationId" : "criar_2",
-        "parameters" : [ {
-          "name" : "usuario",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "$ref" : "#/components/schemas/UsuarioAutenticado"
-          }
-        } ],
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -794,9 +729,9 @@
           "409" : {
             "description" : "CONTA_DESATIVADA ou JA_E_BARBEIRO",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/BarbeiroCriado"
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -804,9 +739,9 @@
           "422" : {
             "description" : "UNIDADE_INATIVA",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/BarbeiroCriado"
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -814,7 +749,7 @@
           "201" : {
             "description" : "Created",
             "content" : {
-              "*/*" : {
+              "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/BarbeiroCriado"
                 }
@@ -837,19 +772,22 @@
             "type" : "integer",
             "format" : "int64"
           }
-        }, {
-          "name" : "usuario",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "$ref" : "#/components/schemas/UsuarioAutenticado"
-          }
         } ],
         "responses" : {
           "422" : {
             "description" : "UNIDADE_INATIVA",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Sucesso",
+            "content" : {
+              "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/BarbeiroResposta"
                 }
@@ -872,13 +810,6 @@
             "type" : "integer",
             "format" : "int64"
           }
-        }, {
-          "name" : "usuario",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "$ref" : "#/components/schemas/UsuarioAutenticado"
-          }
         } ],
         "requestBody" : {
           "content" : {
@@ -894,7 +825,17 @@
           "422" : {
             "description" : "UNIDADE_INATIVA ou BARBEIRO_INATIVO",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Sucesso",
+            "content" : {
+              "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/BarbeiroResposta"
                 }
@@ -917,19 +858,12 @@
             "type" : "integer",
             "format" : "int64"
           }
-        }, {
-          "name" : "usuario",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "$ref" : "#/components/schemas/UsuarioAutenticado"
-          }
         } ],
         "responses" : {
           "200" : {
             "description" : "OK",
             "content" : {
-              "*/*" : {
+              "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/BarbeiroResposta"
                 }
@@ -973,7 +907,7 @@
           "200" : {
             "description" : "OK",
             "content" : {
-              "*/*" : {
+              "application/json" : {
                 "schema" : {
                   "type" : "array",
                   "items" : {
@@ -997,13 +931,6 @@
             "type" : "integer",
             "format" : "int64"
           }
-        }, {
-          "name" : "usuario",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "$ref" : "#/components/schemas/UsuarioAutenticado"
-          }
         } ],
         "requestBody" : {
           "content" : {
@@ -1019,9 +946,9 @@
           "422" : {
             "description" : "BLOQUEIO_ENCERRADO ou BARBEIRO_INATIVO",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/BloqueioResposta"
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -1029,7 +956,7 @@
           "201" : {
             "description" : "Created",
             "content" : {
-              "*/*" : {
+              "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/BloqueioResposta"
                 }
@@ -1066,7 +993,7 @@
           "200" : {
             "description" : "Canal APP: tokens novos no corpo",
             "content" : {
-              "*/*" : {
+              "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/SessaoAppResponse"
                 }
@@ -1076,7 +1003,7 @@
           "204" : {
             "description" : "Canal PAINEL: cookies novos",
             "content" : {
-              "*/*" : {
+              "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/SessaoAppResponse"
                 }
@@ -1086,9 +1013,9 @@
           "401" : {
             "description" : "SESSAO_INVALIDA",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/SessaoAppResponse"
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -1115,7 +1042,7 @@
           "202" : {
             "description" : "Resposta sempre igual, exista ou não a conta",
             "content" : {
-              "*/*" : {
+              "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/EnvioResponse"
                 }
@@ -1125,9 +1052,9 @@
           "429" : {
             "description" : "LIMITE_ENVIO (cabeçalho Retry-After)",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/EnvioResponse"
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -1135,9 +1062,9 @@
           "503" : {
             "description" : "ENVIO_INDISPONIVEL",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/EnvioResponse"
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -1164,7 +1091,7 @@
           "200" : {
             "description" : "Canal APP: tokens no corpo",
             "content" : {
-              "*/*" : {
+              "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/SessaoAppResponse"
                 }
@@ -1174,7 +1101,7 @@
           "204" : {
             "description" : "Canal PAINEL: sessão em cookies",
             "content" : {
-              "*/*" : {
+              "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/SessaoAppResponse"
                 }
@@ -1184,9 +1111,9 @@
           "422" : {
             "description" : "CODIGO_INVALIDO",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/SessaoAppResponse"
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -1194,9 +1121,9 @@
           "429" : {
             "description" : "LIMITE_TENTATIVAS (cabeçalho Retry-After)",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/SessaoAppResponse"
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -1209,14 +1136,6 @@
         "tags" : [ "Autenticação" ],
         "summary" : "Sair: encerra a sessão atual",
         "operationId" : "logout",
-        "parameters" : [ {
-          "name" : "usuario",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "$ref" : "#/components/schemas/UsuarioAutenticado"
-          }
-        } ],
         "responses" : {
           "204" : {
             "description" : "Sessão encerrada (repetir não tem efeito)"
@@ -1243,7 +1162,7 @@
           "200" : {
             "description" : "Canal APP: tokens no corpo",
             "content" : {
-              "*/*" : {
+              "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/SessaoAppResponse"
                 }
@@ -1253,7 +1172,7 @@
           "204" : {
             "description" : "Canal PAINEL: sessão em cookies",
             "content" : {
-              "*/*" : {
+              "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/SessaoAppResponse"
                 }
@@ -1263,9 +1182,9 @@
           "400" : {
             "description" : "VALIDACAO",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/SessaoAppResponse"
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -1273,9 +1192,9 @@
           "401" : {
             "description" : "CREDENCIAIS_INVALIDAS",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/SessaoAppResponse"
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -1283,9 +1202,9 @@
           "429" : {
             "description" : "LIMITE_TENTATIVAS (cabeçalho Retry-After)",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/SessaoAppResponse"
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -1312,7 +1231,7 @@
           "202" : {
             "description" : "Resposta sempre igual, exista ou não a conta",
             "content" : {
-              "*/*" : {
+              "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/EnvioResponse"
                 }
@@ -1322,9 +1241,9 @@
           "400" : {
             "description" : "VALIDACAO",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/EnvioResponse"
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -1332,9 +1251,9 @@
           "422" : {
             "description" : "TERMOS_DESATUALIZADOS",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/EnvioResponse"
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -1342,9 +1261,9 @@
           "429" : {
             "description" : "LIMITE_ENVIO (cabeçalho Retry-After)",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/EnvioResponse"
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -1352,9 +1271,9 @@
           "503" : {
             "description" : "ENVIO_INDISPONIVEL",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/EnvioResponse"
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -1381,7 +1300,7 @@
           "200" : {
             "description" : "Tokens do app no corpo",
             "content" : {
-              "*/*" : {
+              "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/SessaoAppResponse"
                 }
@@ -1391,9 +1310,9 @@
           "422" : {
             "description" : "CODIGO_INVALIDO",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/SessaoAppResponse"
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -1401,9 +1320,9 @@
           "429" : {
             "description" : "LIMITE_TENTATIVAS (cabeçalho Retry-After)",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/SessaoAppResponse"
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -1440,19 +1359,12 @@
             "type" : "string",
             "format" : "date"
           }
-        }, {
-          "name" : "usuario",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "$ref" : "#/components/schemas/UsuarioAutenticado"
-          }
         } ],
         "responses" : {
           "200" : {
             "description" : "OK",
             "content" : {
-              "*/*" : {
+              "application/json" : {
                 "schema" : {
                   "type" : "array",
                   "items" : {
@@ -1470,19 +1382,11 @@
         "tags" : [ "Minha conta" ],
         "summary" : "Minha conta: nome e perfis",
         "operationId" : "me",
-        "parameters" : [ {
-          "name" : "usuario",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "$ref" : "#/components/schemas/UsuarioAutenticado"
-          }
-        } ],
         "responses" : {
           "200" : {
             "description" : "Conta de quem está autenticado",
             "content" : {
-              "*/*" : {
+              "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/MeResponse"
                 }
@@ -1492,9 +1396,9 @@
           "401" : {
             "description" : "NAO_AUTENTICADO ou SESSAO_INVALIDA",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/MeResponse"
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -1511,7 +1415,7 @@
           "200" : {
             "description" : "OK",
             "content" : {
-              "*/*" : {
+              "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/TermosResponse"
                 }
@@ -1539,7 +1443,17 @@
           "404" : {
             "description" : "NAO_ENCONTRADO",
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Sucesso",
+            "content" : {
+              "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/BarbeiroDetalheResposta"
                 }
@@ -1562,17 +1476,20 @@
             "type" : "integer",
             "format" : "int64"
           }
-        }, {
-          "name" : "usuario",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "$ref" : "#/components/schemas/UsuarioAutenticado"
-          }
         } ],
         "responses" : {
           "422" : {
-            "description" : "BLOQUEIO_ENCERRADO"
+            "description" : "BLOQUEIO_ENCERRADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Sucesso"
           }
         }
       }
@@ -1595,31 +1512,6 @@
           "antecedenciaCancelamentoHoras" : {
             "type" : "integer",
             "format" : "int32"
-          }
-        }
-      },
-      "UsuarioAutenticado" : {
-        "type" : "object",
-        "properties" : {
-          "usuarioId" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "perfis" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string",
-              "enum" : [ "ADMIN", "ATENDENTE", "BARBEIRO", "CLIENTE" ]
-            },
-            "uniqueItems" : true
-          },
-          "canal" : {
-            "type" : "string",
-            "enum" : [ "APP", "PAINEL" ]
-          },
-          "sessaoId" : {
-            "type" : "string",
-            "format" : "uuid"
           }
         }
       },
@@ -2060,6 +1952,34 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/BloqueioResposta"
+            }
+          }
+        }
+      },
+      "ProblemDetail" : {
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "detail" : {
+            "type" : "string"
+          },
+          "instance" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "properties" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "object"
             }
           }
         }
