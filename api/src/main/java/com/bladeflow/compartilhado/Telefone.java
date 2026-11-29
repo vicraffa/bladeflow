@@ -1,4 +1,4 @@
-package com.bladeflow.identidade.dominio;
+package com.bladeflow.compartilhado;
 
 import com.bladeflow.compartilhado.erro.EntradaInvalidaException;
 import java.util.regex.Pattern;

@@ -52,5 +52,6 @@ bladeflow/
 - Migrations Flyway `V<n>__descricao.sql`; nunca editar uma já aplicada.
 - API em `/v1`; erros em Problem Details com `codigo`; OpenAPI exportado para `pacotes/api-client/openapi.json` e versionado.
 - Testes obrigatórios: concorrência, crédito, ciclo, autorização, idempotência (ver `docs/padroes/testes.md`). Banco de teste é PostgreSQL real (Testcontainers), nunca H2.
+- **Todo bug encontrado ganha um teste de regressão**, seja achado no código, em revisão de PR ou relatado. O teste reproduz o bug e falha antes da correção. Ele entra junto com a correção, no mesmo commit, e fica no conjunto de testes para pegar o bug se ele voltar.
 - Conventional Commits (`feat(api/agenda): ...`), branches curtas e PR com CI verde.
 - **Não fazer commit sem pedido explícito do usuário.**

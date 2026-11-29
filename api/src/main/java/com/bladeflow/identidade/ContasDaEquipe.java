@@ -1,0 +1,78 @@
+package com.bladeflow.identidade;
+
+import com.bladeflow.compartilhado.Telefone;
+import com.bladeflow.compartilhado.erro.ConflitoException;
+import com.bladeflow.compartilhado.seguranca.Perfil;
+import com.bladeflow.identidade.dominio.Usuario;
+import com.bladeflow.identidade.infra.CadastroJdbc;
+import com.bladeflow.identidade.infra.UsuarioRepository;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * API pública do módulo para outros módulos (ADR-0018): contas da equipe, usadas pelo cadastro de
+ * barbeiro (P27, P33) e depois pela tela Equipe.
+ */
+@Service
+public class ContasDaEquipe {
+
+    /**
+     * @param contaExistente {@code true} quando o telefone já tinha conta e ela ganhou o perfil
+     */
+    public record Conta(long usuarioId, boolean contaExistente) {}
+
+    private final UsuarioRepository usuarios;
+    private final CadastroJdbc cadastro;
+    private final Clock relogio;
+
+    ContasDaEquipe(UsuarioRepository usuarios, CadastroJdbc cadastro, Clock relogio) {
+        this.usuarios = usuarios;
+        this.cadastro = cadastro;
+        this.relogio = relogio;
+    }
+
+    /**
+     * Garante uma conta com o perfil para o telefone (P33). Conta ativa do telefone ganha o perfil
+     * e mantém o nome; sem conta, cria uma sem senha, com primeiro acesso pela recuperação.
+     *
+     * @throws ConflitoException {@code CONTA_DESATIVADA} se a conta do telefone está desativada
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Conta garantirPerfil(String nome, String telefoneInformado, Perfil perfil) {
+        String telefone = Telefone.normalizar(telefoneInformado);
+        // Mesma trava do cadastro pelo app: quem cria conta para o telefone espera a vez, até o
+        // fim da transação (regressão da revisão do PR #7).
+        cadastro.travarTelefone(telefone);
+        Optional<Usuario> existente = usuarios.contaDoTelefone(telefone);
+        if (existente.isPresent()) {
+            Usuario usuario = existente.get();
+            if (!usuario.podeRecuperar()) {
+                throw new ConflitoException(
+                        "CONTA_DESATIVADA",
+                        "Este telefone é de uma conta desativada. Reative a conta na Equipe.");
+            }
+            usuario.adicionarPerfil(perfil);
+            return new Conta(usuario.getId(), true);
+        }
+        Usuario novo =
+                usuarios.save(
+                        Usuario.equipeSemSenha(
+                                nome.strip(), telefone, perfil, Instant.now(relogio)));
+        return new Conta(novo.getId(), false);
+    }
+
+    /** Nomes para mostrar (ex.: barbeiros na lista do app), por id do usuário. */
+    @Transactional(readOnly = true)
+    public Map<Long, String> nomes(Collection<Long> usuarioIds) {
+        Map<Long, String> nomes = new HashMap<>();
+        usuarios.findAllById(usuarioIds).forEach(u -> nomes.put(u.getId(), u.getNome()));
+        return nomes;
+    }
+}

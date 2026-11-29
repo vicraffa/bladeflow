@@ -5,6 +5,12 @@
 - Testes de banco rodam em **PostgreSQL real** (Testcontainers, PostgreSQL 18, a mesma versão da VPS), nunca H2: locks, restrições de exclusão, índices únicos parciais, `CHECK` e `UPDATE` condicional só valem no banco real.
 - Sem meta de cobertura em porcentagem. A cobertura obrigatória é a lista abaixo.
 - Teste quebrado na `main` é prioridade sobre qualquer funcionalidade nova.
+- **Teste de regressão para todo bug** encontrado, seja no código, em revisão de PR (inclusive a revisão automática) ou relatado:
+  1. escrever o teste que reproduz o bug e confirmar que ele falha;
+  2. corrigir e ver o teste passar;
+  3. commitar o teste junto com a correção.
+
+  O nome do teste descreve o comportamento certo, não o bug (ex.: `contaAtivaEBloqueadaDoMesmoJeitoMesmoComOCodigoCerto`). O teste nunca é removido depois.
 
 ## API
 | Tipo | Ferramenta | Escopo |
@@ -29,6 +35,7 @@
   - realocação com prévia divergente → nada aplicado e `CONFIRMACAO_NECESSARIA` com a lista nova;
   - evento reprocessado → 1 notificação e 1 push; o mesmo agendamento redistribuído duas vezes → 2 avisos.
 - **Sessão**: refresh em paralelo dentro da janela de 30 s → as duas sessões continuam válidas; reutilização fora da janela → família revogada ([ADR-0013](../adr/0013-autenticacao.md)).
+- **Cadastro da barbearia** (P33, ADR-0018): escrita só do ADMIN (403 para ATENDENTE, BARBEIRO e CLIENTE em toda rota de escrita), listas para autenticados sem inativos; grade de 15 min e intervalos sobrepostos recusados; conta do barbeiro reaproveitada (ganha o perfil) ou criada sem senha; inativações e bloqueio encerrado; auditoria de toda escrita sem nome, telefone ou motivo de bloqueio.
 - **Cadastro e código SMS** (P19, P32, ADR-0017): cadastro e recuperação respondem igual com e sem conta; código vale só o mais recente, por 5 min, com 5 tentativas e uso único; 60 s e 5 em 24 h por número, 10 por hora por IP; teto com 503 e um alerta por ADMIN; canal desligado não grava nem gasta limites; cadastro não confirmado some depois de 1 h; recuperação encerra as outras sessões; confirmações bloqueiam o número na 6ª falha com e sem conta, e o 21º pedido do IP no minuto.
 - **Limites de login** (P31, ADR-0016): 5 falhas bloqueiam o telefone (inclusive inexistente) e liberam depois de 15 min; login certo não conta; o 21º login do mesmo IP no minuto recebe 429; a 5ª verificação de senha simultânea é recusada; nenhum telefone ou IP em claro na tabela `bucket4j`.
 - **Crédito**: reserva na criação, devolução dentro do prazo, não devolução fora do prazo, falta consome, cancelamento pela barbearia devolve, `NAO_ATUALIZADO` mantém reservado, ilimitado respeita o máximo de futuros.

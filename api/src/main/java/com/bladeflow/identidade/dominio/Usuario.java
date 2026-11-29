@@ -57,6 +57,27 @@ public class Usuario {
         return usuario;
     }
 
+    /**
+     * Usuário da equipe criado pelo painel, sem senha (P27): o primeiro acesso é pela recuperação
+     * de senha, que confirma o telefone.
+     */
+    public static Usuario equipeSemSenha(
+            String nome, String telefone, Perfil perfil, Instant agora) {
+        Usuario usuario = new Usuario();
+        usuario.nome = nome;
+        usuario.telefone = telefone;
+        usuario.telefoneVerificado = false;
+        usuario.ativo = true;
+        usuario.criadoEm = agora;
+        usuario.perfis = new HashSet<>(Set.of(perfil));
+        return usuario;
+    }
+
+    /** Dá o perfil à conta; ter de novo não muda nada. Retorna se o perfil foi acrescentado. */
+    public boolean adicionarPerfil(Perfil perfil) {
+        return perfis.add(perfil);
+    }
+
     /** Cadastro pelo app, ainda sem o código SMS confirmado: não entra e expira em 1 hora. */
     public static Usuario cadastroPendente(
             String nome, String telefone, String senhaHash, Instant agora) {

@@ -1,4 +1,4 @@
-package com.bladeflow.identidade.dominio;
+package com.bladeflow.compartilhado;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

@@ -101,6 +101,15 @@ Complementa a [arquitetura](../ARQUITETURA.md). Em caso de dúvida, a regra mais
 | `ANTECEDENCIA_INSUFICIENTE` | 422 | Menos de 1 h (app) |
 | `FORA_DO_HORIZONTE` | 422 | Mais de 1 mês à frente |
 | `STATUS_INVALIDO` | 422 | Transição de status não permitida |
+| `HORARIOS_SOBREPOSTOS` | 422 (409 na corrida) | Intervalos do mesmo dia sobrepostos no funcionamento ou na jornada (P33) |
+| `UNIDADE_COM_BARBEIROS` | 409 | Inativar unidade com barbeiro ativo alocado (P33) |
+| `UNIDADE_INATIVA` | 422 | Criar, realocar ou reativar barbeiro em unidade inativa (P33) |
+| `SERVICO_INATIVO` | 422 | Serviço inativo na lista de serviços do barbeiro (P33) |
+| `BARBEIRO_INATIVO` | 422 | Alterar barbeiro inativo (jornada, serviços, realocação, bloqueio) (P33) |
+| `CONTA_DESATIVADA` | 409 | Telefone do barbeiro é de uma conta desativada (P33) |
+| `JA_E_BARBEIRO` | 409 | Telefone já é de um barbeiro (P33) |
+| `TELEFONE_EM_USO` | 409 | Conta criada ao mesmo tempo para o mesmo telefone por outro caminho (corrida; ADR-0018) |
+| `BLOQUEIO_ENCERRADO` | 422 | Criar ou apagar bloqueio que já terminou (P33) |
 | `LIMITE_TENTATIVAS` | 429 | Limite de login ou de confirmação de código atingido (IP, telefone ou verificações simultâneas); vem com `Retry-After` (P31, P32) |
 | `LIMITE_ENVIO` | 429 | Limite de SMS atingido (IP ou número); vem com `Retry-After` (P19, ADR-0017) |
 | `CODIGO_INVALIDO` | 422 | Código SMS errado, vencido, já usado ou sem tentativas; sempre a mesma mensagem (ADR-0017) |
