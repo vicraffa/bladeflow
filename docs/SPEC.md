@@ -1,9 +1,10 @@
 # Spec do MVP: Sistema de gestão e agendamento para barbearia
 
-Versão: 1.17
+Versão: 1.18
 Data: 28/11/2026
 
 Histórico:
+- 1.18: revisão da P18. A sessão do app dura 30 dias contados de cada renovação (deslizante); a do painel, 12 horas fixas desde o login. Primeiro ADMIN criado por variáveis de ambiente (ADR-0015).
 - 1.17: decidida P30 ao escrever o esquema (V2): `agendamento.encaixe`, `agendamento_item.credito_devolvido_em`, jornada e horário de funcionamento sem sobreposição no banco, `usuario.anonimizado_em` com telefone nulo na conta anonimizada.
 - 1.16: decidida P29 (pagamento do ciclo obrigatório no mesmo fluxo da contratação e da renovação; no máximo um ciclo futuro na renovação antecipada).
 - 1.15: decidida P28 (motivo obrigatório na correção de pagamento, em `auditoria.motivo`; `auditoria.usuario_id` sempre do usuário autenticado, nulo só em job).
@@ -237,7 +238,7 @@ Restrições:
 > Detalhes técnicos, padrões de código e decisões: [`ARQUITETURA.md`](ARQUITETURA.md), [`padroes/`](padroes/) e [`adr/`](adr/README.md). Esta seção resume.
 
 - **Backend:** Java 21 LTS, Spring Boot 4, Maven, monólito modular (Spring Modulith), API REST versionada (`/v1`), Spring Security com JWT, Spring Data JPA
-- **Sessão (P18):** token de acesso de 15 minutos; token de renovação guardado em hash (`token_renovacao`), com 30 dias no app e 12 horas no painel, revogado no logout e ao desativar o usuário. Painel: cookie httpOnly, Secure, SameSite. App: Expo SecureStore. 2FA do admin opcional no MVP.
+- **Sessão (P18):** token de acesso de 15 minutos; token de renovação guardado em hash (`token_renovacao`), com 30 dias no app (contados de cada renovação) e 12 horas no painel (fixas desde o login), revogado no logout e ao desativar o usuário. O primeiro ADMIN nasce das variáveis `BLADEFLOW_ADMIN_INICIAL_*` na primeira subida (ADR-0015). Painel: cookie httpOnly, Secure, SameSite. App: Expo SecureStore. 2FA do admin opcional no MVP.
 - **Banco:** PostgreSQL 18 com Flyway (ADR-0011)
 - **Painel:** React + TypeScript + Vite, shadcn/ui + Tailwind; cliente de API gerado do OpenAPI
 - **App:** React Native com Expo, EAS Build. OTA (EAS Update) só para correções de JavaScript, liberado só pelo dev depois de testar

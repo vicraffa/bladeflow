@@ -1,0 +1,80 @@
+package com.bladeflow.identidade.dominio;
+
+import com.bladeflow.compartilhado.seguranca.Perfil;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Table;
+import java.time.Instant;
+import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.Set;
+
+/** Conta de acesso: equipe ou cliente (SPEC 5). Os perfis são N:N ({@code usuario_perfil}). */
+@Entity
+@Table(name = "usuario")
+public class Usuario {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String nome;
+    private String telefone;
+    private String senhaHash;
+    private boolean telefoneVerificado;
+    private boolean ativo;
+    private Instant criadoEm;
+    private Instant anonimizadoEm;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "usuario_perfil", joinColumns = @JoinColumn(name = "usuario_id"))
+    @Column(name = "perfil")
+    @Enumerated(EnumType.STRING)
+    private Set<Perfil> perfis = new HashSet<>();
+
+    protected Usuario() {}
+
+    /** Usuário da equipe com senha já definida e telefone confirmado (ex.: primeiro ADMIN). */
+    public static Usuario equipe(
+            String nome, String telefone, String senhaHash, Set<Perfil> perfis, Instant agora) {
+        Usuario usuario = new Usuario();
+        usuario.nome = nome;
+        usuario.telefone = telefone;
+        usuario.senhaHash = senhaHash;
+        usuario.telefoneVerificado = true;
+        usuario.ativo = true;
+        usuario.criadoEm = agora;
+        usuario.perfis = new HashSet<>(perfis);
+        return usuario;
+    }
+
+    /** Só entra quem está ativo, não anonimizado, com telefone confirmado e senha definida. */
+    public boolean podeEntrar() {
+        return ativo && anonimizadoEm == null && telefoneVerificado && senhaHash != null;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public String getSenhaHash() {
+        return senhaHash;
+    }
+
+    public Set<Perfil> getPerfis() {
+        return perfis.isEmpty() ? EnumSet.noneOf(Perfil.class) : EnumSet.copyOf(perfis);
+    }
+}

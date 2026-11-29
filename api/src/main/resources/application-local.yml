@@ -10,3 +10,9 @@ springdoc:
     enabled: true
   swagger-ui:
     enabled: true
+
+bladeflow:
+  jwt:
+    temporaria: true # par Ed25519 em memória; sessões caem ao reiniciar
+  cookies:
+    seguros: false # http://localhost

@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @SpringBootTest
 @ActiveProfiles("test")
-@Import(PostgresTestcontainer.class)
+@Import({PostgresTestcontainer.class, RelogioDeTeste.Config.class})
 class MigracoesIT {
 
     @Autowired JdbcTemplate jdbc;

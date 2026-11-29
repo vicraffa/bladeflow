@@ -38,3 +38,10 @@ springdoc:
   swagger-ui:
     enabled: false
   writer-with-default-pretty-printer: true
+
+# Sessão (ADR-0013, ADR-0015). Na nuvem: BLADEFLOW_JWT_CHAVE e BLADEFLOW_JWT_KID são obrigatórias.
+bladeflow:
+  jwt:
+    temporaria: false
+  cookies:
+    seguros: true
