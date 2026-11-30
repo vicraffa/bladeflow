@@ -1,0 +1,57 @@
+// Rotas do painel (painel-v1.md), em modo biblioteca do React Router (ADR-0019).
+import { Navigate, type RouteObject } from 'react-router'
+import { PaginaDoBarbeiro } from '@/features/cadastros/paginas/PaginaDoBarbeiro'
+import { PaginaDeBarbeiros } from '@/features/cadastros/paginas/PaginaDeBarbeiros'
+import { PaginaDeServicos } from '@/features/cadastros/paginas/PaginaDeServicos'
+import { PaginaDeUnidades } from '@/features/cadastros/paginas/PaginaDeUnidades'
+import { PaginaDeLogin, PaginaDeRecuperacao } from '@/features/sessao/paginas'
+import type { Perfil } from '@/features/sessao/model/perfis'
+import { LayoutProtegido, SoPara, TelaInicial } from './layout/Layout'
+import { EmBreve } from './layout/views/EmBreve'
+
+const RECEPCAO: readonly Perfil[] = ['ADMIN', 'ATENDENTE']
+const ADMIN: readonly Perfil[] = ['ADMIN']
+const BARBEIRO: readonly Perfil[] = ['BARBEIRO']
+const TODOS: readonly Perfil[] = ['ADMIN', 'ATENDENTE', 'BARBEIRO']
+
+function rota(
+  path: string,
+  titulo: string,
+  perfis: readonly Perfil[],
+  elemento: React.ReactNode = <EmBreve />,
+): RouteObject {
+  return { path, handle: { titulo }, element: <SoPara perfis={perfis}>{elemento}</SoPara> }
+}
+
+const rotasDoPainel: RouteObject[] = [
+  { index: true, element: <TelaInicial /> },
+  rota('agenda', 'Agenda', RECEPCAO),
+  rota('agenda/:id', 'Agenda', RECEPCAO),
+  rota('pendencias', 'Pendências', RECEPCAO),
+  rota('clientes', 'Clientes', RECEPCAO),
+  rota('clientes/:id', 'Clientes', RECEPCAO),
+  rota('assinaturas', 'Assinaturas', RECEPCAO),
+  rota('relatorios/caixa', 'Relatórios', RECEPCAO),
+  rota('relatorios/producao', 'Relatórios', ADMIN),
+  rota('relatorios/assinaturas', 'Relatórios', ADMIN),
+  rota('planos', 'Planos', ADMIN),
+  { path: 'cadastros', element: <Navigate to="/cadastros/unidades" replace /> },
+  rota('cadastros/unidades', 'Cadastros', ADMIN, <PaginaDeUnidades />),
+  rota('cadastros/servicos', 'Cadastros', ADMIN, <PaginaDeServicos />),
+  rota('cadastros/barbeiros', 'Cadastros', ADMIN, <PaginaDeBarbeiros />),
+  rota('cadastros/barbeiros/:id', 'Cadastros', ADMIN, <PaginaDoBarbeiro />),
+  rota('equipe', 'Equipe', ADMIN),
+  rota('minha-agenda', 'Minha agenda', BARBEIRO),
+  rota('meu-faturamento', 'Meu faturamento', BARBEIRO),
+  rota('conta', 'Conta', TODOS),
+]
+
+export function criarRotas(extras: RouteObject[] = []): RouteObject[] {
+  return [
+    { path: '/login', element: <PaginaDeLogin /> },
+    { path: '/recuperar-senha', element: <PaginaDeRecuperacao /> },
+    ...extras,
+    { path: '/', element: <LayoutProtegido />, children: rotasDoPainel },
+    { path: '*', element: <Navigate to="/" replace /> },
+  ]
+}

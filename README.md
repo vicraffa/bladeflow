@@ -18,6 +18,11 @@ Os pagamentos são sempre presenciais; o sistema só os registra.
 | [`docs/adr/`](docs/adr/README.md) | Decisões técnicas e o porquê de cada uma |
 | [`docs/pendencias/`](docs/pendencias/README.md) | Histórico das decisões de negócio |
 
+## Como rodar
+
+- **API:** [`api/README.md`](api/README.md) (Java 21 e Docker).
+- **Painel e pacotes:** Node 24 com `corepack enable`, depois `pnpm install` na raiz e `pnpm --filter painel dev`. Detalhes em [`painel/README.md`](painel/README.md).
+
 ## Estado
 
-Especificação e arquitetura concluídas. Próximo passo: estrutura da `api/` e migrations iniciais.
+API com sessão, cadastro pelo app e cadastro da barbearia; a reserva na agenda está em PR. Painel com login, layout por perfil, Cadastros e os componentes da agenda; a ligação da agenda com a API vem a seguir.

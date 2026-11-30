@@ -1,0 +1,73 @@
+name: fronts
+
+# Sem "paths" no gatilho de propósito, como no api.yml: o job "fronts" vira check obrigatório do
+# ruleset da main depois do primeiro verde e precisa reportar status em todo PR. A detecção de
+# mudança acontece dentro do job (docs/padroes/git-e-ci.md).
+# O E2E do painel (Playwright, com API e PostgreSQL) entra num PR seguinte.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fronts-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fronts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Detectar mudanças nos fronts
+        id: mudancas
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+        run: |
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            echo "fronts=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if git diff --name-only "$BASE...HEAD" | grep -qE '^(painel/|app/|pacotes/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|\.nvmrc$|\.prettierignore$|\.github/workflows/fronts\.yml$)'; then
+            echo "fronts=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "fronts=false" >> "$GITHUB_OUTPUT"
+            echo "Sem mudanças nos fronts; verificação dispensada."
+          fi
+
+      - uses: actions/setup-node@v6
+        if: steps.mudancas.outputs.fronts == 'true'
+        with:
+          node-version-file: .nvmrc
+
+      - name: Ativar o pnpm do packageManager
+        if: steps.mudancas.outputs.fronts == 'true'
+        run: corepack enable
+
+      - name: Instalar dependências
+        if: steps.mudancas.outputs.fronts == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Formatação
+        if: steps.mudancas.outputs.fronts == 'true'
+        run: pnpm format:check
+
+      - name: Lint
+        if: steps.mudancas.outputs.fronts == 'true'
+        run: pnpm lint
+
+      - name: Typecheck
+        if: steps.mudancas.outputs.fronts == 'true'
+        run: pnpm typecheck
+
+      - name: Testes
+        if: steps.mudancas.outputs.fronts == 'true'
+        run: pnpm test
+
+      - name: Build
+        if: steps.mudancas.outputs.fronts == 'true'
+        run: pnpm build

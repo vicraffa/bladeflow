@@ -53,7 +53,7 @@ Workflows por pasta, disparados só quando a pasta muda (`paths`):
 | Workflow | Quando | Passos |
 |---|---|---|
 | `api.yml` | todo PR e push na `main` (o `verify` só roda se mudar `api/**`, `compose.yaml`, `pacotes/api-client/**` ou o próprio workflow) | `./mvnw verify` (Spotless, testes com Testcontainers, Modulith/ArchUnit); exporta o OpenAPI e falha se diferir de `pacotes/api-client/openapi.json` |
-| `fronts.yml` | `painel/**`, `app/**`, `pacotes/**` | `pnpm install --frozen-lockfile`, `lint`, `typecheck`, `test`, `build` do painel |
+| `fronts.yml` | todo PR e push na `main` (os passos só rodam se mudar `painel/**`, `app/**`, `pacotes/**`, os arquivos do pnpm, `.nvmrc`, `.prettierignore` ou o próprio workflow) | `pnpm install --frozen-lockfile`, `format:check`, `lint`, `typecheck`, `test`, `build`. O E2E do painel entra num PR seguinte |
 | `infra.yml` | `infra/**` | `tofu fmt -check`, `tofu validate`, `tflint`; `tofu plan` comentado no PR |
 | `deploy.yml` | push na `main` | Imagem da API → GHCR (tag = SHA); SSH na VPS como `deploy` → `docker compose pull api && docker compose up -d`, espera o readiness e volta para a imagem anterior se falhar; painel construído e copiado (`rsync`) para o volume do Caddy; `tofu apply` só manual (`workflow_dispatch`) |
 

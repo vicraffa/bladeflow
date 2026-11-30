@@ -1,0 +1,4 @@
+# Pacotes do monorepo (ADR-0008). O app (Expo) entra quando existir.
+packages:
+  - painel
+  - pacotes/*

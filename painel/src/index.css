@@ -1,0 +1,136 @@
+/* Tokens de docs/padroes/design.md. O código usa só estes valores: cor, raio ou sombra fora
+   desta lista exige atualizar o design.md e o Figma juntos. */
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/inter';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* Base e ações */
+  --background: #ffffff;
+  --foreground: #09090b;
+  --card: #ffffff;
+  --sidebar: #fafafa;
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #18181b;
+  --accent: #f4f4f5;
+  --border: #e4e4e7;
+  --input: #d4d4d8;
+  --ring: #005c9e;
+  --primary: #005c9e;
+  --primary-foreground: #ffffff;
+  --primary-subtle: #e8f1f8;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --overlay: #09090b; /* usado a 40% (bg-overlay/40) */
+
+  /* Status do agendamento (sempre cor + texto) */
+  --status-agendado-bg: #eff6ff;
+  --status-agendado-borda: #93c5fd;
+  --status-agendado-texto: #1d4ed8;
+  --status-concluido-bg: #f0fdf4;
+  --status-concluido-borda: #86efac;
+  --status-concluido-texto: #15803d;
+  --status-cancelado-bg: #f4f4f5;
+  --status-cancelado-borda: #d4d4d8;
+  --status-cancelado-texto: #52525b;
+  --status-nao-compareceu-bg: #fef2f2;
+  --status-nao-compareceu-borda: #fca5a5;
+  --status-nao-compareceu-texto: #b91c1c;
+  --status-nao-atualizado-bg: #fffbeb;
+  --status-nao-atualizado-borda: #fcd34d;
+  --status-nao-atualizado-texto: #92400e;
+  --status-sem-barbeiro-bg: #f5f3ff;
+  --status-sem-barbeiro-borda: #c4b5fd;
+  --status-sem-barbeiro-texto: #6d28d9;
+
+  /* Agenda */
+  --agenda-bloqueio: #e4e4e7;
+  --agenda-fora-jornada: #f4f4f5;
+  --agenda-agora: #dc2626;
+}
+
+@theme inline {
+  /* Só as cores do design.md: as padrão do Tailwind saem. */
+  --color-*: initial;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-sidebar: var(--sidebar);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-overlay: var(--overlay);
+
+  --color-status-agendado-bg: var(--status-agendado-bg);
+  --color-status-agendado-borda: var(--status-agendado-borda);
+  --color-status-agendado-texto: var(--status-agendado-texto);
+  --color-status-concluido-bg: var(--status-concluido-bg);
+  --color-status-concluido-borda: var(--status-concluido-borda);
+  --color-status-concluido-texto: var(--status-concluido-texto);
+  --color-status-cancelado-bg: var(--status-cancelado-bg);
+  --color-status-cancelado-borda: var(--status-cancelado-borda);
+  --color-status-cancelado-texto: var(--status-cancelado-texto);
+  --color-status-nao-compareceu-bg: var(--status-nao-compareceu-bg);
+  --color-status-nao-compareceu-borda: var(--status-nao-compareceu-borda);
+  --color-status-nao-compareceu-texto: var(--status-nao-compareceu-texto);
+  --color-status-nao-atualizado-bg: var(--status-nao-atualizado-bg);
+  --color-status-nao-atualizado-borda: var(--status-nao-atualizado-borda);
+  --color-status-nao-atualizado-texto: var(--status-nao-atualizado-texto);
+  --color-status-sem-barbeiro-bg: var(--status-sem-barbeiro-bg);
+  --color-status-sem-barbeiro-borda: var(--status-sem-barbeiro-borda);
+  --color-status-sem-barbeiro-texto: var(--status-sem-barbeiro-texto);
+
+  --color-agenda-bloqueio: var(--agenda-bloqueio);
+  --color-agenda-fora-jornada: var(--agenda-fora-jornada);
+  --color-agenda-agora: var(--agenda-agora);
+
+  /* Tipografia: Inter empacotada (sem CDN). Tamanhos padrão do Tailwind = tabela do design.md
+     (12/16, 14/20, 16/24, 20/28, 24/32). */
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Raio: sm 6 (itens pequenos, cartão da agenda), md 8 (botões, campos), lg 12 (diálogo,
+     toast, quadros), full (status, contadores, avatares). */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Sombras: só painel lateral, diálogo, toast, botão flutuante e segmento ativo. */
+  --shadow-*: initial;
+  --shadow-painel: -8px 0 32px rgba(0, 0, 0, 0.18);
+  --shadow-dialogo: 0 16px 48px -8px rgba(0, 0, 0, 0.2);
+  --shadow-toast: 0 8px 24px -4px rgba(0, 0, 0, 0.12);
+  --shadow-flutuante: 0 6px 16px -2px rgba(0, 0, 0, 0.18);
+  --shadow-segmento: 0 1px 2px rgba(0, 0, 0, 0.08);
+
+  /* Medidas de layout */
+  --width-painel: 520px; /* painel lateral */
+  --width-dialogo: 520px;
+  --width-toast: 380px;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html,
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  body {
+    @apply text-sm;
+  }
+}

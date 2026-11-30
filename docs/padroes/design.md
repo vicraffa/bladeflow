@@ -54,7 +54,7 @@ Variáveis: `--status-<nome>-bg`, `--status-<nome>-borda`, `--status-<nome>-text
 - Aviso informativo: fundo `--muted`, borda `--border`, texto `--muted-foreground`, com ícone de informação.
 
 ## Tipografia
-Fonte **Inter**. Estilos de texto do Figma:
+Fonte **Inter**, empacotada no painel (`@fontsource-variable/inter`), sem CDN externa ([ADR-0019](../adr/0019-painel-implementacao.md)). Estilos de texto do Figma:
 
 | Estilo | Peso | Tamanho / altura de linha | Uso |
 |---|---|---|---|
