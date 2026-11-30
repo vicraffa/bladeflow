@@ -1,9 +1,10 @@
 # Spec do MVP: Sistema de gestão e agendamento para barbearia
 
-Versão: 1.25
+Versão: 1.26
 Data: 29/11/2026
 
 Histórico:
+- 1.26: decidida P38 (cobertura por serviço e data; avulso só pela recepção; limite de futuros conta só os que usam a assinatura; devolução real no cancelamento; reservado e usado nos saldos; cobertura na disponibilidade). Passo 4 da seção 11 concluído.
 - 1.25: decidida P37 (assinaturas em 2 PRs; sem crédito ou no limite de futuros a reserva é recusada; validações do plano; plano inativo renova; renovação de vencida redefine a data base; cancelamento no fim do último ciclo pago; status efetivo pelas datas; job horário).
 - 1.24: decidida P36 (afetados por mudança de barbeiro; prévia e `idsPrevia` na confirmação; redistribuição sem a antecedência de 1 h; sem barbeiro com barbeiro anterior e motivo; listar e atribuir pela recepção).
 - 1.23: decidida P35 (status finais não mudam, correção só a partir de NAO_ATUALIZADO; concluir e não compareceu só depois do início; cliente cancela pelo app até o início; prazo de cancelamento e "devolver mesmo assim" do ADMIN; encaixe só pelo painel, com confirmação fora da jornada ou em bloqueio e sempre dentro do funcionamento; job NAO_ATUALIZADO a cada 5 min).
@@ -174,7 +175,7 @@ Não existe gestor por unidade.
 - Edição de plano afeta apenas assinaturas e renovações futuras; ciclos já pagos permanecem iguais.
 - Cancelamento vale no fim do ciclo, sem reembolso. Agendamentos que já reservaram crédito são mantidos. A assinatura continua `ATIVA` até o fim do ciclo, com `cancelamento_agendado_em` preenchido; enquanto ele estiver preenchido, não pode ser renovada. No fim do ciclo, passa para `CANCELADA`. Agendamentos feitos antes do cancelamento e dentro do ciclo permanecem, pois o ciclo já foi pago. O admin pode desfazer o cancelamento antes do fim do ciclo (limpa `cancelamento_agendado_em`, com auditoria). Até o fim do ciclo, o cliente também pode fazer novos agendamentos com a assinatura, nas regras normais (saldo e datas do ciclo).
 - Não existe troca de plano nem pausa.
-- Detalhes de validação, renovação, cancelamento e leitura: P37. Sem crédito ou no máximo de agendamentos futuros, a reserva com a assinatura é recusada; a recepção pode agendar como avulso (P37).
+- Detalhes de validação, renovação, cancelamento e leitura: P37. Sem crédito ou no máximo de agendamentos futuros, a reserva com a assinatura é recusada; a recepção pode agendar como avulso (P37). Cobertura, avulso pela recepção, limite e devolução: P38.
 - Serviço fora do plano é agendado como avulso.
 
 ### 4.5 Pagamentos
@@ -324,7 +325,7 @@ Lista em `docs/pendencias/P25-criterios-de-aceite.md`: os 20 critérios originai
 1. Pendências: todas decididas (28 e 29/11/2026).
 2. Modelar o banco e criar as migrations iniciais.
 3. Primeiro incremento vertical: cadastro com SMS, disponibilidade por barbeiro e criação de agendamento com prevenção de sobreposição.
-4. Consumo e devolução de créditos, com testes para falta, cancelamento, expiração e restrição de contratação ao admin.
+4. Consumo e devolução de créditos, com testes para falta, cancelamento, expiração e restrição de contratação ao admin. **Concluído** (P37, P38).
 
 ### Para depois do MVP
 

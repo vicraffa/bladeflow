@@ -47,7 +47,7 @@ public class AssinaturasJdbc {
             BigDecimal precoPago) {}
 
     /** {@code total} nulo = ilimitado. */
-    public record Saldo(long cicloId, long servicoId, Integer total, int usada) {}
+    public record Saldo(long id, long cicloId, long servicoId, Integer total, int usada) {}
 
     private static final String COLUNAS =
             "id, cliente_id, plano_id, status, data_base, cancelamento_agendado_em,"
@@ -212,15 +212,16 @@ public class AssinaturasJdbc {
             return List.of();
         }
         return nomeado.query(
-                "SELECT ciclo_id, servico_id, quantidade_total, quantidade_usada FROM saldo_ciclo"
+                "SELECT id, ciclo_id, servico_id, quantidade_total, quantidade_usada FROM saldo_ciclo"
                         + " WHERE ciclo_id IN (:ids) ORDER BY id",
                 new MapSqlParameterSource("ids", cicloIds),
                 (l, n) ->
                         new Saldo(
                                 l.getLong(1),
                                 l.getLong(2),
-                                l.getObject(3, Integer.class),
-                                l.getInt(4)));
+                                l.getLong(3),
+                                l.getObject(4, Integer.class),
+                                l.getInt(5)));
     }
 
     private static Assinatura assinatura(ResultSet l, int n) throws SQLException {

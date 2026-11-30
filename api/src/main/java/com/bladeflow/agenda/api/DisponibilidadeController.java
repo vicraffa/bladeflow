@@ -2,7 +2,9 @@ package com.bladeflow.agenda.api;
 
 import com.bladeflow.agenda.aplicacao.ConsultarDisponibilidade;
 import com.bladeflow.agenda.aplicacao.ConsultarDisponibilidade.Disponibilidade;
+import com.bladeflow.compartilhado.seguranca.UsuarioAutenticado;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.LocalDate;
@@ -41,10 +43,22 @@ class DisponibilidadeController {
             @PathVariable long id,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data,
             @RequestParam List<Long> servicoIds,
-            @RequestParam(required = false) Long barbeiroId) {
+            @RequestParam(required = false) Long barbeiroId,
+            @Parameter(
+                            description =
+                                    "Painel: o cliente que será atendido, para mostrar a cobertura da assinatura")
+                    @RequestParam(required = false)
+                    Long clienteId,
+            UsuarioAutenticado usuario) {
         return DisponibilidadeResposta.de(
-                disponibilidade.executar(id, data, servicoIds, barbeiroId));
+                disponibilidade.executar(id, data, servicoIds, barbeiroId),
+                disponibilidade.cobertura(data, servicoIds, clienteId, usuario));
     }
+
+    record ServicoCobertoResposta(long servicoId, boolean coberto, Integer disponivel) {}
+
+    /** Nulo quando não há cliente (painel sem clienteId). */
+    record CoberturaResposta(List<ServicoCobertoResposta> servicos, boolean limiteAtingido) {}
 
     record HorarioResposta(OffsetDateTime inicio, List<Long> barbeiroIds, String aPartirDe) {}
 
@@ -57,9 +71,11 @@ class DisponibilidadeController {
             int duracaoMinutos,
             List<HorarioResposta> horarios,
             List<BarbeiroResposta> barbeiros,
-            List<DeForaResposta> deFora) {
+            List<DeForaResposta> deFora,
+            CoberturaResposta cobertura) {
 
-        static DisponibilidadeResposta de(Disponibilidade d) {
+        static DisponibilidadeResposta de(
+                Disponibilidade d, ConsultarDisponibilidade.Cobertura cobertura) {
             return new DisponibilidadeResposta(
                     d.data(),
                     d.duracaoMinutos(),
@@ -80,7 +96,18 @@ class DisponibilidadeController {
                             .toList(),
                     d.deFora().stream()
                             .map(x -> new DeForaResposta(x.id(), x.nome(), x.servicosQueNaoFaz()))
-                            .toList());
+                            .toList(),
+                    cobertura == null
+                            ? null
+                            : new CoberturaResposta(
+                                    cobertura.servicos().stream()
+                                            .map(s ->
+                                                    new ServicoCobertoResposta(
+                                                            s.servicoId(),
+                                                            s.coberto(),
+                                                            s.disponivel()))
+                                            .toList(),
+                                    cobertura.limiteAtingido()));
         }
     }
 }

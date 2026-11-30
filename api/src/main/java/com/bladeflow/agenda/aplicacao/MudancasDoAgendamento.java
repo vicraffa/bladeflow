@@ -6,6 +6,8 @@ import com.bladeflow.agenda.dominio.MotivoCancelamento;
 import com.bladeflow.agenda.dominio.Origem;
 import com.bladeflow.agenda.dominio.Status;
 import com.bladeflow.agenda.infra.AgendamentoRepository;
+import com.bladeflow.agenda.infra.ItensJdbc;
+import com.bladeflow.assinatura.CreditosDaAgenda;
 import com.bladeflow.cadastro.CatalogoDaAgenda;
 import com.bladeflow.compartilhado.Auditoria;
 import com.bladeflow.compartilhado.erro.EntradaInvalidaException;
@@ -20,6 +22,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -51,8 +54,8 @@ public class MudancasDoAgendamento {
 
     /**
      * @param dentroDoPrazo cancelado com pelo menos a antecedência da unidade
-     * @param devolveCredito se o crédito de assinatura volta (calculado; a devolução real entra com
-     *     o módulo {@code assinatura})
+     * @param devolveCredito se o crédito de assinatura volta (devolvido de verdade nos itens
+     *     cobertos, P38)
      */
     public record Cancelamento(long agendamentoId, boolean dentroDoPrazo, boolean devolveCredito) {}
 
@@ -61,6 +64,8 @@ public class MudancasDoAgendamento {
     private final Auditoria auditoria;
     private final ApplicationEventPublisher eventos;
     private final EntityManager entidades;
+    private final ItensJdbc itens;
+    private final CreditosDaAgenda creditos;
     private final Clock relogio;
 
     MudancasDoAgendamento(
@@ -69,7 +74,11 @@ public class MudancasDoAgendamento {
             Auditoria auditoria,
             ApplicationEventPublisher eventos,
             EntityManager entidades,
+            ItensJdbc itens,
+            CreditosDaAgenda creditos,
             Clock relogio) {
+        this.itens = itens;
+        this.creditos = creditos;
         this.agendamentos = agendamentos;
         this.catalogo = catalogo;
         this.auditoria = auditoria;
@@ -204,6 +213,12 @@ public class MudancasDoAgendamento {
         depois.put("dentroDoPrazo", dentroDoPrazo);
         depois.put("devolverMesmoAssim", devolverMesmoAssim);
         depois.put("devolveCredito", devolve);
+        if (devolve) {
+            // Condicional nos itens: o mesmo crédito nunca volta duas vezes.
+            List<Long> saldos = itens.marcarDevolucao(id, agora);
+            saldos.forEach(creditos::devolver);
+            depois.put("creditosDevolvidos", saldos.size());
+        }
         auditoria.registrar(
                 "agendamento",
                 id,

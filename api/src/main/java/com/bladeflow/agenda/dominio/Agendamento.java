@@ -41,6 +41,7 @@ public class Agendamento {
     @Enumerated(EnumType.STRING)
     private Status status;
 
+    private Long assinaturaId;
     private BigDecimal desconto;
     private Long criadoPor;
 
@@ -65,7 +66,9 @@ public class Agendamento {
 
     protected Agendamento() {}
 
-    public record ItemReservado(long servicoId, BigDecimal preco, int duracaoMinutos) {}
+    /** {@code saldoCicloId} nulo = avulso. */
+    public record ItemReservado(
+            long servicoId, BigDecimal preco, int duracaoMinutos, Long saldoCicloId) {}
 
     /** Reserva avulsa: {@code fim} é o início mais a soma das durações. Encaixe só pelo painel. */
     public static Agendamento reservar(
@@ -78,8 +81,10 @@ public class Agendamento {
             List<ItemReservado> itens,
             Origem origem,
             long criadoPor,
-            Instant agora) {
+            Instant agora,
+            Long assinaturaId) {
         Agendamento agendamento = new Agendamento();
+        agendamento.assinaturaId = assinaturaId;
         agendamento.unidadeId = unidadeId;
         agendamento.clienteId = clienteId;
         agendamento.barbeiroId = barbeiroId;
@@ -96,7 +101,11 @@ public class Agendamento {
         itens.forEach(i ->
                 agendamento.itens.add(
                         new AgendamentoItem(
-                                agendamento, i.servicoId(), i.preco(), i.duracaoMinutos())));
+                                agendamento,
+                                i.servicoId(),
+                                i.preco(),
+                                i.duracaoMinutos(),
+                                i.saldoCicloId())));
         return agendamento;
     }
 
@@ -106,6 +115,20 @@ public class Agendamento {
                         .map(AgendamentoItem::getPrecoSnapshot)
                         .reduce(BigDecimal.ZERO, BigDecimal::add)
                         .subtract(desconto));
+    }
+
+    /** O que o cliente paga no balcão: itens avulsos menos o desconto (SPEC 4.5). */
+    public BigDecimal valorDevido() {
+        BigDecimal avulsos =
+                itens.stream()
+                        .filter(i -> !i.isCoberto())
+                        .map(AgendamentoItem::getPrecoSnapshot)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return Dinheiro.normalizar(avulsos.subtract(desconto).max(BigDecimal.ZERO));
+    }
+
+    public Long getAssinaturaId() {
+        return assinaturaId;
     }
 
     public Long getId() {

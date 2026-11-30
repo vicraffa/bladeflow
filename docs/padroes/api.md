@@ -93,6 +93,7 @@ Complementa a [arquitetura](../ARQUITETURA.md). Em caso de dúvida, a regra mais
 | `AGENDAMENTO_SOBREPOSTO_CONTA` | 409 | A conta já tem agendamento no horário |
 | `SALDO_INSUFICIENTE` | 409 | Crédito esgotado no ciclo |
 | `LIMITE_AGENDAMENTOS_FUTUROS` | 409 | Máximo de agendamentos futuros do plano |
+| `AVULSO_SO_NO_PAINEL` | 422 | Pedido de avulso fora do painel (P38) |
 | `ASSINATURA_ATIVA_EXISTENTE` | 409 | Cliente já tem assinatura ativa |
 | `PAGAMENTO_JA_REGISTRADO` | 409 | Já existe pagamento válido |
 | `CICLO_DIVERGENTE` | 409 | `numeroCiclo` da renovação não é o próximo ciclo |

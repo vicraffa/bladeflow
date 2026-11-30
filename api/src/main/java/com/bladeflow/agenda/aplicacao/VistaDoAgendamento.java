@@ -20,7 +20,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class VistaDoAgendamento {
 
-    public record ItemVisto(long servicoId, String nome, BigDecimal preco, int duracaoMinutos) {}
+    public record ItemVisto(
+            long servicoId, String nome, BigDecimal preco, int duracaoMinutos, boolean coberto) {}
 
     /**
      * @param clienteTelefone só para ATENDENTE e ADMIN; nulo para barbeiro e cliente (P02)
@@ -42,6 +43,7 @@ public class VistaDoAgendamento {
             Origem origem,
             List<ItemVisto> itens,
             BigDecimal total,
+            BigDecimal valorDevido,
             MotivoCancelamento motivoCancelamento,
             Origem origemCancelamento,
             Instant canceladoEm) {}
@@ -99,9 +101,11 @@ public class VistaDoAgendamento {
                                                     Objects.requireNonNullElse(
                                                             servicos.get(i.getServicoId()), ""),
                                                     i.getPrecoSnapshot(),
-                                                    i.getDuracaoSnapshot()))
+                                                    i.getDuracaoSnapshot(),
+                                                    i.isCoberto()))
                                     .toList(),
                             a.total(),
+                            a.valorDevido(),
                             a.getMotivoCancelamento(),
                             a.getOrigemCancelamento(),
                             a.getCanceladoEm());
