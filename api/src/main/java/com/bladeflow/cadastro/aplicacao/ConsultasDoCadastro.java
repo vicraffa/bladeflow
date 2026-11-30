@@ -93,7 +93,11 @@ public class ConsultasDoCadastro {
                 comInativos
                         ? unidades.findAllByOrderByNomeAsc()
                         : unidades.findAllByAtivaTrueOrderByNomeAsc();
-        return lista.stream().map(u -> vista(u, List.of())).toList();
+        Map<Long, List<Intervalo>> funcionamentos =
+                horarios.funcionamentos(lista.stream().map(Unidade::getId).toList());
+        return lista.stream()
+                .map(u -> vista(u, funcionamentos.getOrDefault(u.getId(), List.of())))
+                .toList();
     }
 
     /** Unidade inativa só aparece para o ADMIN; para os outros é 404. */
