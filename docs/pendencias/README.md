@@ -1,6 +1,6 @@
 # Pendências
 
-Cada arquivo é uma decisão. Todas foram decididas entre 28 e 29/11/2026; novas dúvidas viram novos arquivos (P37 em diante). Ao decidir: preencha "Decisão", mude o status para **Decidido**, atualize esta tabela e `docs/SPEC.md`.
+Cada arquivo é uma decisão. Todas foram decididas entre 28 e 29/11/2026; novas dúvidas viram novos arquivos (P38 em diante). Ao decidir: preencha "Decisão", mude o status para **Decidido**, atualize esta tabela e `docs/SPEC.md`.
 
 **Bloqueia o banco** = precisa ser resolvida antes das migrations.
 
@@ -42,3 +42,4 @@ Cada arquivo é uma decisão. Todas foram decididas entre 28 e 29/11/2026; novas
 | P34 | Reserva na agenda: janela, antecedência, "qualquer um", clientes da recepção e listas | Não | Decidido |
 | P35 | Status, cancelamento e encaixe: finais, prazo, cancelar pelo app até o início, encaixe no funcionamento | Não | Decidido |
 | P36 | Agenda futura nas mudanças de barbeiro: afetados, prévia, idsPrevia na query, sem antecedência na redistribuição, pendência sem barbeiro | Não | Decidido |
+| P37 | Assinaturas: 2 PRs, recusa sem crédito, validações do plano, renovação, cancelamento e leitura pelas datas | Não | Decidido |

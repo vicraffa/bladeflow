@@ -30,6 +30,7 @@ Cada ADR registra uma decisão técnica: o contexto, o que foi decidido, as alte
 | [0021](0021-reserva-na-agenda.md) | Reserva na agenda: travas cliente → barbeiros, idempotência, CatalogoDaAgenda e "qualquer um" | Aceito |
 | [0022](0022-status-e-cancelamento.md) | Status e cancelamento: transições condicionais, evento do cancelamento pela barbearia, job NAO_ATUALIZADO e encaixe | Aceito |
 | [0023](0023-agenda-futura.md) | Agenda futura nas mudanças de barbeiro: porta `AgendaFutura` no cadastro, travas unidade → barbeiros, redistribuição e sem barbeiro | Aceito |
+| [0024](0024-assinaturas.md) | Assinaturas: porta `PagamentoDoCiclo`, datas a partir da data base, encerramento sem o job | Aceito |
 
 ## Modelo
 
