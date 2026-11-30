@@ -1,0 +1,22 @@
+{
+  "name": "bladeflow",
+  "private": true,
+  "description": "Monorepo dos fronts do BladeFlow (painel, app e pacotes compartilhados). A API fica em api/ (Maven).",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "build": "pnpm -r build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "prettier": "@bladeflow/config-eslint/prettier",
+  "devDependencies": {
+    "@bladeflow/config-eslint": "workspace:*",
+    "prettier": "3.10.1"
+  }
+}

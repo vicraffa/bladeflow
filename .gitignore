@@ -33,3 +33,9 @@ crash.log
 
 # Logs
 *.log
+
+# Fronts: tipos gerados do openapi.json e saídas do Playwright
+pacotes/api-client/src/gerado/
+painel/test-results/
+painel/playwright-report/
+painel/e2e/.auth/

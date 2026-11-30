@@ -166,6 +166,8 @@ Valores exatos dos fundamentos e o catálogo de componentes: [`padroes/design.md
 | 5 | Planos, cadastros (unidades, serviços, barbeiros com jornada, bloqueios e prévias de realocação, P12/P14) e Equipe | — |
 | 6 | Relatórios: caixa, produção e assinaturas, com CSV | — |
 
+**Cadastros (unidades, serviços, barbeiros com jornada, preços e bloqueios) fora da rodada 5:** feitos direto no código com o catálogo de [`padroes/design.md`](padroes/design.md), sem tela no Figma, e aprovados por captura de tela em 1440 e 360 px (aprovação pendente). As prévias de realocação (P12, P14) continuam na rodada 5.
+
 ## Fundamentos visuais
 Resumo. Os valores exatos e o catálogo de componentes estão em [`padroes/design.md`](padroes/design.md).
 

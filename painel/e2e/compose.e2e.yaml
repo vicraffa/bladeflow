@@ -1,0 +1,20 @@
+# PostgreSQL 18 só do E2E do painel: projeto próprio, porta 5433 e dados em memória (tmpfs).
+# Nunca toca no banco local do compose.yaml da raiz (porta 5432).
+name: bladeflow-e2e
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: bladeflow
+      POSTGRES_USER: bladeflow
+      POSTGRES_PASSWORD: bladeflow
+    ports:
+      - '5433:5432'
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U bladeflow -d bladeflow']
+      interval: 2s
+      timeout: 3s
+      retries: 30

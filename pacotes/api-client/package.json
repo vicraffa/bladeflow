@@ -1,0 +1,28 @@
+{
+  "name": "@bladeflow/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cliente tipado da API, gerado de openapi.json (openapi-typescript + openapi-fetch).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "gerar": "node scripts/gerar.mjs",
+    "postinstall": "node scripts/gerar.mjs",
+    "build": "node scripts/gerar.mjs",
+    "typecheck": "node scripts/gerar.mjs && tsc --noEmit",
+    "lint": "eslint .",
+    "test": "node scripts/gerar.mjs && vitest run"
+  },
+  "dependencies": {
+    "openapi-fetch": "0.17.0"
+  },
+  "devDependencies": {
+    "@bladeflow/config-eslint": "workspace:*",
+    "eslint": "10.16.0",
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

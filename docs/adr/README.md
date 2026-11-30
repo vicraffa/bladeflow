@@ -25,6 +25,8 @@ Cada ADR registra uma decisão técnica: o contexto, o que foi decidido, as alte
 | [0016](0016-limites-de-tentativa.md) | Limites de tentativa com Bucket4j sobre PostgreSQL (login, depois SMS) e na borda (Caddy) | Aceito |
 | [0017](0017-cadastro-e-codigo-sms.md) | Cadastro, código SMS (HMAC, uso único) e recuperação; canal de verificação e limites de envio | Aceito |
 | [0018](0018-modulo-cadastro.md) | Módulo cadastro: dependência da identidade, listas gravadas por inteiro, tradutor de restrições e operações diretas até a agenda | Aceito |
+| [0019](0019-painel-implementacao.md) | Painel: workspaces pnpm, versões, tipos gerados no build, proxy do Vite, sessão com `navigator.locks` e E2E com Playwright num banco próprio | Aceito |
+| [0020](0020-mvvm-nos-fronts.md) | MVVM leve com hooks nos fronts, com barreira no ESLint para a View não chamar a API | Aceito |
 | [0021](0021-reserva-na-agenda.md) | Reserva na agenda: travas cliente → barbeiros, idempotência, CatalogoDaAgenda e "qualquer um" | Aceito |
 
 ## Modelo

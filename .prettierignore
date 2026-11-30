@@ -1,0 +1,12 @@
+api/
+docs/
+infra/
+pnpm-lock.yaml
+pacotes/api-client/openapi.json
+pacotes/api-client/src/gerado/
+**/dist/
+**/coverage/
+painel/test-results/
+painel/playwright-report/
+*.md
+compose.yaml

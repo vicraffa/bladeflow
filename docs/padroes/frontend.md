@@ -5,11 +5,11 @@ Painel (`painel/`) e app (`app/`) compartilham TypeScript, o cliente de API e as
 ## Comum
 - TypeScript `strict: true`, `noUncheckedIndexedAccess: true`. Sem `any` (ESLint `no-explicit-any` como erro); `unknown` + validação quando o tipo não é conhecido.
 - Gerenciador **pnpm** com workspaces na raiz (`painel`, `app`, `pacotes/*`). Versão do Node fixada em `.nvmrc` e `packageManager`.
-- ESLint + Prettier (config compartilhada em `pacotes/config-eslint`). O CI roda `lint`, `typecheck`, `test` e `build` de cada pacote.
+- ESLint + Prettier (config compartilhada em `pacotes/config-eslint`). O CI (`fronts.yml`) roda `format:check`, `lint`, `typecheck`, `test` e `build` de cada pacote.
 - **Idioma**: mesmo da API, ou seja, domínio em português (`Agendamento`, `useAgendamentos`), técnico em inglês (`hooks`, `components`). Textos da interface em português do Brasil, num único lugar por feature (`textos.ts`), prontos para revisão.
 
 ### Dados da API
-- Cliente gerado em `pacotes/api-client` (`openapi-typescript` + `openapi-fetch`), a partir de `pacotes/api-client/openapi.json`, que é exportado pela API e versionado. Nunca escrever tipo de resposta à mão.
+- Cliente gerado em `pacotes/api-client` (`openapi-typescript` + `openapi-fetch`), a partir de `pacotes/api-client/openapi.json`, que é exportado pela API e versionado. Os tipos são gerados no `install`, `typecheck`, `test` e `build`, e não vão para o git. Nunca escrever tipo de resposta à mão.
 - Toda leitura e escrita passa por **TanStack Query**: um hook por operação (`useAgendamentosDoDia`, `useCancelarAgendamento`), dentro da feature. Chaves de query centralizadas por feature (`agendaKeys.dia(unidadeId, data)`).
 - Erros tratados pelo `codigo` do Problem Details (mapa `codigo → mensagem` por feature); fallback genérico "Não foi possível concluir. Tente de novo."
 - Após mutação, invalidar as queries afetadas; sem atualização otimista em agenda, saldo e pagamento (a fonte da verdade é a API).
@@ -30,17 +30,25 @@ Painel (`painel/`) e app (`app/`) compartilham TypeScript, o cliente de API e as
 ### Testes
 - Vitest (painel) e Jest com `jest-expo` (app) + Testing Library. Testar comportamento visível, não implementação.
 - Mock de rede com MSW, usando os tipos do cliente gerado.
+- ViewModel com `renderHook` e MSW; View só com props ([ADR-0020](../adr/0020-mvvm-nos-fronts.md)).
+- **E2E do painel** com `@playwright/test` em `painel/e2e` (`pnpm --filter painel e2e`): navegador real contra a API local num PostgreSQL só do E2E (porta 5433), nunca no banco do `compose.yaml` ([ADR-0019](../adr/0019-painel-implementacao.md)).
+
+### Arquitetura das telas: MVVM leve com hooks ([ADR-0020](../adr/0020-mvvm-nos-fronts.md))
+- **Model:** `api-client`, um hook do TanStack Query por operação e `pacotes/dominio`.
+- **ViewModel:** um hook por tela, painel ou diálogo (`useXxxVM`), sem JSX.
+- **View:** só apresentação, por props. O ESLint (`@bladeflow/config-eslint/mvvm`) barra a API, o TanStack Query e o model dentro de `views/`.
+- Tela trivial (lista sem ação) pode ligar a View direto na query.
 
 ## Painel (`painel/`)
 - Rotas, menus por perfil, telas e decisões de design: [`painel-v1.md`](../painel-v1.md). Tokens, ícones e componentes: [`design.md`](design.md).
-- React + Vite + React Router. Componentes **shadcn/ui** em `src/components/ui` (gerados pela CLI e então nossos); Tailwind para estilo, sem CSS solto.
+- React + Vite + React Router em modo biblioteca (`createBrowserRouter`). Em desenvolvimento, o proxy do Vite manda `/v1` para a API, na mesma origem, como o Caddy em produção ([ADR-0019](../adr/0019-painel-implementacao.md)). Componentes **shadcn/ui** em `src/components/ui` (gerados pela CLI e então nossos); Tailwind para estilo, sem CSS solto.
 - Estrutura por feature:
   ```
   src/
   ├── app/            rotas, layout, providers (QueryClient, auth)
   ├── components/ui/  shadcn/ui
   ├── features/
-  │   ├── agenda/     páginas, componentes, hooks, textos.ts
+  │   ├── agenda/     model/, viewmodels/, views/, paginas/, textos.ts
   │   ├── assinaturas/
   │   └── ...
   └── lib/            api (instância do cliente), auth, utilitários
