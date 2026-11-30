@@ -31,10 +31,6 @@ test('cria unidade com funcionamento', async ({ page }) => {
 })
 
 test('a lista mostra o resumo do funcionamento', async ({ page }) => {
-  test.fail(
-    true,
-    'Bug da API: GET /v1/unidades devolve funcionamento vazio (o detalhe devolve certo).',
-  )
   await page.goto('/cadastros/unidades')
   await expect(page.getByRole('row', { name: /Unidade E2E/ })).toContainText(
     'Seg 09:00–18:00 · Sáb 09:00–14:00',

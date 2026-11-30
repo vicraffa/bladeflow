@@ -177,6 +177,34 @@ class UnidadesIT {
                 .isEqualTo(3);
     }
 
+    /** Regressão: a lista devolvia o funcionamento vazio; só o detalhe trazia a semana. */
+    @Test
+    void listaTrazOFuncionamentoDeCadaUnidade() throws Exception {
+        long comHorario = apoio.unidade(admin, "Com horário");
+        long semHorario = apoio.unidade(admin, "Sem horário");
+        apoio.put(
+                admin,
+                "/v1/unidades/" + comHorario + "/funcionamento",
+                List.of(
+                        Map.of("diaSemana", 1, "inicio", "09:00", "fim", "18:00"),
+                        Map.of("diaSemana", 6, "inicio", "09:00", "fim", "14:00")));
+
+        JsonNode lista = apoio.corpo(apoio.get(admin, "/v1/unidades?incluirInativos=true"));
+
+        JsonNode com = unidadeDaLista(lista, comHorario);
+        assertThat(com.get("funcionamento").size()).isEqualTo(2);
+        assertThat(com.get("funcionamento").get(1).get("diaSemana").asInt()).isEqualTo(6);
+        assertThat(com.get("funcionamento").get(1).get("fim").asString()).isEqualTo("14:00");
+        assertThat(unidadeDaLista(lista, semHorario).get("funcionamento").size()).isZero();
+    }
+
+    private static JsonNode unidadeDaLista(JsonNode lista, long id) {
+        return lista.valueStream()
+                .filter(u -> u.get("id").asLong() == id)
+                .findFirst()
+                .orElseThrow();
+    }
+
     @Test
     void horariosForaDaGradeOuInvalidosDao400() throws Exception {
         long id = apoio.unidade(admin, "Grade");

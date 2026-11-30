@@ -6,10 +6,14 @@ import java.sql.Date;
 import java.sql.Time;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -53,6 +57,31 @@ public class HorariosJdbc {
                                 linha.getObject(2, LocalTime.class),
                                 linha.getObject(3, LocalTime.class)),
                 unidadeId);
+    }
+
+    /** Funcionamento de várias unidades numa consulta só (lista de unidades). */
+    public Map<Long, List<Intervalo>> funcionamentos(Collection<Long> unidadeIds) {
+        if (unidadeIds.isEmpty()) {
+            return Map.of();
+        }
+        Map<Long, List<Intervalo>> porUnidade = new HashMap<>();
+        nomeado.query(
+                """
+                SELECT unidade_id, dia_semana, abre, fecha FROM horario_funcionamento
+                WHERE unidade_id IN (:ids)
+                ORDER BY unidade_id, dia_semana, abre
+                """,
+                new MapSqlParameterSource("ids", unidadeIds),
+                (RowCallbackHandler)
+                        linha ->
+                                porUnidade
+                                        .computeIfAbsent(linha.getLong(1), id -> new ArrayList<>())
+                                        .add(
+                                                new Intervalo(
+                                                        linha.getInt(2),
+                                                        linha.getObject(3, LocalTime.class),
+                                                        linha.getObject(4, LocalTime.class))));
+        return porUnidade;
     }
 
     public void substituirFuncionamento(long unidadeId, List<Intervalo> semana) {

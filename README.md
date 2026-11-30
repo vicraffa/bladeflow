@@ -25,4 +25,4 @@ Os pagamentos são sempre presenciais; o sistema só os registra.
 
 ## Estado
 
-API com sessão, cadastro pelo app e cadastro da barbearia; a reserva na agenda está em PR. Painel com login, layout por perfil, Cadastros e os componentes da agenda; a ligação da agenda com a API vem a seguir.
+API com sessão, cadastro pelo app, cadastro da barbearia e reserva na agenda. Painel com login, layout por perfil, Cadastros e os componentes da agenda; a ligação da agenda com a API vem a seguir.
