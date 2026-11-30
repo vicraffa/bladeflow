@@ -29,14 +29,35 @@ public class AgendamentoItem {
     private Long servicoId;
     private BigDecimal precoSnapshot;
     private short duracaoSnapshot;
+    private Long saldoCicloId;
+    private java.time.Instant creditoDevolvidoEm;
 
     protected AgendamentoItem() {}
 
-    AgendamentoItem(Agendamento agendamento, long servicoId, BigDecimal preco, int duracao) {
+    AgendamentoItem(
+            Agendamento agendamento,
+            long servicoId,
+            BigDecimal preco,
+            int duracao,
+            Long saldoCicloId) {
         this.agendamento = agendamento;
         this.servicoId = servicoId;
         this.precoSnapshot = preco;
         this.duracaoSnapshot = (short) duracao;
+        this.saldoCicloId = saldoCicloId;
+    }
+
+    /** Coberto pela assinatura (consome crédito, ou ilimitado). */
+    public boolean isCoberto() {
+        return saldoCicloId != null;
+    }
+
+    public Long getSaldoCicloId() {
+        return saldoCicloId;
+    }
+
+    public java.time.Instant getCreditoDevolvidoEm() {
+        return creditoDevolvidoEm;
     }
 
     public long getServicoId() {

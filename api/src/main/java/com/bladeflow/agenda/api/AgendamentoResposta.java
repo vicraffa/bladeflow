@@ -30,11 +30,14 @@ record AgendamentoResposta(
         Origem origem,
         List<ItemResposta> itens,
         String total,
+        String valorDevido,
         MotivoCancelamento motivoCancelamento,
         Origem origemCancelamento,
         OffsetDateTime canceladoEm) {
 
-    record ItemResposta(long servicoId, String nome, String preco, int duracaoMinutos) {}
+    /** {@code coberto} = pela assinatura (sem cobrança no balcão). */
+    record ItemResposta(
+            long servicoId, String nome, String preco, int duracaoMinutos, boolean coberto) {}
 
     static AgendamentoResposta de(AgendamentoVisto a) {
         return new AgendamentoResposta(
@@ -58,9 +61,11 @@ record AgendamentoResposta(
                                         i.servicoId(),
                                         i.nome(),
                                         i.preco().toPlainString(),
-                                        i.duracaoMinutos()))
+                                        i.duracaoMinutos(),
+                                        i.coberto()))
                         .toList(),
                 a.total().toPlainString(),
+                a.valorDevido().toPlainString(),
                 a.motivoCancelamento(),
                 a.origemCancelamento(),
                 a.canceladoEm() == null ? null : instante(a.canceladoEm()));

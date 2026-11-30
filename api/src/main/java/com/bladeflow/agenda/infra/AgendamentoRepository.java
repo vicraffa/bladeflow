@@ -130,4 +130,12 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> 
                     + " and (:unidade is null or a.unidadeId = :unidade)"
                     + " order by a.inicio, a.id")
     List<Agendamento> semBarbeiro(@Param("unidade") Long unidade);
+
+    /** Agendamentos ativos do cliente que usam a assinatura e ainda não terminaram (P38). */
+    @Query(
+            "select count(a) from Agendamento a where a.clienteId = :cliente"
+                    + " and a.assinaturaId is not null"
+                    + " and a.status = com.bladeflow.agenda.dominio.Status.AGENDADO"
+                    + " and a.fim > :agora")
+    long futurosComAssinatura(@Param("cliente") long cliente, @Param("agora") Instant agora);
 }

@@ -1,5 +1,6 @@
 package com.bladeflow.assinatura.aplicacao;
 
+import com.bladeflow.assinatura.UsoDosSaldos;
 import com.bladeflow.assinatura.infra.AssinaturasJdbc;
 import com.bladeflow.assinatura.infra.AssinaturasJdbc.Assinatura;
 import com.bladeflow.assinatura.infra.AssinaturasJdbc.Ciclo;
@@ -49,8 +50,14 @@ public class ConsultasDeAssinatura {
         CANCELADA
     }
 
-    /** {@code total} nulo = ilimitado; {@code usado} = reservado + usado (separados no PR 2). */
-    public record SaldoVisto(long servicoId, String nome, Integer total, int usado) {}
+    /** {@code total} e {@code disponivel} nulos = ilimitado. */
+    public record SaldoVisto(
+            long servicoId,
+            String nome,
+            Integer total,
+            int reservado,
+            int usado,
+            Integer disponivel) {}
 
     public record CicloVisto(
             long id,
@@ -79,13 +86,16 @@ public class ConsultasDeAssinatura {
     private final AssinaturasJdbc assinaturas;
     private final PlanosJdbc planos;
     private final CatalogoDaAgenda catalogo;
+    private final UsoDosSaldos uso;
     private final Clock relogio;
 
     ConsultasDeAssinatura(
             AssinaturasJdbc assinaturas,
             PlanosJdbc planos,
             CatalogoDaAgenda catalogo,
+            UsoDosSaldos uso,
             Clock relogio) {
+        this.uso = uso;
         this.assinaturas = assinaturas;
         this.planos = planos;
         this.catalogo = catalogo;
@@ -156,6 +166,9 @@ public class ConsultasDeAssinatura {
         Set<Long> servicos = new HashSet<>();
         saldos.values().forEach(l -> l.forEach(s -> servicos.add(s.servicoId())));
         Map<Long, String> nomes = catalogo.nomesDosServicos(servicos);
+        Map<Long, UsoDosSaldos.Uso> usos =
+                uso.porSaldo(
+                        saldos.values().stream().flatMap(List::stream).map(Saldo::id).toList());
 
         return lista.stream()
                 .map(a -> {
@@ -187,8 +200,8 @@ public class ConsultasDeAssinatura {
                             a.dataBase(),
                             a.cancelamentoAgendadoEm(),
                             validoAte,
-                            ciclo(atual, saldos, nomes),
-                            ciclo(futuro, saldos, nomes));
+                            ciclo(atual, saldos, nomes, usos),
+                            ciclo(futuro, saldos, nomes, usos));
                 })
                 .toList();
     }
@@ -223,7 +236,10 @@ public class ConsultasDeAssinatura {
     }
 
     private static CicloVisto ciclo(
-            Ciclo c, Map<Long, List<Saldo>> saldos, Map<Long, String> nomes) {
+            Ciclo c,
+            Map<Long, List<Saldo>> saldos,
+            Map<Long, String> nomes,
+            Map<Long, UsoDosSaldos.Uso> usos) {
         if (c == null) {
             return null;
         }
@@ -235,12 +251,17 @@ public class ConsultasDeAssinatura {
                 c.fim().minusDays(1),
                 c.precoPago(),
                 saldos.getOrDefault(c.id(), List.of()).stream()
-                        .map(s ->
-                                new SaldoVisto(
-                                        s.servicoId(),
-                                        nomes.getOrDefault(s.servicoId(), ""),
-                                        s.total(),
-                                        s.usada()))
+                        .map(s -> {
+                            UsoDosSaldos.Uso u =
+                                    usos.getOrDefault(s.id(), new UsoDosSaldos.Uso(0, 0));
+                            return new SaldoVisto(
+                                    s.servicoId(),
+                                    nomes.getOrDefault(s.servicoId(), ""),
+                                    s.total(),
+                                    u.reservado(),
+                                    u.usado(),
+                                    s.total() == null ? null : s.total() - s.usada());
+                        })
                         .toList());
     }
 

@@ -2568,6 +2568,15 @@
             "type" : "integer",
             "format" : "int64"
           }
+        }, {
+          "name" : "clienteId",
+          "in" : "query",
+          "description" : "Painel: o cliente que será atendido, para mostrar a cobertura da assinatura",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
         } ],
         "responses" : {
           "200" : {
@@ -3581,6 +3590,9 @@
           "total" : {
             "type" : "string"
           },
+          "valorDevido" : {
+            "type" : "string"
+          },
           "motivoCancelamento" : {
             "type" : "string",
             "enum" : [ "CLIENTE", "BARBEARIA" ]
@@ -4003,7 +4015,15 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "reservado" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
           "usado" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "disponivel" : {
             "type" : "integer",
             "format" : "int32"
           }
@@ -4039,6 +4059,9 @@
             "type" : "boolean"
           },
           "confirmoEncaixe" : {
+            "type" : "boolean"
+          },
+          "avulso" : {
             "type" : "boolean"
           }
         }
@@ -4076,6 +4099,20 @@
             "enum" : [ "CLIENTE", "BARBEARIA" ]
           },
           "devolverMesmoAssim" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "CoberturaResposta" : {
+        "type" : "object",
+        "properties" : {
+          "servicos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ServicoCobertoResposta"
+            }
+          },
+          "limiteAtingido" : {
             "type" : "boolean"
           }
         }
@@ -4126,6 +4163,9 @@
             "items" : {
               "$ref" : "#/components/schemas/DeForaResposta"
             }
+          },
+          "cobertura" : {
+            "$ref" : "#/components/schemas/CoberturaResposta"
           }
         }
       },
@@ -4145,6 +4185,22 @@
           },
           "aPartirDe" : {
             "type" : "string"
+          }
+        }
+      },
+      "ServicoCobertoResposta" : {
+        "type" : "object",
+        "properties" : {
+          "servicoId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "coberto" : {
+            "type" : "boolean"
+          },
+          "disponivel" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },

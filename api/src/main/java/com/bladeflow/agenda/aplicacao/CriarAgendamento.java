@@ -7,6 +7,7 @@ import com.bladeflow.agenda.dominio.Agendamento.ItemReservado;
 import com.bladeflow.agenda.dominio.Horarios;
 import com.bladeflow.agenda.dominio.Origem;
 import com.bladeflow.agenda.infra.AgendamentoRepository;
+import com.bladeflow.assinatura.CreditosDaAgenda;
 import com.bladeflow.cadastro.CatalogoDaAgenda;
 import com.bladeflow.cadastro.CatalogoDaAgenda.ServicoDaAgenda;
 import com.bladeflow.compartilhado.Auditoria;
@@ -54,7 +55,8 @@ public class CriarAgendamento {
             Instant inicio,
             Long clienteId,
             boolean encaixe,
-            boolean confirmoEncaixe) {
+            boolean confirmoEncaixe,
+            boolean avulso) {
 
         /** Reserva normal, sem encaixe. */
         public Pedido(
@@ -63,7 +65,7 @@ public class CriarAgendamento {
                 Long barbeiroId,
                 Instant inicio,
                 Long clienteId) {
-            this(unidadeId, servicoIds, barbeiroId, inicio, clienteId, false, false);
+            this(unidadeId, servicoIds, barbeiroId, inicio, clienteId, false, false, false);
         }
     }
 
@@ -76,7 +78,8 @@ public class CriarAgendamento {
             long clienteId,
             Origem origem,
             boolean encaixe,
-            boolean confirmoEncaixe) {}
+            boolean confirmoEncaixe,
+            boolean avulso) {}
 
     private final DiaDaReserva dia;
     private final CatalogoDaAgenda catalogo;
@@ -84,6 +87,7 @@ public class CriarAgendamento {
     private final Idempotencia idempotencia;
     private final Auditoria auditoria;
     private final RandomGenerator sorteio;
+    private final CreditosDaAgenda creditos;
     private final Clock relogio;
 
     CriarAgendamento(
@@ -93,6 +97,7 @@ public class CriarAgendamento {
             Idempotencia idempotencia,
             Auditoria auditoria,
             RandomGenerator sorteioDaAgenda,
+            CreditosDaAgenda creditos,
             Clock relogio) {
         this.dia = dia;
         this.catalogo = catalogo;
@@ -100,6 +105,7 @@ public class CriarAgendamento {
         this.idempotencia = idempotencia;
         this.auditoria = auditoria;
         this.sorteio = sorteioDaAgenda;
+        this.creditos = creditos;
         this.relogio = relogio;
     }
 
@@ -112,6 +118,11 @@ public class CriarAgendamento {
         long clienteId = cliente(pedido, origem, usuario);
         if (pedido.encaixe()) {
             exigirEncaixePeloPainel(pedido, origem);
+        }
+        if (pedido.avulso() && origem != Origem.PAINEL) {
+            throw new RegraNegocioException(
+                    "AVULSO_SO_NO_PAINEL",
+                    "Só a recepção agenda como avulso. Fale com a barbearia.");
         }
         if (pedido.unidadeId() == null) {
             throw new EntradaInvalidaException("unidadeId", "Escolha a unidade.");
@@ -133,7 +144,8 @@ public class CriarAgendamento {
                                     clienteId,
                                     origem,
                                     pedido.encaixe(),
-                                    pedido.confirmoEncaixe()));
+                                    pedido.confirmoEncaixe(),
+                                    pedido.avulso()));
             Optional<Long> existente =
                     idempotencia.travarEProcurar(usuario.usuarioId(), chave, OPERACAO, hash);
             if (existente.isPresent()) {
@@ -204,6 +216,8 @@ public class CriarAgendamento {
                     "O cliente já tem um horário marcado nesse período.");
         }
 
+        Credito credito =
+                pedido.avulso() ? Credito.AVULSO : reservarCredito(clienteId, data, servicos);
         Agendamento agendamento =
                 agendamentos.save(
                         Agendamento.reservar(
@@ -218,11 +232,13 @@ public class CriarAgendamento {
                                                 new ItemReservado(
                                                         s.id(),
                                                         escolhido.barbeiro().precos().get(s.id()),
-                                                        s.duracaoMinutos()))
+                                                        s.duracaoMinutos(),
+                                                        credito.saldos().get(s.id())))
                                         .toList(),
                                 origem,
                                 usuario.usuarioId(),
-                                Instant.now(relogio)));
+                                Instant.now(relogio),
+                                credito.assinaturaId()));
         auditoria.registrar(
                 "agendamento",
                 agendamento.getId(),
@@ -278,6 +294,44 @@ public class CriarAgendamento {
         }
     }
 
+    /** Saldos reservados por serviço (os do plano) e a assinatura; vazio = tudo avulso. */
+    record Credito(Long assinaturaId, Map<Long, Long> saldos) {
+        static final Credito AVULSO = new Credito(null, Map.of());
+    }
+
+    /**
+     * Cobertura e reserva (SPEC 4.4, P38): serviço do plano consome 1 crédito por {@code UPDATE}
+     * condicional (ilimitado não consome); fora do plano é avulso. No limite de agendamentos
+     * futuros com a assinatura → 409. Depois das travas cliente → barbeiros.
+     */
+    private Credito reservarCredito(
+            long clienteId, LocalDate data, List<ServicoDaAgenda> servicos) {
+        Optional<CreditosDaAgenda.Cobertura> cobertura = creditos.cobertura(clienteId, data);
+        if (cobertura.isEmpty()) {
+            return Credito.AVULSO;
+        }
+        Map<Long, Long> saldos = new LinkedHashMap<>();
+        for (ServicoDaAgenda servico : servicos) {
+            CreditosDaAgenda.SaldoDoServico saldo = cobertura.get().porServico().get(servico.id());
+            if (saldo != null) {
+                saldos.put(servico.id(), saldo.saldoId());
+            }
+        }
+        if (saldos.isEmpty()) {
+            return Credito.AVULSO;
+        }
+        if (agendamentos.futurosComAssinatura(clienteId, Instant.now(relogio))
+                >= cobertura.get().maxAgendamentosFuturos()) {
+            throw new ConflitoException(
+                    "LIMITE_AGENDAMENTOS_FUTUROS",
+                    "O plano permite até "
+                            + cobertura.get().maxAgendamentosFuturos()
+                            + " agendamentos futuros. Fale com a barbearia.");
+        }
+        saldos.values().forEach(creditos::reservar);
+        return new Credito(cobertura.get().assinaturaId(), saldos);
+    }
+
     /** Encaixe só pelo painel e com barbeiro escolhido (P13, P35). */
     private static void exigirEncaixePeloPainel(Pedido pedido, Origem origem) {
         if (origem != Origem.PAINEL) {
@@ -328,6 +382,7 @@ public class CriarAgendamento {
         retrato.put("fim", a.getFim().toString());
         retrato.put("semPreferencia", a.isSemPreferencia());
         retrato.put("encaixe", a.isEncaixe());
+        retrato.put("assinaturaId", a.getAssinaturaId());
         retrato.put("avisosConfirmados", avisos);
         retrato.put("origem", a.getOrigem().name());
         retrato.put(
@@ -337,7 +392,8 @@ public class CriarAgendamento {
                                 Map.of(
                                         "servicoId", i.getServicoId(),
                                         "preco", i.getPrecoSnapshot().toPlainString(),
-                                        "duracaoMinutos", i.getDuracaoSnapshot()))
+                                        "duracaoMinutos", i.getDuracaoSnapshot(),
+                                        "coberto", i.isCoberto()))
                         .toList());
         retrato.put("total", a.total().toPlainString());
         return retrato;

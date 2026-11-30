@@ -4,15 +4,23 @@ import com.bladeflow.agenda.aplicacao.DiaDaReserva.Candidato;
 import com.bladeflow.agenda.aplicacao.DiaDaReserva.DeFora;
 import com.bladeflow.agenda.aplicacao.DiaDaReserva.Dia;
 import com.bladeflow.agenda.dominio.Horarios;
+import com.bladeflow.agenda.infra.AgendamentoRepository;
+import com.bladeflow.assinatura.CreditosDaAgenda;
+import com.bladeflow.cadastro.CatalogoDaAgenda;
 import com.bladeflow.cadastro.CatalogoDaAgenda.ServicoDaAgenda;
 import com.bladeflow.compartilhado.erro.RegraNegocioException;
+import com.bladeflow.compartilhado.seguranca.Canal;
+import com.bladeflow.compartilhado.seguranca.Perfil;
+import com.bladeflow.compartilhado.seguranca.UsuarioAutenticado;
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,10 +46,66 @@ public class ConsultarDisponibilidade {
             List<BarbeiroOfertado> barbeiros,
             List<BarbeiroDeFora> deFora) {}
 
-    private final DiaDaReserva dia;
+    /** Por serviço: coberto pela assinatura (com o disponível; nulo = ilimitado) ou avulso. */
+    public record ServicoCoberto(long servicoId, boolean coberto, Integer disponivel) {}
 
-    ConsultarDisponibilidade(DiaDaReserva dia) {
+    /**
+     * O que a assinatura do cliente cobre na data (P38). {@code limiteAtingido}: já está no máximo
+     * de agendamentos futuros do plano, e a reserva com a assinatura seria recusada.
+     */
+    public record Cobertura(List<ServicoCoberto> servicos, boolean limiteAtingido) {}
+
+    private final DiaDaReserva dia;
+    private final CreditosDaAgenda creditos;
+    private final CatalogoDaAgenda catalogo;
+    private final AgendamentoRepository agendamentos;
+    private final Clock relogio;
+
+    ConsultarDisponibilidade(
+            DiaDaReserva dia,
+            CreditosDaAgenda creditos,
+            CatalogoDaAgenda catalogo,
+            AgendamentoRepository agendamentos,
+            Clock relogio) {
         this.dia = dia;
+        this.creditos = creditos;
+        this.catalogo = catalogo;
+        this.agendamentos = agendamentos;
+        this.relogio = relogio;
+    }
+
+    /**
+     * Cobertura para quem vai ser atendido: no app, o próprio cliente; no painel, o {@code
+     * clienteId} informado (recepção). Sem cliente → nulo.
+     */
+    @Transactional(readOnly = true)
+    public Cobertura cobertura(
+            LocalDate data, List<Long> servicoIds, Long clienteId, UsuarioAutenticado usuario) {
+        Optional<Long> cliente =
+                usuario.canal() == Canal.APP && usuario.tem(Perfil.CLIENTE)
+                        ? catalogo.clienteDoUsuario(usuario.usuarioId())
+                        : (usuario.tem(Perfil.ADMIN) || usuario.tem(Perfil.ATENDENTE))
+                                ? Optional.ofNullable(clienteId)
+                                : Optional.empty();
+        if (cliente.isEmpty() || servicoIds == null) {
+            return null;
+        }
+        Optional<CreditosDaAgenda.Cobertura> doCliente = creditos.cobertura(cliente.get(), data);
+        List<ServicoCoberto> servicos =
+                servicoIds.stream()
+                        .map(id -> {
+                            CreditosDaAgenda.SaldoDoServico saldo =
+                                    doCliente.map(c -> c.porServico().get(id)).orElse(null);
+                            return saldo == null
+                                    ? new ServicoCoberto(id, false, null)
+                                    : new ServicoCoberto(id, true, saldo.disponivel());
+                        })
+                        .toList();
+        boolean limite =
+                doCliente.isPresent()
+                        && agendamentos.futurosComAssinatura(cliente.get(), Instant.now(relogio))
+                                >= doCliente.get().maxAgendamentosFuturos();
+        return new Cobertura(servicos, limite);
     }
 
     @Transactional(readOnly = true)

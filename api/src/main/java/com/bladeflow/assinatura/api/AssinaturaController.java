@@ -180,11 +180,18 @@ class AssinaturaController {
 
     record RenovacaoRequest(Integer numeroCiclo, Long unidadeId, Forma forma) {}
 
-    /** {@code total} nulo = ilimitado. */
-    record SaldoResposta(long servicoId, String nome, Integer total, int usado) {
+    /** {@code total} e {@code disponivel} nulos = ilimitado. */
+    record SaldoResposta(
+            long servicoId,
+            String nome,
+            Integer total,
+            int reservado,
+            int usado,
+            Integer disponivel) {
 
         static SaldoResposta de(SaldoVisto s) {
-            return new SaldoResposta(s.servicoId(), s.nome(), s.total(), s.usado());
+            return new SaldoResposta(
+                    s.servicoId(), s.nome(), s.total(), s.reservado(), s.usado(), s.disponivel());
         }
     }
 

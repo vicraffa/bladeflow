@@ -87,7 +87,8 @@ class AgendamentoController {
                                 pedido.inicio() == null ? null : pedido.inicio().toInstant(),
                                 pedido.clienteId(),
                                 Boolean.TRUE.equals(pedido.encaixe()),
-                                Boolean.TRUE.equals(pedido.confirmoEncaixe())),
+                                Boolean.TRUE.equals(pedido.confirmoEncaixe()),
+                                Boolean.TRUE.equals(pedido.avulso())),
                         uuid(chave),
                         usuario);
         return AgendamentoResposta.de(consultas.criado(id, usuario));
@@ -222,7 +223,8 @@ class AgendamentoController {
             OffsetDateTime inicio,
             Long clienteId,
             Boolean encaixe,
-            Boolean confirmoEncaixe) {}
+            Boolean confirmoEncaixe,
+            Boolean avulso) {}
 
     record CancelamentoRequest(MotivoCancelamento motivo, Boolean devolverMesmoAssim) {}
 
