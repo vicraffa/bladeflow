@@ -1,0 +1,148 @@
+package com.bladeflow.agenda.dominio;
+
+import com.bladeflow.compartilhado.Dinheiro;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.Table;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import org.hibernate.annotations.BatchSize;
+
+/**
+ * Agendamento com seus itens, em sequência e com o mesmo barbeiro (SPEC 4.1). Preço e duração de
+ * cada serviço ficam gravados no item na hora da reserva. Os campos de cancelamento e de assinatura
+ * entram nos PRs seguintes da agenda.
+ */
+@Entity
+@Table(name = "agendamento")
+public class Agendamento {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private Long unidadeId;
+    private Long clienteId;
+    private Long barbeiroId;
+    private boolean semPreferencia;
+    private boolean encaixe;
+    private Instant inicio;
+    private Instant fim;
+
+    @Enumerated(EnumType.STRING)
+    private Status status;
+
+    private BigDecimal desconto;
+    private Long criadoPor;
+
+    @Enumerated(EnumType.STRING)
+    private Origem origem;
+
+    private Instant criadoEm;
+
+    @OneToMany(mappedBy = "agendamento", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id")
+    @BatchSize(size = 50)
+    private List<AgendamentoItem> itens = new ArrayList<>();
+
+    protected Agendamento() {}
+
+    public record ItemReservado(long servicoId, BigDecimal preco, int duracaoMinutos) {}
+
+    /** Reserva avulsa: {@code fim} é o início mais a soma das durações. */
+    public static Agendamento reservar(
+            long unidadeId,
+            long clienteId,
+            long barbeiroId,
+            boolean semPreferencia,
+            Instant inicio,
+            List<ItemReservado> itens,
+            Origem origem,
+            long criadoPor,
+            Instant agora) {
+        Agendamento agendamento = new Agendamento();
+        agendamento.unidadeId = unidadeId;
+        agendamento.clienteId = clienteId;
+        agendamento.barbeiroId = barbeiroId;
+        agendamento.semPreferencia = semPreferencia;
+        agendamento.encaixe = false;
+        agendamento.inicio = inicio;
+        long minutos = itens.stream().mapToLong(ItemReservado::duracaoMinutos).sum();
+        agendamento.fim = inicio.plusSeconds(minutos * 60);
+        agendamento.status = Status.AGENDADO;
+        agendamento.desconto = Dinheiro.de("0");
+        agendamento.origem = origem;
+        agendamento.criadoPor = criadoPor;
+        agendamento.criadoEm = agora;
+        itens.forEach(i ->
+                agendamento.itens.add(
+                        new AgendamentoItem(
+                                agendamento, i.servicoId(), i.preco(), i.duracaoMinutos())));
+        return agendamento;
+    }
+
+    public BigDecimal total() {
+        return Dinheiro.normalizar(
+                itens.stream()
+                        .map(AgendamentoItem::getPrecoSnapshot)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add)
+                        .subtract(desconto));
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public long getUnidadeId() {
+        return unidadeId;
+    }
+
+    public long getClienteId() {
+        return clienteId;
+    }
+
+    public Long getBarbeiroId() {
+        return barbeiroId;
+    }
+
+    public boolean isSemPreferencia() {
+        return semPreferencia;
+    }
+
+    public boolean isEncaixe() {
+        return encaixe;
+    }
+
+    public Instant getInicio() {
+        return inicio;
+    }
+
+    public Instant getFim() {
+        return fim;
+    }
+
+    public Status getStatus() {
+        return status;
+    }
+
+    public Origem getOrigem() {
+        return origem;
+    }
+
+    public long getCriadoPor() {
+        return criadoPor;
+    }
+
+    public List<AgendamentoItem> getItens() {
+        return List.copyOf(itens);
+    }
+}
