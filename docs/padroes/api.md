@@ -96,12 +96,16 @@ Complementa a [arquitetura](../ARQUITETURA.md). Em caso de dúvida, a regra mais
 | `ASSINATURA_ATIVA_EXISTENTE` | 409 | Cliente já tem assinatura ativa |
 | `PAGAMENTO_JA_REGISTRADO` | 409 | Já existe pagamento válido |
 | `CICLO_DIVERGENTE` | 409 | `numeroCiclo` da renovação não é o próximo ciclo |
-| `CONFIRMACAO_NECESSARIA` | 422 | Encaixe ou alteração exige confirmar o aviso, ou a prévia mudou (traz `afetados`) |
+| `CONFIRMACAO_NECESSARIA` | 422 | Encaixe exige confirmar o aviso (traz `avisos`: `FORA_DA_JORNADA`, `HORARIO_BLOQUEADO`), ou a prévia mudou (traz `afetados`) |
 | `CHAVE_IDEMPOTENCIA_REUTILIZADA` | 422 | `Idempotency-Key` já usada com outro corpo |
 | `ANTECEDENCIA_INSUFICIENTE` | 422 | Menos de 1 h de antecedência (app e painel; o encaixe ignora, P34) |
 | `BARBEIRO_INDISPONIVEL` | 422 | Barbeiro inativo, de outra unidade ou que não faz algum dos serviços (P34) |
 | `FORA_DO_HORIZONTE` | 422 | Data no passado ou depois de hoje + 1 mês (P34) |
-| `STATUS_INVALIDO` | 422 | Transição de status não permitida |
+| `STATUS_INVALIDO` | 422 | Transição não permitida: status final ou origem errada (P35) |
+| `ANTES_DO_INICIO` | 422 | Concluir ou não compareceu antes do início do horário (P35) |
+| `JA_COMECOU` | 422 | Cliente cancelando pelo app depois do início (P35) |
+| `ENCAIXE_SO_NO_PAINEL` | 422 | Encaixe pedido fora do painel (P35) |
+| `FORA_DO_FUNCIONAMENTO` | 422 | Encaixe fora do funcionamento da unidade (P35) |
 | `HORARIOS_SOBREPOSTOS` | 422 (409 na corrida) | Intervalos do mesmo dia sobrepostos no funcionamento ou na jornada (P33) |
 | `UNIDADE_COM_BARBEIROS` | 409 | Inativar unidade com barbeiro ativo alocado (P33) |
 | `UNIDADE_INATIVA` | 422 | Criar, realocar ou reativar barbeiro em unidade inativa (P33) |

@@ -93,6 +93,21 @@ public final class Horarios {
         return livres(data, janela, ocupados, duracaoMinutos, minimo).contains(inicio);
     }
 
+    /** O atendimento {@code [inicio, fim)} cabe inteiro numa das faixas do dia? */
+    public static boolean cabe(Instant inicio, Instant fim, LocalDate data, List<Faixa> faixas) {
+        return faixas.stream()
+                .anyMatch(f -> {
+                    Instant de = data.atTime(f.inicio()).atZone(Fuso.SAO_PAULO).toInstant();
+                    Instant ate = data.atTime(f.fim()).atZone(Fuso.SAO_PAULO).toInstant();
+                    return !inicio.isBefore(de) && !fim.isAfter(ate);
+                });
+    }
+
+    /** Algum dos ocupados toca {@code [de, ate)}? */
+    public static boolean toca(List<Ocupado> ocupados, Instant de, Instant ate) {
+        return ocupados.stream().anyMatch(o -> o.tocaEm(de, ate));
+    }
+
     public static boolean naGrade(Instant instante) {
         LocalTime hora = instante.atZone(Fuso.SAO_PAULO).toLocalTime();
         return hora.getMinute() % GRADE_MINUTOS == 0

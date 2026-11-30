@@ -30,7 +30,10 @@ class TratadorDeErros extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(RegraNegocioException.class)
     ProblemDetail regraNegocio(RegraNegocioException erro) {
-        return problema(HttpStatus.UNPROCESSABLE_CONTENT, erro.getCodigo(), erro.getMessage());
+        ProblemDetail problema =
+                problema(HttpStatus.UNPROCESSABLE_CONTENT, erro.getCodigo(), erro.getMessage());
+        erro.getPropriedades().forEach(problema::setProperty);
+        return problema;
     }
 
     @ExceptionHandler(ConflitoException.class)
