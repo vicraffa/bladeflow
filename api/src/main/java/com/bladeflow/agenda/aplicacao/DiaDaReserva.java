@@ -38,7 +38,12 @@ class DiaDaReserva {
 
     /** Um barbeiro que faz todos os serviços, com o que ele precisa para a conta do dia. */
     record Candidato(
-            BarbeiroDoDia barbeiro, List<Faixa> janela, List<Ocupado> ocupados, int ativosNoDia) {
+            BarbeiroDoDia barbeiro,
+            List<Faixa> janela,
+            List<Ocupado> ocupados,
+            List<Ocupado> bloqueios,
+            List<Ocupado> agendados,
+            int ativosNoDia) {
 
         long id() {
             return barbeiro.id();
@@ -61,7 +66,8 @@ class DiaDaReserva {
             int duracaoMinutos,
             List<Candidato> candidatos,
             List<DeFora> deFora,
-            Instant minimo) {}
+            Instant minimo,
+            List<Faixa> funcionamento) {}
 
     private final CatalogoDaAgenda catalogo;
     private final AgendamentoRepository agendamentos;
@@ -146,17 +152,22 @@ class DiaDaReserva {
                 fazem.stream()
                         .map(b -> {
                             List<Agendamento> doBarbeiro = ativos.getOrDefault(b.id(), List.of());
-                            List<Ocupado> ocupados =
-                                    new java.util.ArrayList<>(
-                                            b.bloqueios().stream()
-                                                    .map(x -> new Ocupado(x.inicio(), x.fim()))
-                                                    .toList());
-                            doBarbeiro.forEach(
-                                    a -> ocupados.add(new Ocupado(a.getInicio(), a.getFim())));
+                            List<Ocupado> bloqueios =
+                                    b.bloqueios().stream()
+                                            .map(x -> new Ocupado(x.inicio(), x.fim()))
+                                            .toList();
+                            List<Ocupado> agendados =
+                                    doBarbeiro.stream()
+                                            .map(a -> new Ocupado(a.getInicio(), a.getFim()))
+                                            .toList();
+                            List<Ocupado> ocupados = new java.util.ArrayList<>(bloqueios);
+                            ocupados.addAll(agendados);
                             return new Candidato(
                                     b,
                                     Horarios.intersecao(funcionamento, faixas(b.jornada())),
                                     List.copyOf(ocupados),
+                                    bloqueios,
+                                    agendados,
                                     doBarbeiro.size());
                         })
                         .toList();
@@ -166,7 +177,8 @@ class DiaDaReserva {
                 duracao,
                 candidatos,
                 deFora,
-                Instant.now(relogio).plus(ANTECEDENCIA));
+                Instant.now(relogio).plus(ANTECEDENCIA),
+                funcionamento);
     }
 
     Set<Long> idsDosCandidatos(Dia dia) {

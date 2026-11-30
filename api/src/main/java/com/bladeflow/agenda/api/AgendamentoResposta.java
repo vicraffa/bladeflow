@@ -1,6 +1,7 @@
 package com.bladeflow.agenda.api;
 
 import com.bladeflow.agenda.aplicacao.VistaDoAgendamento.AgendamentoVisto;
+import com.bladeflow.agenda.dominio.MotivoCancelamento;
 import com.bladeflow.agenda.dominio.Origem;
 import com.bladeflow.agenda.dominio.Status;
 import com.bladeflow.compartilhado.Fuso;
@@ -28,7 +29,10 @@ record AgendamentoResposta(
         boolean encaixe,
         Origem origem,
         List<ItemResposta> itens,
-        String total) {
+        String total,
+        MotivoCancelamento motivoCancelamento,
+        Origem origemCancelamento,
+        OffsetDateTime canceladoEm) {
 
     record ItemResposta(long servicoId, String nome, String preco, int duracaoMinutos) {}
 
@@ -56,7 +60,10 @@ record AgendamentoResposta(
                                         i.preco().toPlainString(),
                                         i.duracaoMinutos()))
                         .toList(),
-                a.total().toPlainString());
+                a.total().toPlainString(),
+                a.motivoCancelamento(),
+                a.origemCancelamento(),
+                a.canceladoEm() == null ? null : instante(a.canceladoEm()));
     }
 
     static OffsetDateTime instante(Instant instante) {

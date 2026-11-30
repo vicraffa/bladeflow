@@ -3,10 +3,12 @@ package com.bladeflow.compartilhado;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -52,5 +54,24 @@ public class Auditoria {
                 motivo,
                 usuarioId,
                 Timestamp.from(Instant.now(relogio)));
+    }
+
+    /** O {@code depois} do registro mais recente de uma ação, para reler o que foi decidido. */
+    @Transactional(readOnly = true)
+    public Optional<JsonNode> ultimoDepois(String entidade, long entidadeId, String acao) {
+        return jdbc
+                .query(
+                        """
+                        SELECT depois::text FROM auditoria
+                        WHERE entidade = ? AND entidade_id = ? AND acao = ?
+                        ORDER BY id DESC LIMIT 1
+                        """,
+                        (linha, n) -> linha.getString(1),
+                        entidade,
+                        entidadeId,
+                        acao)
+                .stream()
+                .findFirst()
+                .map(json::readTree);
     }
 }

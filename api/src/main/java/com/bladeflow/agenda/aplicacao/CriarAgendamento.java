@@ -22,6 +22,8 @@ import com.bladeflow.compartilhado.seguranca.UsuarioAutenticado;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -50,7 +52,20 @@ public class CriarAgendamento {
             List<Long> servicoIds,
             Long barbeiroId,
             Instant inicio,
-            Long clienteId) {}
+            Long clienteId,
+            boolean encaixe,
+            boolean confirmoEncaixe) {
+
+        /** Reserva normal, sem encaixe. */
+        public Pedido(
+                Long unidadeId,
+                List<Long> servicoIds,
+                Long barbeiroId,
+                Instant inicio,
+                Long clienteId) {
+            this(unidadeId, servicoIds, barbeiroId, inicio, clienteId, false, false);
+        }
+    }
 
     /** O que define o pedido para a idempotência (com o cliente e a origem já resolvidos). */
     record Canonico(
@@ -59,7 +74,9 @@ public class CriarAgendamento {
             Long barbeiroId,
             String inicio,
             long clienteId,
-            Origem origem) {}
+            Origem origem,
+            boolean encaixe,
+            boolean confirmoEncaixe) {}
 
     private final DiaDaReserva dia;
     private final CatalogoDaAgenda catalogo;
@@ -93,6 +110,9 @@ public class CriarAgendamento {
     public long executar(Pedido pedido, UUID chave, UsuarioAutenticado usuario) {
         Origem origem = usuario.canal() == Canal.APP ? Origem.APP : Origem.PAINEL;
         long clienteId = cliente(pedido, origem, usuario);
+        if (pedido.encaixe()) {
+            exigirEncaixePeloPainel(pedido, origem);
+        }
         if (pedido.unidadeId() == null) {
             throw new EntradaInvalidaException("unidadeId", "Escolha a unidade.");
         }
@@ -111,7 +131,9 @@ public class CriarAgendamento {
                                     pedido.barbeiroId(),
                                     inicio.toString(),
                                     clienteId,
-                                    origem));
+                                    origem,
+                                    pedido.encaixe(),
+                                    pedido.confirmoEncaixe()));
             Optional<Long> existente =
                     idempotencia.travarEProcurar(usuario.usuarioId(), chave, OPERACAO, hash);
             if (existente.isPresent()) {
@@ -121,7 +143,9 @@ public class CriarAgendamento {
 
         dia.exigirUnidade(unidadeId);
         List<ServicoDaAgenda> servicos = dia.servicos(pedido.servicoIds());
-        exigirAntecedencia(inicio);
+        if (!pedido.encaixe()) {
+            exigirAntecedencia(inicio);
+        }
         LocalDate data = LocalDate.ofInstant(inicio, Fuso.SAO_PAULO);
         dia.exigirHorizonte(data);
 
@@ -148,16 +172,23 @@ public class CriarAgendamento {
         if (pedido.barbeiroId() != null && candidatos.isEmpty()) {
             throw ConsultarDisponibilidade.barbeiroIndisponivel();
         }
+        Instant fimPedido = inicio.plusSeconds(depois.duracaoMinutos() * 60L);
+        List<String> avisos =
+                pedido.encaixe()
+                        ? conferirEncaixe(candidatos.getFirst(), depois, inicio, fimPedido, pedido)
+                        : List.of();
         List<Candidato> livres =
                 candidatos.stream()
                         .filter(c ->
-                                Horarios.livre(
-                                        inicio,
-                                        data,
-                                        c.janela(),
-                                        c.ocupados(),
-                                        depois.duracaoMinutos(),
-                                        depois.minimo()))
+                                pedido.encaixe()
+                                        ? !Horarios.toca(c.agendados(), inicio, fimPedido)
+                                        : Horarios.livre(
+                                                inicio,
+                                                data,
+                                                c.janela(),
+                                                c.ocupados(),
+                                                depois.duracaoMinutos(),
+                                                depois.minimo()))
                         .toList();
         Candidato escolhido =
                 EscolhaDeBarbeiro.escolher(livres, Candidato::ativosNoDia, sorteio)
@@ -176,6 +207,7 @@ public class CriarAgendamento {
         Agendamento agendamento =
                 agendamentos.save(
                         Agendamento.reservar(
+                                pedido.encaixe(),
                                 unidadeId,
                                 clienteId,
                                 escolhido.id(),
@@ -196,7 +228,7 @@ public class CriarAgendamento {
                 agendamento.getId(),
                 "AGENDAMENTO_CRIADO",
                 null,
-                retrato(agendamento),
+                retrato(agendamento, avisos),
                 null,
                 usuario.usuarioId());
         if (chave != null) {
@@ -246,23 +278,68 @@ public class CriarAgendamento {
         }
     }
 
-    private static Map<String, Object> retrato(Agendamento a) {
-        return Map.of(
-                "unidadeId", a.getUnidadeId(),
-                "barbeiroId", a.getBarbeiroId(),
-                "clienteId", a.getClienteId(),
-                "inicio", a.getInicio().toString(),
-                "fim", a.getFim().toString(),
-                "semPreferencia", a.isSemPreferencia(),
-                "origem", a.getOrigem().name(),
+    /** Encaixe só pelo painel e com barbeiro escolhido (P13, P35). */
+    private static void exigirEncaixePeloPainel(Pedido pedido, Origem origem) {
+        if (origem != Origem.PAINEL) {
+            throw new RegraNegocioException(
+                    "ENCAIXE_SO_NO_PAINEL", "O encaixe é feito só pela recepção, no painel.");
+        }
+        if (pedido.barbeiroId() == null) {
+            throw new EntradaInvalidaException("barbeiroId", "No encaixe, escolha o barbeiro.");
+        }
+    }
+
+    /**
+     * Encaixe (P13): dentro do funcionamento da unidade sempre; fora da jornada ou em bloqueio só
+     * com a confirmação de quem cria. Sobreposição com agendamento ativo é conferida à parte e
+     * nunca passa.
+     *
+     * @return os avisos confirmados, para a auditoria
+     */
+    private static List<String> conferirEncaixe(
+            Candidato barbeiro, Dia dia, Instant inicio, Instant fim, Pedido pedido) {
+        if (!Horarios.cabe(inicio, fim, dia.data(), dia.funcionamento())) {
+            throw new RegraNegocioException(
+                    "FORA_DO_FUNCIONAMENTO",
+                    "A unidade não está aberta em todo esse horário. Escolha outro.");
+        }
+        List<String> avisos = new ArrayList<>();
+        if (!Horarios.cabe(inicio, fim, dia.data(), barbeiro.janela())) {
+            avisos.add("FORA_DA_JORNADA");
+        }
+        if (Horarios.toca(barbeiro.bloqueios(), inicio, fim)) {
+            avisos.add("HORARIO_BLOQUEADO");
+        }
+        if (!avisos.isEmpty() && !pedido.confirmoEncaixe()) {
+            throw new RegraNegocioException(
+                    "CONFIRMACAO_NECESSARIA",
+                    "O encaixe fica fora da jornada ou num bloqueio do barbeiro. Confirme para seguir.",
+                    Map.of("avisos", List.copyOf(avisos)));
+        }
+        return List.copyOf(avisos);
+    }
+
+    private static Map<String, Object> retrato(Agendamento a, List<String> avisos) {
+        Map<String, Object> retrato = new LinkedHashMap<>();
+        retrato.put("unidadeId", a.getUnidadeId());
+        retrato.put("barbeiroId", a.getBarbeiroId());
+        retrato.put("clienteId", a.getClienteId());
+        retrato.put("inicio", a.getInicio().toString());
+        retrato.put("fim", a.getFim().toString());
+        retrato.put("semPreferencia", a.isSemPreferencia());
+        retrato.put("encaixe", a.isEncaixe());
+        retrato.put("avisosConfirmados", avisos);
+        retrato.put("origem", a.getOrigem().name());
+        retrato.put(
                 "itens",
-                        a.getItens().stream()
-                                .map(i ->
-                                        Map.of(
-                                                "servicoId", i.getServicoId(),
-                                                "preco", i.getPrecoSnapshot().toPlainString(),
-                                                "duracaoMinutos", i.getDuracaoSnapshot()))
-                                .toList(),
-                "total", a.total().toPlainString());
+                a.getItens().stream()
+                        .map(i ->
+                                Map.of(
+                                        "servicoId", i.getServicoId(),
+                                        "preco", i.getPrecoSnapshot().toPlainString(),
+                                        "duracaoMinutos", i.getDuracaoSnapshot()))
+                        .toList());
+        retrato.put("total", a.total().toPlainString());
+        return retrato;
     }
 }

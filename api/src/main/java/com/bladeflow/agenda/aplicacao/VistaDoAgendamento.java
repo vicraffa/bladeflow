@@ -2,6 +2,7 @@ package com.bladeflow.agenda.aplicacao;
 
 import com.bladeflow.agenda.dominio.Agendamento;
 import com.bladeflow.agenda.dominio.AgendamentoItem;
+import com.bladeflow.agenda.dominio.MotivoCancelamento;
 import com.bladeflow.agenda.dominio.Origem;
 import com.bladeflow.agenda.dominio.Status;
 import com.bladeflow.cadastro.CatalogoDaAgenda;
@@ -40,7 +41,10 @@ public class VistaDoAgendamento {
             boolean encaixe,
             Origem origem,
             List<ItemVisto> itens,
-            BigDecimal total) {}
+            BigDecimal total,
+            MotivoCancelamento motivoCancelamento,
+            Origem origemCancelamento,
+            Instant canceladoEm) {}
 
     private final CatalogoDaAgenda catalogo;
 
@@ -97,7 +101,10 @@ public class VistaDoAgendamento {
                                                     i.getPrecoSnapshot(),
                                                     i.getDuracaoSnapshot()))
                                     .toList(),
-                            a.total());
+                            a.total(),
+                            a.getMotivoCancelamento(),
+                            a.getOrigemCancelamento(),
+                            a.getCanceladoEm());
                 })
                 .toList();
     }

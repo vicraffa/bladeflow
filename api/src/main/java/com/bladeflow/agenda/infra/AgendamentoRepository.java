@@ -1,12 +1,16 @@
 package com.bladeflow.agenda.infra;
 
 import com.bladeflow.agenda.dominio.Agendamento;
+import com.bladeflow.agenda.dominio.MotivoCancelamento;
+import com.bladeflow.agenda.dominio.Origem;
+import com.bladeflow.agenda.dominio.Status;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -57,4 +61,33 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> 
                     + " and a.fim > :agora) order by a.inicio desc, a.id desc")
     Page<Agendamento> historicoDoCliente(
             @Param("cliente") long cliente, @Param("agora") Instant agora, Pageable pagina);
+
+    /**
+     * Transição condicional (ADR-0012): muda só se o status atual estiver em {@code esperados}.
+     *
+     * @return 1 se mudou; 0 se outro pedido (ou o job) já mudou antes
+     */
+    @Modifying(flushAutomatically = true)
+    @Query(
+            "update Agendamento a set a.status = :novo where a.id = :id"
+                    + " and a.status in :esperados")
+    int mudarStatus(
+            @Param("id") long id,
+            @Param("esperados") Collection<Status> esperados,
+            @Param("novo") Status novo);
+
+    /** Cancelamento condicional, com quem, quando, a origem e o motivo (SPEC 4.3). */
+    @Modifying(flushAutomatically = true)
+    @Query(
+            "update Agendamento a set a.status = com.bladeflow.agenda.dominio.Status.CANCELADO,"
+                    + " a.canceladoPor = :quem, a.canceladoEm = :quando,"
+                    + " a.origemCancelamento = :origem, a.motivoCancelamento = :motivo"
+                    + " where a.id = :id and a.status in :esperados")
+    int cancelar(
+            @Param("id") long id,
+            @Param("esperados") Collection<Status> esperados,
+            @Param("quem") long quem,
+            @Param("quando") Instant quando,
+            @Param("origem") Origem origem,
+            @Param("motivo") MotivoCancelamento motivo);
 }

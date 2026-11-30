@@ -38,7 +38,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class CatalogoDaAgenda {
 
-    public record UnidadeDaAgenda(long id, String nome, boolean ativa) {}
+    public record UnidadeDaAgenda(
+            long id, String nome, boolean ativa, int antecedenciaCancelamentoHoras) {}
 
     /** Intervalo do dia em hora de parede de São Paulo, {@code [inicio, fim)}. */
     public record IntervaloDoDia(LocalTime inicio, LocalTime fim) {}
@@ -94,7 +95,12 @@ public class CatalogoDaAgenda {
 
     public Optional<UnidadeDaAgenda> unidade(long id) {
         return unidades.findById(id)
-                .map(u -> new UnidadeDaAgenda(u.getId(), u.getNome(), u.isAtiva()));
+                .map(u ->
+                        new UnidadeDaAgenda(
+                                u.getId(),
+                                u.getNome(),
+                                u.isAtiva(),
+                                u.getAntecedenciaCancelamentoHoras()));
     }
 
     public Map<Long, String> nomesDasUnidades(Collection<Long> ids) {

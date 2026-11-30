@@ -19,8 +19,8 @@ import org.hibernate.annotations.BatchSize;
 
 /**
  * Agendamento com seus itens, em sequência e com o mesmo barbeiro (SPEC 4.1). Preço e duração de
- * cada serviço ficam gravados no item na hora da reserva. Os campos de cancelamento e de assinatura
- * entram nos PRs seguintes da agenda.
+ * cada serviço ficam gravados no item na hora da reserva. Os campos de assinatura entram com o
+ * módulo {@code assinatura}.
  */
 @Entity
 @Table(name = "agendamento")
@@ -49,6 +49,15 @@ public class Agendamento {
 
     private Instant criadoEm;
 
+    private Long canceladoPor;
+    private Instant canceladoEm;
+
+    @Enumerated(EnumType.STRING)
+    private Origem origemCancelamento;
+
+    @Enumerated(EnumType.STRING)
+    private MotivoCancelamento motivoCancelamento;
+
     @OneToMany(mappedBy = "agendamento", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("id")
     @BatchSize(size = 50)
@@ -58,8 +67,9 @@ public class Agendamento {
 
     public record ItemReservado(long servicoId, BigDecimal preco, int duracaoMinutos) {}
 
-    /** Reserva avulsa: {@code fim} é o início mais a soma das durações. */
+    /** Reserva avulsa: {@code fim} é o início mais a soma das durações. Encaixe só pelo painel. */
     public static Agendamento reservar(
+            boolean encaixe,
             long unidadeId,
             long clienteId,
             long barbeiroId,
@@ -74,7 +84,7 @@ public class Agendamento {
         agendamento.clienteId = clienteId;
         agendamento.barbeiroId = barbeiroId;
         agendamento.semPreferencia = semPreferencia;
-        agendamento.encaixe = false;
+        agendamento.encaixe = encaixe;
         agendamento.inicio = inicio;
         long minutos = itens.stream().mapToLong(ItemReservado::duracaoMinutos).sum();
         agendamento.fim = inicio.plusSeconds(minutos * 60);
@@ -140,6 +150,22 @@ public class Agendamento {
 
     public long getCriadoPor() {
         return criadoPor;
+    }
+
+    public Long getCanceladoPor() {
+        return canceladoPor;
+    }
+
+    public Instant getCanceladoEm() {
+        return canceladoEm;
+    }
+
+    public Origem getOrigemCancelamento() {
+        return origemCancelamento;
+    }
+
+    public MotivoCancelamento getMotivoCancelamento() {
+        return motivoCancelamento;
     }
 
     public List<AgendamentoItem> getItens() {

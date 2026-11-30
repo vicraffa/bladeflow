@@ -672,6 +672,55 @@
         }
       }
     },
+    "/v1/me/agendamentos/{id}/cancelamento" : {
+      "post" : {
+        "tags" : [ "Agenda" ],
+        "summary" : "Cancelar um agendamento meu (cliente), antes do início",
+        "description" : "O de outro cliente responde 404. Repetir devolve o estado atual.",
+        "operationId" : "cancelarMeu",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Cancelado (ou já estava)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CancelamentoResposta"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "JA_COMECOU ou STATUS_INVALIDO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/clientes" : {
       "get" : {
         "tags" : [ "Cadastro" ],
@@ -1435,7 +1484,7 @@
       "post" : {
         "tags" : [ "Agenda" ],
         "summary" : "Criar agendamento avulso",
-        "description" : "App (CLIENTE): o cliente é sempre o da conta. Painel (ATENDENTE, ADMIN): informe clienteId. Sem barbeiroId = qualquer um. A origem vem do canal do token.",
+        "description" : "App (CLIENTE): o cliente é sempre o da conta. Painel (ATENDENTE, ADMIN): informe clienteId. Sem barbeiroId = qualquer um. A origem vem do canal do token. Encaixe (painel): encaixe=true, barbeiroId e, fora da jornada ou em bloqueio, confirmoEncaixe=true.",
         "operationId" : "criar_3",
         "parameters" : [ {
           "name" : "Idempotency-Key",
@@ -1508,7 +1557,165 @@
             }
           },
           "422" : {
-            "description" : "ANTECEDENCIA_INSUFICIENTE, FORA_DO_HORIZONTE, BARBEIRO_INDISPONIVEL, SERVICO_INATIVO ou CHAVE_IDEMPOTENCIA_REUTILIZADA",
+            "description" : "ANTECEDENCIA_INSUFICIENTE, FORA_DO_HORIZONTE, BARBEIRO_INDISPONIVEL, SERVICO_INATIVO, CHAVE_IDEMPOTENCIA_REUTILIZADA; no encaixe, ENCAIXE_SO_NO_PAINEL, FORA_DO_FUNCIONAMENTO ou CONFIRMACAO_NECESSARIA (com avisos)",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/agendamentos/{id}/cancelamento" : {
+      "post" : {
+        "tags" : [ "Agenda" ],
+        "summary" : "Cancelar pela recepção (ATENDENTE, ADMIN)",
+        "description" : "Motivo CLIENTE ou BARBEARIA. devolverMesmoAssim (crédito fora do prazo) só para o ADMIN. Repetir devolve o estado atual, sem efeito.",
+        "operationId" : "cancelar",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CancelamentoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Cancelado (ou já estava)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CancelamentoResposta"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "VALIDACAO (motivo)",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "SEM_PERMISSAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "STATUS_INVALIDO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/agendamentos/{id}/status" : {
+      "patch" : {
+        "tags" : [ "Agenda" ],
+        "summary" : "Concluir, não compareceu ou cancelar (ATENDENTE, ADMIN)",
+        "description" : "De AGENDADO, concluir e não compareceu só depois do início; de NAO_ATUALIZADO, é a correção. CANCELADO pede o motivo. Status finais não mudam.",
+        "operationId" : "alterarStatus",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StatusRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Status atual",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgendamentoResposta"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "VALIDACAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "SEM_PERMISSAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "ANTES_DO_INICIO ou STATUS_INVALIDO",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2171,6 +2378,115 @@
           }
         }
       },
+      "AgendamentoResposta" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "unidadeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "unidadeNome" : {
+            "type" : "string"
+          },
+          "barbeiroId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "barbeiroNome" : {
+            "type" : "string"
+          },
+          "clienteId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "clienteNome" : {
+            "type" : "string"
+          },
+          "clienteTelefone" : {
+            "type" : "string"
+          },
+          "inicio" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "fim" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "AGENDADO", "CONCLUIDO", "CANCELADO", "NAO_COMPARECEU", "NAO_ATUALIZADO" ]
+          },
+          "semPreferencia" : {
+            "type" : "boolean"
+          },
+          "encaixe" : {
+            "type" : "boolean"
+          },
+          "origem" : {
+            "type" : "string",
+            "enum" : [ "APP", "PAINEL" ]
+          },
+          "itens" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ItemResposta"
+            }
+          },
+          "total" : {
+            "type" : "string"
+          },
+          "motivoCancelamento" : {
+            "type" : "string",
+            "enum" : [ "CLIENTE", "BARBEARIA" ]
+          },
+          "origemCancelamento" : {
+            "type" : "string",
+            "enum" : [ "APP", "PAINEL" ]
+          },
+          "canceladoEm" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "CancelamentoResposta" : {
+        "type" : "object",
+        "properties" : {
+          "agendamento" : {
+            "$ref" : "#/components/schemas/AgendamentoResposta"
+          },
+          "dentroDoPrazo" : {
+            "type" : "boolean"
+          },
+          "devolveCredito" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ItemResposta" : {
+        "type" : "object",
+        "properties" : {
+          "servicoId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "preco" : {
+            "type" : "string"
+          },
+          "duracaoMinutos" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "ClienteRequest" : {
         "type" : "object",
         "properties" : {
@@ -2439,89 +2755,40 @@
           "clienteId" : {
             "type" : "integer",
             "format" : "int64"
-          }
-        }
-      },
-      "AgendamentoResposta" : {
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "unidadeId" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "unidadeNome" : {
-            "type" : "string"
-          },
-          "barbeiroId" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "barbeiroNome" : {
-            "type" : "string"
-          },
-          "clienteId" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "clienteNome" : {
-            "type" : "string"
-          },
-          "clienteTelefone" : {
-            "type" : "string"
-          },
-          "inicio" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
-          "fim" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
-          "status" : {
-            "type" : "string",
-            "enum" : [ "AGENDADO", "CONCLUIDO", "CANCELADO", "NAO_COMPARECEU", "NAO_ATUALIZADO" ]
-          },
-          "semPreferencia" : {
-            "type" : "boolean"
           },
           "encaixe" : {
             "type" : "boolean"
           },
-          "origem" : {
-            "type" : "string",
-            "enum" : [ "APP", "PAINEL" ]
-          },
-          "itens" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/ItemResposta"
-            }
-          },
-          "total" : {
-            "type" : "string"
+          "confirmoEncaixe" : {
+            "type" : "boolean"
           }
         }
       },
-      "ItemResposta" : {
+      "CancelamentoRequest" : {
         "type" : "object",
         "properties" : {
-          "servicoId" : {
-            "type" : "integer",
-            "format" : "int64"
+          "motivo" : {
+            "type" : "string",
+            "enum" : [ "CLIENTE", "BARBEARIA" ]
           },
-          "nome" : {
-            "type" : "string"
+          "devolverMesmoAssim" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "StatusRequest" : {
+        "type" : "object",
+        "properties" : {
+          "status" : {
+            "type" : "string",
+            "enum" : [ "AGENDADO", "CONCLUIDO", "CANCELADO", "NAO_COMPARECEU", "NAO_ATUALIZADO" ]
           },
-          "preco" : {
-            "type" : "string"
+          "motivo" : {
+            "type" : "string",
+            "enum" : [ "CLIENTE", "BARBEARIA" ]
           },
-          "duracaoMinutos" : {
-            "type" : "integer",
-            "format" : "int32"
+          "devolverMesmoAssim" : {
+            "type" : "boolean"
           }
         }
       },

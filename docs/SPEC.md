@@ -1,9 +1,10 @@
 # Spec do MVP: Sistema de gestão e agendamento para barbearia
 
-Versão: 1.22
+Versão: 1.23
 Data: 29/11/2026
 
 Histórico:
+- 1.23: decidida P35 (status finais não mudam, correção só a partir de NAO_ATUALIZADO; concluir e não compareceu só depois do início; cliente cancela pelo app até o início; prazo de cancelamento e "devolver mesmo assim" do ADMIN; encaixe só pelo painel, com confirmação fora da jornada ou em bloqueio e sempre dentro do funcionamento; job NAO_ATUALIZADO a cada 5 min).
 - 1.22: decidida P34 (reserva: janela = funcionamento ∩ jornada com a exceção do dia; 1 h de antecedência também no painel, fora o encaixe; "qualquer um" conta os AGENDADO do dia e o "a partir de" é por horário; origem pelo canal do token; cadastro rápido e busca de clientes pela recepção; agenda por datas até 31 dias).
 - 1.21: decidida P33 (cadastro da barbearia: realocação, bloqueio, jornada e inativação de barbeiro diretos até existir a agenda, que acrescenta a prévia e a redistribuição; barbeiro com telefone de conta existente reaproveita a conta; grade de 15 min nos horários; regras de inativação).
 - 1.20: decidida P32 (cadastro pelo app com resposta neutra e SMS de orientação para número com conta; sem provedor de SMS na fase pessoal, envio desligado com 503 `ENVIO_INDISPONIVEL`; alerta ao ADMIN no teto diário; versão dos termos por configuração). Recuperação de senha encerra as outras sessões. Confirmação por código limitada a 20 por minuto por IP e 5 falhas em 15 min por telefone.
@@ -116,7 +117,7 @@ Não existe gestor por unidade.
 - Antecedência mínima para agendar: 1 hora, no app e no painel (só o encaixe ignora). Horizonte máximo: 1 mês (de hoje até hoje + 1 mês). Janela de um barbeiro no dia: funcionamento da unidade ∩ jornada; a exceção da data substitui a semana, e o atendimento inteiro cabe num único intervalo (P34).
 - **Titular (P05):** todo agendamento é do cliente da conta; não existe agendamento para outra pessoa nem campo "para quem". A assinatura só pode ser usada pelo titular. Se, no dia, outra pessoa for atendida no lugar dele, o sistema não diferencia: o agendamento conta como do titular (status, crédito e histórico).
 - **Sem sobreposição por conta:** uma conta não pode ter dois agendamentos ativos com horários sobrepostos, nem parcialmente (validado no backend, com `FOR UPDATE` também na linha do cliente, e garantido no banco por restrição de exclusão; ver seção 5). Permitir agendamentos simultâneos (caso pai e filho) fica para depois do MVP (seção 11).
-- **Encaixe (P13):** agendamento criado pelo painel fora das regras normais. Pode ignorar a antecedência mínima de 1 hora; pode ficar fora da jornada do barbeiro ou em horário bloqueado, desde que quem cria confirme o aviso na tela (a confirmação fica na `auditoria`); **nunca** pode se sobrepor a outro agendamento ativo do barbeiro nem da mesma conta.
+- **Encaixe (P13):** agendamento criado pelo painel fora das regras normais. Pode ignorar a antecedência mínima de 1 hora; pode ficar fora da jornada do barbeiro ou em horário bloqueado, desde que quem cria confirme o aviso na tela (a confirmação fica na `auditoria`); **nunca** pode se sobrepor a outro agendamento ativo do barbeiro nem da mesma conta. O funcionamento da unidade continua obrigatório e o barbeiro é sempre escolhido (P35).
 - Todo agendamento, inclusive encaixe, tem cliente cadastrado. Para quem não tem conta, a recepção faz um cadastro rápido (nome e telefone, sem senha), o mesmo cadastro pela recepção da seção 3.2; depois o cliente pode acessar o app pela recuperação de senha.
 - **"Qualquer um" (P04):** entre os barbeiros livres que fazem todos os serviços, fica o que tiver menos atendimentos ativos no dia; empate por sorteio. Na escolha, o app mostra "a partir de R$ X" (menor preço possível); na confirmação, o nome do barbeiro e o preço exato. O agendamento fica com `sem_preferencia = true`. A mesma regra escolhe o destino nas redistribuições.
 - **Mudanças com agenda futura (P12):** bloqueio, alteração de jornada ou inativação de barbeiro sobre agendamentos ativos seguem o fluxo da realocação: o painel mostra os afetados e o admin confirma; cada um é redistribuído com preço e crédito mantidos e o cliente é notificado; o que não couber vai para a lista de pendências. Mudança de duração de serviço não altera agendamentos existentes (vale a `duracao_snapshot`).
@@ -136,10 +137,11 @@ Não existe gestor por unidade.
   - A equipe corrige para `CONCLUIDO`, `NAO_COMPARECEU` ou `CANCELADO`, com auditoria. A partir daí vale a regra normal de cada status para o crédito.
   - No app, o cliente vê "Aguardando confirmação da barbearia", sem o crédito aparecer como usado nem como devolvido.
 - A equipe corrige status pela tela de controle; toda correção é auditada.
+- `CONCLUIDO`, `NAO_COMPARECEU` e `CANCELADO` são finais; a correção vale só a partir de `NAO_ATUALIZADO`. Concluir e não compareceu só depois do início do horário (P35).
 
 ### 4.3 Cancelamento
 
-- O cliente pode cancelar pelo app a qualquer momento.
+- O cliente pode cancelar pelo app a qualquer momento antes do início do horário, dentro ou fora do prazo; depois do início, só a barbearia cancela (P35).
 - Dentro da antecedência configurada na unidade, o crédito de assinatura é devolvido. Fora dela, cancela sem devolver.
 - Cancelamento feito pela barbearia (motivo da barbearia) sempre devolve o crédito e notifica o cliente.
 - Pedido do cliente fora do prazo registrado pelo painel não devolve o crédito, salvo decisão do admin.
@@ -258,7 +260,7 @@ Restrições:
 
 - App (rotas do próprio usuário): `GET /v1/me/agendamentos`, `GET /v1/me/assinatura`, `GET /v1/me/notificacoes`, `DELETE /v1/me`
 - `GET /v1/unidades/{id}/disponibilidade?data=&servicoIds=&barbeiroId=` (sem barbeiroId = qualquer um)
-- `POST /v1/agendamentos`, `POST /v1/agendamentos/{id}/cancelamento`, `PATCH /v1/agendamentos/{id}/status`
+- `POST /v1/agendamentos` (com `encaixe` pelo painel), `POST /v1/agendamentos/{id}/cancelamento`, `PATCH /v1/agendamentos/{id}/status`, `POST /v1/me/agendamentos/{id}/cancelamento` (P35)
 - `POST /v1/agendamentos/{id}/pagamentos`
 - `GET /v1/agenda?inicio=&fim=&unidadeId=&barbeiroId=` (datas, até 31 dias; barbeiro só a dele, P34), `GET /v1/agendamentos/{id}`, `GET /v1/me/agendamentos[/{id}]`
 - `GET /v1/clientes?busca=` e `POST /v1/clientes` (cadastro rápido pela recepção, P34)

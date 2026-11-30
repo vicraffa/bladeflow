@@ -269,4 +269,69 @@ class CenarioDaAgenda {
                 "SELECT count(*) FROM agendamento WHERE barbeiro_id = ? AND status = 'AGENDADO'",
                 barbeiro);
     }
+
+    /** PATCH com o token (Bearer). */
+    MockHttpServletResponse patch(String token, String rota, Object corpo) throws Exception {
+        return mvc.perform(
+                        org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch(
+                                        rota)
+                                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(json.writeValueAsString(corpo)))
+                .andReturn()
+                .getResponse();
+    }
+
+    /** POST pela sessão do painel (cookies e CSRF). */
+    MockHttpServletResponse postPeloPainel(SessaoPainel sessao, String rota, Object corpo)
+            throws Exception {
+        return mvc.perform(
+                        org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(
+                                        rota)
+                                .cookie(sessao.acesso(), sessao.csrf())
+                                .header("X-XSRF-TOKEN", sessao.csrf().getValue())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(json.writeValueAsString(corpo)))
+                .andReturn()
+                .getResponse();
+    }
+
+    /** Corpo de encaixe com um Corte (30 min) para o barbeiro. */
+    Map<String, Object> encaixe(
+            String data, String hora, long barbeiro, long clienteId, boolean confirmo) {
+        Map<String, Object> corpo = new HashMap<>();
+        corpo.put("unidadeId", unidade);
+        corpo.put("servicoIds", List.of(corte));
+        corpo.put("barbeiroId", barbeiro);
+        corpo.put("inicio", data + "T" + hora + ":00-03:00");
+        corpo.put("clienteId", clienteId);
+        corpo.put("encaixe", true);
+        corpo.put("confirmoEncaixe", confirmo);
+        return corpo;
+    }
+
+    long id(MockHttpServletResponse resposta) throws Exception {
+        if (resposta.getStatus() != 201) {
+            throw new AssertionError(
+                    "esperava 201, veio "
+                            + resposta.getStatus()
+                            + ": "
+                            + resposta.getContentAsString());
+        }
+        return apoio.corpo(resposta).get("id").asLong();
+    }
+
+    String status(long agendamento) {
+        return jdbc.queryForObject(
+                "SELECT status FROM agendamento WHERE id = ?", String.class, agendamento);
+    }
+
+    int auditorias(long agendamento, String acao) {
+        return jdbc.queryForObject(
+                "SELECT count(*) FROM auditoria WHERE entidade = 'agendamento' AND entidade_id = ?"
+                        + " AND acao = ?",
+                Integer.class,
+                agendamento,
+                acao);
+    }
 }
