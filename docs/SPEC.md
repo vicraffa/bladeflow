@@ -1,9 +1,10 @@
 # Spec do MVP: Sistema de gestão e agendamento para barbearia
 
-Versão: 1.23
+Versão: 1.24
 Data: 29/11/2026
 
 Histórico:
+- 1.24: decidida P36 (afetados por mudança de barbeiro; prévia e `idsPrevia` na confirmação; redistribuição sem a antecedência de 1 h; sem barbeiro com barbeiro anterior e motivo; listar e atribuir pela recepção).
 - 1.23: decidida P35 (status finais não mudam, correção só a partir de NAO_ATUALIZADO; concluir e não compareceu só depois do início; cliente cancela pelo app até o início; prazo de cancelamento e "devolver mesmo assim" do ADMIN; encaixe só pelo painel, com confirmação fora da jornada ou em bloqueio e sempre dentro do funcionamento; job NAO_ATUALIZADO a cada 5 min).
 - 1.22: decidida P34 (reserva: janela = funcionamento ∩ jornada com a exceção do dia; 1 h de antecedência também no painel, fora o encaixe; "qualquer um" conta os AGENDADO do dia e o "a partir de" é por horário; origem pelo canal do token; cadastro rápido e busca de clientes pela recepção; agenda por datas até 31 dias).
 - 1.21: decidida P33 (cadastro da barbearia: realocação, bloqueio, jornada e inativação de barbeiro diretos até existir a agenda, que acrescenta a prévia e a redistribuição; barbeiro com telefone de conta existente reaproveita a conta; grade de 15 min nos horários; regras de inativação).
@@ -108,7 +109,7 @@ Não existe gestor por unidade.
     - Vai para outro barbeiro da unidade original que faça todos os serviços do agendamento e esteja livre no horário (jornada, bloqueios e sobreposição, como em qualquer reserva), escolhido pela regra do "qualquer um" (P04).
     - O preço gravado (`preco_snapshot`) não muda, mesmo que o novo barbeiro cobre outro valor. Crédito de assinatura reservado também não muda.
     - O cliente recebe notificação de que o barbeiro do agendamento mudou (sem dado pessoal no texto do push).
-    - Se nenhum barbeiro puder assumir, o agendamento fica sem barbeiro (`barbeiro_id` nulo) e entra na lista de pendências do painel, para a recepção atribuir manualmente ou cancelar (cancelamento pela barbearia: devolve crédito e notifica).
+    - Se nenhum barbeiro puder assumir, o agendamento fica sem barbeiro (`barbeiro_id` nulo) e entra na lista de pendências do painel, para a recepção atribuir manualmente ou cancelar (cancelamento pela barbearia: devolve crédito e notifica). A redistribuição e a atribuição não pedem a antecedência de 1 h (P36).
     - Locks: `FOR UPDATE` no barbeiro realocado e em cada barbeiro de destino, sempre em ordem crescente de id, para evitar deadlock.
   - A realocação e cada agendamento alterado geram registro em `auditoria`; o histórico de unidades do barbeiro sai da auditoria.
   - O preço por barbeiro e serviço não depende da unidade.
@@ -264,6 +265,7 @@ Restrições:
 - `POST /v1/agendamentos/{id}/pagamentos`
 - `GET /v1/agenda?inicio=&fim=&unidadeId=&barbeiroId=` (datas, até 31 dias; barbeiro só a dele, P34), `GET /v1/agendamentos/{id}`, `GET /v1/me/agendamentos[/{id}]`
 - `GET /v1/clientes?busca=` e `POST /v1/clientes` (cadastro rápido pela recepção, P34)
+- Prévias das mudanças de barbeiro (`.../realocacao/previa`, `.../inativacao/previa`, `.../bloqueios/previa`, `POST .../jornada/previa`), `idsPrevia` na confirmação; `GET /v1/pendencias/sem-barbeiro`, `GET|POST /v1/agendamentos/{id}/atribuicao[/barbeiros]` (P36)
 - `GET|POST|PUT /v1/planos` (escrita ADMIN)
 - `POST /v1/assinaturas`, `POST /v1/assinaturas/{id}/renovacao`, `POST /v1/assinaturas/{id}/cancelamento` (ADMIN)
 - `GET /v1/relatorios/caixa`, `GET /v1/relatorios/producao`, `GET /v1/relatorios/assinaturas` (todas com exportação CSV; a atendente só acessa o caixa e o barbeiro só a produção dele, P27)

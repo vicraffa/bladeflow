@@ -62,7 +62,7 @@ Pacote raiz `com.bladeflow`. Cada módulo é um pacote de primeiro nível; o Spr
 ### Dependências permitidas
 
 ```
-agenda ──▶ cadastro (só `CatalogoDaAgenda`, ADR-0021), assinatura, compartilhado
+agenda ──▶ cadastro (só `CatalogoDaAgenda`, ADR-0021; implementa a porta `cadastro.AgendaFutura`, ADR-0023), assinatura, compartilhado
 cadastro ──▶ identidade (só `ContasDaEquipe`: conta e perfil do barbeiro e do cliente, nomes, contatos e busca; ADR-0018, ADR-0021)
 pagamento ──▶ agenda, assinatura, compartilhado
 assinatura ──▶ cadastro, compartilhado
