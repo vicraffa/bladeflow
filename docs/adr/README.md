@@ -29,6 +29,7 @@ Cada ADR registra uma decisão técnica: o contexto, o que foi decidido, as alte
 | [0020](0020-mvvm-nos-fronts.md) | MVVM leve com hooks nos fronts, com barreira no ESLint para a View não chamar a API | Aceito |
 | [0021](0021-reserva-na-agenda.md) | Reserva na agenda: travas cliente → barbeiros, idempotência, CatalogoDaAgenda e "qualquer um" | Aceito |
 | [0022](0022-status-e-cancelamento.md) | Status e cancelamento: transições condicionais, evento do cancelamento pela barbearia, job NAO_ATUALIZADO e encaixe | Aceito |
+| [0023](0023-agenda-futura.md) | Agenda futura nas mudanças de barbeiro: porta `AgendaFutura` no cadastro, travas unidade → barbeiros, redistribuição e sem barbeiro | Aceito |
 
 ## Modelo
 

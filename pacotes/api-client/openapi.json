@@ -343,6 +343,18 @@
             "type" : "integer",
             "format" : "int64"
           }
+        }, {
+          "name" : "idsPrevia",
+          "in" : "query",
+          "description" : "Ids da prévia confirmados pelo admin; obrigatório quando há agendamentos afetados (lista diferente → 422 CONFIRMACAO_NECESSARIA com afetados)",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          }
         } ],
         "requestBody" : {
           "content" : {
@@ -960,6 +972,18 @@
             "type" : "integer",
             "format" : "int64"
           }
+        }, {
+          "name" : "idsPrevia",
+          "in" : "query",
+          "description" : "Ids da prévia confirmados pelo admin; obrigatório quando há agendamentos afetados (lista diferente → 422 CONFIRMACAO_NECESSARIA com afetados)",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          }
         } ],
         "requestBody" : {
           "content" : {
@@ -995,6 +1019,60 @@
         }
       }
     },
+    "/v1/barbeiros/{id}/jornada/previa" : {
+      "post" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Agendamentos que saem da janela com a jornada nova (ADMIN)",
+        "operationId" : "previaDaJornada",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "array",
+                "items" : {
+                  "$ref" : "#/components/schemas/IntervaloJson"
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Afetados (vazio = salva direto)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AfetadoResposta"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "VALIDACAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/barbeiros/{id}/inativacao" : {
       "post" : {
         "tags" : [ "Cadastro" ],
@@ -1008,10 +1086,32 @@
             "type" : "integer",
             "format" : "int64"
           }
+        }, {
+          "name" : "idsPrevia",
+          "in" : "query",
+          "description" : "Ids da prévia confirmados pelo admin; obrigatório quando há agendamentos afetados (lista diferente → 422 CONFIRMACAO_NECESSARIA com afetados)",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          }
         } ],
         "responses" : {
+          "422" : {
+            "description" : "CONFIRMACAO_NECESSARIA",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "200" : {
-            "description" : "OK",
+            "description" : "Sucesso",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -1080,6 +1180,18 @@
           "schema" : {
             "type" : "integer",
             "format" : "int64"
+          }
+        }, {
+          "name" : "idsPrevia",
+          "in" : "query",
+          "description" : "Ids da prévia confirmados pelo admin; obrigatório quando há agendamentos afetados (lista diferente → 422 CONFIRMACAO_NECESSARIA com afetados)",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
           }
         } ],
         "requestBody" : {
@@ -1648,6 +1760,95 @@
         }
       }
     },
+    "/v1/agendamentos/{id}/atribuicao" : {
+      "post" : {
+        "tags" : [ "Agenda" ],
+        "summary" : "Atribuir barbeiro ao agendamento sem barbeiro (ATENDENTE, ADMIN)",
+        "description" : "Preço e crédito mantidos. Repetir com o mesmo barbeiro não tem efeito.",
+        "operationId" : "atribuir",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AtribuicaoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Agendamento com o barbeiro",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgendamentoResposta"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "VALIDACAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "SEM_PERMISSAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "HORARIO_INDISPONIVEL",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "BARBEIRO_INDISPONIVEL ou STATUS_INVALIDO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/agendamentos/{id}/status" : {
       "patch" : {
         "tags" : [ "Agenda" ],
@@ -1860,6 +2061,38 @@
         }
       }
     },
+    "/v1/pendencias/sem-barbeiro" : {
+      "get" : {
+        "tags" : [ "Agenda" ],
+        "summary" : "Agendamentos ativos sem barbeiro (ATENDENTE, ADMIN)",
+        "description" : "Com o barbeiro anterior e o motivo (REALOCACAO, INATIVACAO, BLOQUEIO, JORNADA).",
+        "operationId" : "pendencias",
+        "parameters" : [ {
+          "name" : "unidadeId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Pendências, por início",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PendenciaResposta"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/me" : {
       "get" : {
         "tags" : [ "Minha conta" ],
@@ -2029,6 +2262,123 @@
         }
       }
     },
+    "/v1/barbeiros/{id}/realocacao/previa" : {
+      "get" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Agendamentos futuros que a realocação redistribui (ADMIN)",
+        "operationId" : "previaDaRealocacao",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "unidadeId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Afetados (vazio = realoca direto)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AfetadoResposta"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/barbeiros/{id}/inativacao/previa" : {
+      "get" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Agendamentos futuros que a inativação redistribui (ADMIN)",
+        "operationId" : "previaDaInativacao",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Afetados (vazio = inativa direto)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AfetadoResposta"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/barbeiros/{id}/bloqueios/previa" : {
+      "get" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Agendamentos que o bloqueio redistribui (ADMIN)",
+        "operationId" : "previaDoBloqueio",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "inicio",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }, {
+          "name" : "fim",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Afetados (vazio = bloqueia direto)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AfetadoResposta"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/agendamentos/{id}" : {
       "get" : {
         "tags" : [ "Agenda" ],
@@ -2056,6 +2406,54 @@
           },
           "404" : {
             "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/agendamentos/{id}/atribuicao/barbeiros" : {
+      "get" : {
+        "tags" : [ "Agenda" ],
+        "summary" : "Barbeiros livres para assumir o agendamento sem barbeiro (ATENDENTE, ADMIN)",
+        "operationId" : "opcoes",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Livres e quem ficou de fora",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Opcoes"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "STATUS_INVALIDO (já tem barbeiro)",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2568,6 +2966,36 @@
           }
         }
       },
+      "AfetadoResposta" : {
+        "type" : "object",
+        "properties" : {
+          "agendamentoId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "inicio" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "fim" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "clienteId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "clienteNome" : {
+            "type" : "string"
+          },
+          "servicos" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
       "BloqueioRequest" : {
         "type" : "object",
         "properties" : {
@@ -2776,6 +3204,15 @@
           }
         }
       },
+      "AtribuicaoRequest" : {
+        "type" : "object",
+        "properties" : {
+          "barbeiroId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "StatusRequest" : {
         "type" : "object",
         "properties" : {
@@ -2856,6 +3293,24 @@
             }
           },
           "aPartirDe" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PendenciaResposta" : {
+        "type" : "object",
+        "properties" : {
+          "agendamento" : {
+            "$ref" : "#/components/schemas/AgendamentoResposta"
+          },
+          "barbeiroAnteriorId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "barbeiroAnteriorNome" : {
+            "type" : "string"
+          },
+          "motivo" : {
             "type" : "string"
           }
         }
@@ -2948,6 +3403,54 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/BloqueioResposta"
+            }
+          }
+        }
+      },
+      "BarbeiroLivre" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "atendimentosNoDia" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ForaDaLista" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "porque" : {
+            "type" : "string"
+          }
+        }
+      },
+      "Opcoes" : {
+        "type" : "object",
+        "properties" : {
+          "livres" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BarbeiroLivre"
+            }
+          },
+          "foraDaLista" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ForaDaLista"
             }
           }
         }

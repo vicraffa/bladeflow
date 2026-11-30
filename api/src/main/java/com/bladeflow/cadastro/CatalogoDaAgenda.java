@@ -239,4 +239,27 @@ public class CatalogoDaAgenda {
     public void travarBarbeiros(Collection<Long> barbeiroIds) {
         barbeiroIds.stream().sorted().distinct().forEach(barbeiros::travar);
     }
+
+    /** Barbeiro com a unidade atual, para as mudanças com agenda futura (P12, P14). */
+    public record BarbeiroDoCadastro(long id, long unidadeId, boolean ativo) {}
+
+    public Optional<BarbeiroDoCadastro> barbeiro(long id) {
+        return barbeiros
+                .findById(id)
+                .map(b -> new BarbeiroDoCadastro(b.getId(), b.getUnidadeId(), b.isAtivo()));
+    }
+
+    /** Ids dos barbeiros ativos da unidade, em ordem crescente. */
+    public List<Long> idsDosBarbeirosAtivos(long unidadeId) {
+        return barbeiros.findAllByUnidadeIdOrderByIdAsc(unidadeId).stream()
+                .filter(Barbeiro::isAtivo)
+                .map(Barbeiro::getId)
+                .toList();
+    }
+
+    /** Trava a unidade (ordem do cadastro: unidade antes dos barbeiros). */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void travarUnidade(long unidadeId) {
+        unidades.travar(unidadeId);
+    }
 }

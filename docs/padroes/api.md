@@ -73,7 +73,7 @@ Complementa a [arquitetura](../ARQUITETURA.md). Em caso de dúvida, a regra mais
   - Sem o header, a proteção é a de sempre: a sobreposição da conta, os índices únicos e o botão desabilitado no front.
 - **Transições** (`POST .../cancelamento`, `PATCH .../status`) são idempotentes por natureza: repetir devolve `200` com o estado atual.
 - **Renovação** recebe `numeroCiclo` no corpo; ciclo já existente → `200` com ele.
-- **Confirmação de realocação** (e de bloqueio, jornada e inativação com agenda futura) recebe `idsPrevia`; lista recalculada diferente → `422 CONFIRMACAO_NECESSARIA` com `afetados` no Problem Details.
+- **Confirmação de realocação** (e de bloqueio, jornada e inativação com agenda futura) recebe `idsPrevia` como parâmetro de query (a jornada tem corpo em array; P36); lista recalculada diferente → `422 CONFIRMACAO_NECESSARIA` com `afetados` no Problem Details.
 - Toda rota tem `@Operation` e `@ApiResponse` dos erros possíveis: o OpenAPI é o contrato dos fronts.
 
 ## Erros

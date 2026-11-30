@@ -1,5 +1,6 @@
 package com.bladeflow.cadastro.api;
 
+import com.bladeflow.cadastro.AgendaFutura;
 import com.bladeflow.cadastro.api.Formatos.IntervaloJson;
 import com.bladeflow.cadastro.api.Formatos.IntervaloResposta;
 import com.bladeflow.cadastro.aplicacao.ConsultasDoCadastro;
@@ -10,12 +11,15 @@ import com.bladeflow.cadastro.aplicacao.GestaoDeBarbeiros.BarbeiroCriado;
 import com.bladeflow.cadastro.aplicacao.GestaoDeBarbeiros.PrecoInformado;
 import com.bladeflow.cadastro.dominio.Barbeiro;
 import com.bladeflow.cadastro.dominio.Bloqueio;
+import com.bladeflow.cadastro.dominio.Intervalo;
 import com.bladeflow.compartilhado.erro.EntradaInvalidaException;
 import com.bladeflow.compartilhado.seguranca.Perfil;
 import com.bladeflow.compartilhado.seguranca.UsuarioAutenticado;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -40,12 +44,19 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Cadastro")
 class BarbeiroController {
 
+    private static final String IDS_PREVIA =
+            "Ids da prévia confirmados pelo admin; obrigatório quando há agendamentos afetados"
+                    + " (lista diferente → 422 CONFIRMACAO_NECESSARIA com afetados)";
+
     private final GestaoDeBarbeiros gestao;
     private final ConsultasDoCadastro consultas;
+    private final AgendaFutura agendaFutura;
 
-    BarbeiroController(GestaoDeBarbeiros gestao, ConsultasDoCadastro consultas) {
+    BarbeiroController(
+            GestaoDeBarbeiros gestao, ConsultasDoCadastro consultas, AgendaFutura agendaFutura) {
         this.gestao = gestao;
         this.consultas = consultas;
+        this.agendaFutura = agendaFutura;
     }
 
     @GetMapping("/v1/barbeiros")
@@ -109,9 +120,27 @@ class BarbeiroController {
     List<IntervaloResposta> jornada(
             @PathVariable long id,
             @RequestBody List<IntervaloJson> semana,
+            @Parameter(description = IDS_PREVIA) @RequestParam(required = false)
+                    List<Long> idsPrevia,
             UsuarioAutenticado usuario) {
+        List<Intervalo> validada = Intervalo.validarSemana(Formatos.intervalos(semana));
         return Formatos.respostas(
-                gestao.definirJornada(id, Formatos.intervalos(semana), usuario.usuarioId()));
+                agendaFutura.aplicar(
+                        id,
+                        new AgendaFutura.Jornada(faixas(validada)),
+                        idsPrevia,
+                        () -> gestao.definirJornada(id, validada, usuario.usuarioId()),
+                        usuario.usuarioId()));
+    }
+
+    @PostMapping("/v1/barbeiros/{id}/jornada/previa")
+    @Operation(summary = "Agendamentos que saem da janela com a jornada nova (ADMIN)")
+    @ApiResponse(responseCode = "200", description = "Afetados (vazio = salva direto)")
+    @ApiResponse(responseCode = "400", description = "VALIDACAO")
+    List<AfetadoResposta> previaDaJornada(
+            @PathVariable long id, @RequestBody List<IntervaloJson> semana) {
+        List<Intervalo> validada = Intervalo.validarSemana(Formatos.intervalos(semana));
+        return previa(id, new AgendaFutura.Jornada(faixas(validada)));
     }
 
     @PostMapping("/v1/barbeiros/{id}/realocacao")
@@ -120,19 +149,51 @@ class BarbeiroController {
     BarbeiroResposta realocar(
             @PathVariable long id,
             @RequestBody RealocacaoRequest pedido,
+            @Parameter(description = IDS_PREVIA) @RequestParam(required = false)
+                    List<Long> idsPrevia,
             UsuarioAutenticado usuario) {
         if (pedido.unidadeId() == null) {
             throw new EntradaInvalidaException("unidadeId", "Escolha a unidade.");
         }
-        gestao.realocar(id, pedido.unidadeId(), usuario.usuarioId());
+        agendaFutura.aplicar(
+                id,
+                new AgendaFutura.Realocacao(pedido.unidadeId()),
+                idsPrevia,
+                () -> gestao.realocar(id, pedido.unidadeId(), usuario.usuarioId()),
+                usuario.usuarioId());
         return BarbeiroResposta.de(consultas.barbeiro(id).barbeiro());
+    }
+
+    @GetMapping("/v1/barbeiros/{id}/realocacao/previa")
+    @Operation(summary = "Agendamentos futuros que a realocação redistribui (ADMIN)")
+    @ApiResponse(responseCode = "200", description = "Afetados (vazio = realoca direto)")
+    List<AfetadoResposta> previaDaRealocacao(@PathVariable long id, @RequestParam long unidadeId) {
+        return previa(id, new AgendaFutura.Realocacao(unidadeId));
     }
 
     @PostMapping("/v1/barbeiros/{id}/inativacao")
     @Operation(summary = "Inativar barbeiro (ADMIN); repetir não tem efeito")
-    BarbeiroResposta inativar(@PathVariable long id, UsuarioAutenticado usuario) {
-        Barbeiro barbeiro = gestao.inativar(id, usuario.usuarioId());
+    @ApiResponse(responseCode = "422", description = "CONFIRMACAO_NECESSARIA")
+    BarbeiroResposta inativar(
+            @PathVariable long id,
+            @Parameter(description = IDS_PREVIA) @RequestParam(required = false)
+                    List<Long> idsPrevia,
+            UsuarioAutenticado usuario) {
+        Barbeiro barbeiro =
+                agendaFutura.aplicar(
+                        id,
+                        new AgendaFutura.Inativacao(),
+                        idsPrevia,
+                        () -> gestao.inativar(id, usuario.usuarioId()),
+                        usuario.usuarioId());
         return BarbeiroResposta.de(consultas.barbeiro(barbeiro.getId()).barbeiro());
+    }
+
+    @GetMapping("/v1/barbeiros/{id}/inativacao/previa")
+    @Operation(summary = "Agendamentos futuros que a inativação redistribui (ADMIN)")
+    @ApiResponse(responseCode = "200", description = "Afetados (vazio = inativa direto)")
+    List<AfetadoResposta> previaDaInativacao(@PathVariable long id) {
+        return previa(id, new AgendaFutura.Inativacao());
     }
 
     @PostMapping("/v1/barbeiros/{id}/reativacao")
@@ -161,17 +222,43 @@ class BarbeiroController {
     BloqueioResposta bloquear(
             @PathVariable long id,
             @RequestBody BloqueioRequest pedido,
+            @Parameter(description = IDS_PREVIA) @RequestParam(required = false)
+                    List<Long> idsPrevia,
             UsuarioAutenticado usuario) {
         if (pedido.inicio() == null || pedido.fim() == null) {
             throw new EntradaInvalidaException("inicio", "Informe o início e o fim.");
         }
+        Instant inicio = pedido.inicio().toInstant();
+        Instant fim = pedido.fim().toInstant();
         return BloqueioResposta.de(
-                gestao.criarBloqueio(
+                agendaFutura.aplicar(
                         id,
-                        pedido.inicio().toInstant(),
-                        pedido.fim().toInstant(),
-                        pedido.motivo(),
+                        new AgendaFutura.Bloqueio(inicio, fim),
+                        idsPrevia,
+                        () ->
+                                gestao.criarBloqueio(
+                                        id, inicio, fim, pedido.motivo(), usuario.usuarioId()),
                         usuario.usuarioId()));
+    }
+
+    @GetMapping("/v1/barbeiros/{id}/bloqueios/previa")
+    @Operation(summary = "Agendamentos que o bloqueio redistribui (ADMIN)")
+    @ApiResponse(responseCode = "200", description = "Afetados (vazio = bloqueia direto)")
+    List<AfetadoResposta> previaDoBloqueio(
+            @PathVariable long id,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime inicio,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime fim) {
+        return previa(id, new AgendaFutura.Bloqueio(inicio.toInstant(), fim.toInstant()));
+    }
+
+    private List<AfetadoResposta> previa(long id, AgendaFutura.Alteracao alteracao) {
+        return agendaFutura.afetados(id, alteracao).stream().map(AfetadoResposta::de).toList();
+    }
+
+    private static List<AgendaFutura.FaixaDaSemana> faixas(List<Intervalo> semana) {
+        return semana.stream()
+                .map(i -> new AgendaFutura.FaixaDaSemana(i.diaSemana(), i.inicio(), i.fim()))
+                .toList();
     }
 
     @DeleteMapping("/v1/bloqueios/{id}")
@@ -187,6 +274,26 @@ class BarbeiroController {
     record PrecoRequest(Long servicoId, String preco) {}
 
     record RealocacaoRequest(Long unidadeId) {}
+
+    /** Agendamento afetado na prévia; o painel mostra e o admin confirma com os ids. */
+    record AfetadoResposta(
+            long agendamentoId,
+            OffsetDateTime inicio,
+            OffsetDateTime fim,
+            long clienteId,
+            String clienteNome,
+            List<String> servicos) {
+
+        static AfetadoResposta de(AgendaFutura.Afetado a) {
+            return new AfetadoResposta(
+                    a.agendamentoId(),
+                    Formatos.instante(a.inicio()),
+                    Formatos.instante(a.fim()),
+                    a.clienteId(),
+                    a.clienteNome(),
+                    a.servicos());
+        }
+    }
 
     record BloqueioRequest(OffsetDateTime inicio, OffsetDateTime fim, String motivo) {}
 

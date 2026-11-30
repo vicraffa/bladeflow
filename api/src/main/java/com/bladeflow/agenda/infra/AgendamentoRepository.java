@@ -90,4 +90,44 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> 
             @Param("quando") Instant quando,
             @Param("origem") Origem origem,
             @Param("motivo") MotivoCancelamento motivo);
+
+    /** Agendamentos ativos do barbeiro que ainda não começaram, por início (P12, P14). */
+    @Query(
+            "select a from Agendamento a where a.barbeiroId = :barbeiro"
+                    + " and a.status = com.bladeflow.agenda.dominio.Status.AGENDADO"
+                    + " and a.inicio > :agora order by a.inicio, a.id")
+    List<Agendamento> futurosDoBarbeiro(
+            @Param("barbeiro") long barbeiro, @Param("agora") Instant agora);
+
+    /** Troca o barbeiro, só se ainda for o de origem e estiver ativo (ADR-0012). */
+    @Modifying(flushAutomatically = true)
+    @Query(
+            "update Agendamento a set a.barbeiroId = :novo, a.semPreferencia = true"
+                    + " where a.id = :id and a.barbeiroId = :origem"
+                    + " and a.status = com.bladeflow.agenda.dominio.Status.AGENDADO")
+    int redistribuir(@Param("id") long id, @Param("origem") long origem, @Param("novo") long novo);
+
+    /** Sem destino: fica sem barbeiro e entra nas pendências (SPEC 4.1). */
+    @Modifying(flushAutomatically = true)
+    @Query(
+            "update Agendamento a set a.barbeiroId = null, a.semPreferencia = true"
+                    + " where a.id = :id and a.barbeiroId = :origem"
+                    + " and a.status = com.bladeflow.agenda.dominio.Status.AGENDADO")
+    int deixarSemBarbeiro(@Param("id") long id, @Param("origem") long origem);
+
+    /** Atribuição pela recepção: só se ainda estiver sem barbeiro. */
+    @Modifying(flushAutomatically = true)
+    @Query(
+            "update Agendamento a set a.barbeiroId = :novo where a.id = :id"
+                    + " and a.barbeiroId is null"
+                    + " and a.status = com.bladeflow.agenda.dominio.Status.AGENDADO")
+    int atribuir(@Param("id") long id, @Param("novo") long novo);
+
+    /** Pendência "sem barbeiro": ativos sem barbeiro, por início (unidade nula = todas). */
+    @Query(
+            "select a from Agendamento a where a.barbeiroId is null"
+                    + " and a.status = com.bladeflow.agenda.dominio.Status.AGENDADO"
+                    + " and (:unidade is null or a.unidadeId = :unidade)"
+                    + " order by a.inicio, a.id")
+    List<Agendamento> semBarbeiro(@Param("unidade") Long unidade);
 }
