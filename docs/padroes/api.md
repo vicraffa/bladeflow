@@ -96,6 +96,8 @@ Complementa a [arquitetura](../ARQUITETURA.md). Em caso de dúvida, a regra mais
 | `ASSINATURA_ATIVA_EXISTENTE` | 409 | Cliente já tem assinatura ativa |
 | `PAGAMENTO_JA_REGISTRADO` | 409 | Já existe pagamento válido |
 | `CICLO_DIVERGENTE` | 409 | `numeroCiclo` da renovação não é o próximo ciclo |
+| `CANCELAMENTO_AGENDADO` | 422 | Renovar assinatura com cancelamento agendado (P37) |
+| `PLANO_INDISPONIVEL` | 422 | Contratar plano inativo ou inexistente (P37) |
 | `CONFIRMACAO_NECESSARIA` | 422 | Encaixe exige confirmar o aviso (traz `avisos`: `FORA_DA_JORNADA`, `HORARIO_BLOQUEADO`), ou a prévia mudou (traz `afetados`) |
 | `CHAVE_IDEMPOTENCIA_REUTILIZADA` | 422 | `Idempotency-Key` já usada com outro corpo |
 | `ANTECEDENCIA_INSUFICIENTE` | 422 | Menos de 1 h de antecedência (app e painel; o encaixe ignora, P34) |

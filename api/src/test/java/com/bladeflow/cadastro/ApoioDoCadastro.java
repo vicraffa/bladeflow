@@ -93,6 +93,16 @@ public class ApoioDoCadastro {
         return enviar(MockMvcRequestBuildersAcesso.post(rota), token, corpo);
     }
 
+    /** POST com {@code Idempotency-Key} (sem cabeçalho quando a chave é nula). */
+    public MockHttpServletResponse enviarComChave(
+            String token, String rota, Object corpo, String chave) throws Exception {
+        MockHttpServletRequestBuilder pedido = MockMvcRequestBuildersAcesso.post(rota);
+        if (chave != null) {
+            pedido.header("Idempotency-Key", chave);
+        }
+        return enviar(pedido, token, corpo);
+    }
+
     public MockHttpServletResponse put(String token, String rota, Object corpo) throws Exception {
         return enviar(MockMvcRequestBuildersAcesso.put(rota), token, corpo);
     }

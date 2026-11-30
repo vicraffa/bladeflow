@@ -279,6 +279,111 @@
         }
       }
     },
+    "/v1/planos/{id}" : {
+      "get" : {
+        "tags" : [ "Assinatura" ],
+        "summary" : "Plano com os serviços",
+        "operationId" : "detalhe_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Sucesso",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlanoResposta"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Assinatura" ],
+        "summary" : "Editar plano (ADMIN)",
+        "description" : "Vale para contratações e renovações futuras; ciclos pagos não mudam.",
+        "operationId" : "editar_2",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PlanoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "VALIDACAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "SERVICO_INATIVO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Sucesso",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlanoResposta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/barbeiros/{id}/servicos" : {
       "put" : {
         "tags" : [ "Cadastro" ],
@@ -684,6 +789,150 @@
         }
       }
     },
+    "/v1/planos" : {
+      "get" : {
+        "tags" : [ "Assinatura" ],
+        "summary" : "Planos (inativos só para o ADMIN, com incluirInativos)",
+        "operationId" : "listar_2",
+        "parameters" : [ {
+          "name" : "incluirInativos",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PlanoResposta"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Assinatura" ],
+        "summary" : "Criar plano (ADMIN)",
+        "operationId" : "criar_2",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PlanoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "VALIDACAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "SEM_PERMISSAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "SERVICO_INATIVO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlanoResposta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/planos/{id}/reativacao" : {
+      "post" : {
+        "tags" : [ "Assinatura" ],
+        "summary" : "Reativar plano (ADMIN)",
+        "operationId" : "reativar_2",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlanoResposta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/planos/{id}/inativacao" : {
+      "post" : {
+        "tags" : [ "Assinatura" ],
+        "summary" : "Inativar plano (ADMIN); as assinaturas existentes seguem",
+        "operationId" : "inativar_2",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlanoResposta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/me/agendamentos/{id}/cancelamento" : {
       "post" : {
         "tags" : [ "Agenda" ],
@@ -838,7 +1087,7 @@
       "get" : {
         "tags" : [ "Cadastro" ],
         "summary" : "Barbeiros com serviços e preços (inativos só para o ADMIN)",
-        "operationId" : "listar_2",
+        "operationId" : "listar_3",
         "parameters" : [ {
           "name" : "unidadeId",
           "in" : "query",
@@ -876,7 +1125,7 @@
         "tags" : [ "Cadastro" ],
         "summary" : "Criar barbeiro (ADMIN)",
         "description" : "Telefone com conta: a conta ganha o perfil BARBEIRO (contaExistente). Sem conta: nasce uma sem senha, com primeiro acesso pela recuperação.",
-        "operationId" : "criar_2",
+        "operationId" : "criar_3",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -925,7 +1174,7 @@
       "post" : {
         "tags" : [ "Cadastro" ],
         "summary" : "Reativar barbeiro (ADMIN); repetir não tem efeito",
-        "operationId" : "reativar_2",
+        "operationId" : "reativar_3",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -1077,7 +1326,7 @@
       "post" : {
         "tags" : [ "Cadastro" ],
         "summary" : "Inativar barbeiro (ADMIN); repetir não tem efeito",
-        "operationId" : "inativar_2",
+        "operationId" : "inativar_3",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -1592,12 +1841,315 @@
         }
       }
     },
+    "/v1/assinaturas" : {
+      "get" : {
+        "tags" : [ "Assinatura" ],
+        "summary" : "Assinaturas ativas ou vencendo na semana (ADMIN, ATENDENTE)",
+        "operationId" : "lista",
+        "parameters" : [ {
+          "name" : "filtro",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "ATIVAS",
+            "enum" : [ "ATIVAS", "VENCENDO" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AssinaturaResposta"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Assinatura" ],
+        "summary" : "Contratar assinatura (ADMIN), com o pagamento do ciclo 1",
+        "description" : "Valor = preço atual do plano. Uma ativa por cliente.",
+        "operationId" : "contratar",
+        "parameters" : [ {
+          "name" : "Idempotency-Key",
+          "in" : "header",
+          "description" : "UUID gerado ao abrir o formulário; repetir o envio devolve a mesma assinatura",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ContratacaoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Assinatura contratada (ou a já contratada com a mesma chave)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssinaturaResposta"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "VALIDACAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "SEM_PERMISSAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "NAO_ENCONTRADO (cliente ou unidade)",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "ASSINATURA_ATIVA_EXISTENTE",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "PLANO_INDISPONIVEL ou CHAVE_IDEMPOTENCIA_REUTILIZADA",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/assinaturas/{id}/renovacao" : {
+      "post" : {
+        "tags" : [ "Assinatura" ],
+        "summary" : "Renovar (ADMIN), com o pagamento do ciclo",
+        "description" : "numeroCiclo = o próximo. Antecipada começa no fim do ciclo atual; expirada recomeça hoje e redefine a data base. No máximo um ciclo futuro.",
+        "operationId" : "renovar",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "Idempotency-Key",
+          "in" : "header",
+          "description" : "UUID gerado ao abrir o formulário; repetir o envio devolve a mesma assinatura",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RenovacaoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Assinatura renovada",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssinaturaResposta"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "VALIDACAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "SEM_PERMISSAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "CICLO_DIVERGENTE ou ASSINATURA_ATIVA_EXISTENTE",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "CANCELAMENTO_AGENDADO, STATUS_INVALIDO ou CHAVE_IDEMPOTENCIA_REUTILIZADA",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/assinaturas/{id}/cancelamento" : {
+      "post" : {
+        "tags" : [ "Assinatura" ],
+        "summary" : "Agendar o cancelamento para o fim do ciclo (ADMIN); repetir não tem efeito",
+        "operationId" : "cancelar",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Assinatura com cancelamento agendado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssinaturaResposta"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "STATUS_INVALIDO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Assinatura" ],
+        "summary" : "Desfazer o cancelamento agendado (ADMIN)",
+        "operationId" : "desfazer",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Cancelamento desfeito (ou não havia)"
+          },
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "STATUS_INVALIDO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/agendamentos" : {
       "post" : {
         "tags" : [ "Agenda" ],
         "summary" : "Criar agendamento avulso",
         "description" : "App (CLIENTE): o cliente é sempre o da conta. Painel (ATENDENTE, ADMIN): informe clienteId. Sem barbeiroId = qualquer um. A origem vem do canal do token. Encaixe (painel): encaixe=true, barbeiroId e, fora da jornada ou em bloqueio, confirmoEncaixe=true.",
-        "operationId" : "criar_3",
+        "operationId" : "criar_4",
         "parameters" : [ {
           "name" : "Idempotency-Key",
           "in" : "header",
@@ -1686,7 +2238,7 @@
         "tags" : [ "Agenda" ],
         "summary" : "Cancelar pela recepção (ATENDENTE, ADMIN)",
         "description" : "Motivo CLIENTE ou BARBEARIA. devolverMesmoAssim (crédito fora do prazo) só para o ADMIN. Repetir devolve o estado atual, sem efeito.",
-        "operationId" : "cancelar",
+        "operationId" : "cancelar_1",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -2122,6 +2674,35 @@
         }
       }
     },
+    "/v1/me/assinatura" : {
+      "get" : {
+        "tags" : [ "Assinatura" ],
+        "summary" : "Minha assinatura (cliente): a ativa ou a mais recente",
+        "operationId" : "minha",
+        "responses" : {
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Sucesso",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssinaturaResposta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/me/agendamentos" : {
       "get" : {
         "tags" : [ "Agenda" ],
@@ -2224,11 +2805,49 @@
         }
       }
     },
+    "/v1/clientes/{id}/assinatura" : {
+      "get" : {
+        "tags" : [ "Assinatura" ],
+        "summary" : "Assinatura do cliente: a ativa ou a mais recente (ADMIN, ATENDENTE)",
+        "operationId" : "doCliente",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Sucesso",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssinaturaResposta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/barbeiros/{id}" : {
       "get" : {
         "tags" : [ "Cadastro" ],
         "summary" : "Detalhe do barbeiro com jornada e bloqueios futuros (ADMIN)",
-        "operationId" : "detalhe_1",
+        "operationId" : "detalhe_2",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -2379,11 +2998,49 @@
         }
       }
     },
+    "/v1/assinaturas/{id}" : {
+      "get" : {
+        "tags" : [ "Assinatura" ],
+        "summary" : "Assinatura com ciclos e saldos (ADMIN, ATENDENTE)",
+        "operationId" : "detalhe_3",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Sucesso",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssinaturaResposta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/agendamentos/{id}" : {
       "get" : {
         "tags" : [ "Agenda" ],
         "summary" : "Detalhe do agendamento (recepção; barbeiro só os dele)",
-        "operationId" : "detalhe_2",
+        "operationId" : "detalhe_4",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -2720,6 +3377,92 @@
           }
         }
       },
+      "ItemRequest" : {
+        "type" : "object",
+        "properties" : {
+          "servicoId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "quantidadePorCiclo" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "PlanoRequest" : {
+        "type" : "object",
+        "properties" : {
+          "nome" : {
+            "type" : "string"
+          },
+          "preco" : {
+            "type" : "string"
+          },
+          "duracaoMeses" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "maxAgendamentosFuturos" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "itens" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ItemRequest"
+            }
+          }
+        }
+      },
+      "ItemResposta" : {
+        "type" : "object",
+        "properties" : {
+          "servicoId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "quantidadePorCiclo" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "PlanoResposta" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "preco" : {
+            "type" : "string"
+          },
+          "duracaoMeses" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "maxAgendamentosFuturos" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "ativo" : {
+            "type" : "boolean"
+          },
+          "itens" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ItemResposta"
+            }
+          }
+        }
+      },
       "PrecoRequest" : {
         "type" : "object",
         "properties" : {
@@ -2863,25 +3606,6 @@
           },
           "devolveCredito" : {
             "type" : "boolean"
-          }
-        }
-      },
-      "ItemResposta" : {
-        "type" : "object",
-        "properties" : {
-          "servicoId" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "nome" : {
-            "type" : "string"
-          },
-          "preco" : {
-            "type" : "string"
-          },
-          "duracaoMinutos" : {
-            "type" : "integer",
-            "format" : "int32"
           }
         }
       },
@@ -3157,6 +3881,133 @@
           }
         },
         "required" : [ "codigo", "telefone" ]
+      },
+      "ContratacaoRequest" : {
+        "type" : "object",
+        "properties" : {
+          "clienteId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "planoId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "unidadeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "forma" : {
+            "type" : "string",
+            "enum" : [ "DINHEIRO", "PIX", "CARTAO" ]
+          }
+        }
+      },
+      "AssinaturaResposta" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "clienteId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "clienteNome" : {
+            "type" : "string"
+          },
+          "planoId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "planoNome" : {
+            "type" : "string"
+          },
+          "maxAgendamentosFuturos" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "situacao" : {
+            "type" : "string",
+            "enum" : [ "A_VENCER", "VENCE_AMANHA", "VENCE_HOJE", "RENOVADA", "CANCELAMENTO_AGENDADO", "EXPIRADA", "CANCELADA" ]
+          },
+          "dataBase" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "cancelamentoAgendadoEm" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "validoAte" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "cicloAtual" : {
+            "$ref" : "#/components/schemas/CicloResposta"
+          },
+          "cicloFuturo" : {
+            "$ref" : "#/components/schemas/CicloResposta"
+          }
+        }
+      },
+      "CicloResposta" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "numero" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "inicio" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "fim" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "validoAte" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "precoPago" : {
+            "type" : "string"
+          },
+          "saldos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SaldoResposta"
+            }
+          }
+        }
+      },
+      "SaldoResposta" : {
+        "type" : "object",
+        "properties" : {
+          "servicoId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "usado" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
       },
       "AgendamentoRequest" : {
         "type" : "object",

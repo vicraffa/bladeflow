@@ -1,9 +1,10 @@
 # Spec do MVP: Sistema de gestão e agendamento para barbearia
 
-Versão: 1.24
+Versão: 1.25
 Data: 29/11/2026
 
 Histórico:
+- 1.25: decidida P37 (assinaturas em 2 PRs; sem crédito ou no limite de futuros a reserva é recusada; validações do plano; plano inativo renova; renovação de vencida redefine a data base; cancelamento no fim do último ciclo pago; status efetivo pelas datas; job horário).
 - 1.24: decidida P36 (afetados por mudança de barbeiro; prévia e `idsPrevia` na confirmação; redistribuição sem a antecedência de 1 h; sem barbeiro com barbeiro anterior e motivo; listar e atribuir pela recepção).
 - 1.23: decidida P35 (status finais não mudam, correção só a partir de NAO_ATUALIZADO; concluir e não compareceu só depois do início; cliente cancela pelo app até o início; prazo de cancelamento e "devolver mesmo assim" do ADMIN; encaixe só pelo painel, com confirmação fora da jornada ou em bloqueio e sempre dentro do funcionamento; job NAO_ATUALIZADO a cada 5 min).
 - 1.22: decidida P34 (reserva: janela = funcionamento ∩ jornada com a exceção do dia; 1 h de antecedência também no painel, fora o encaixe; "qualquer um" conta os AGENDADO do dia e o "a partir de" é por horário; origem pelo canal do token; cadastro rápido e busca de clientes pela recepção; agenda por datas até 31 dias).
@@ -173,6 +174,7 @@ Não existe gestor por unidade.
 - Edição de plano afeta apenas assinaturas e renovações futuras; ciclos já pagos permanecem iguais.
 - Cancelamento vale no fim do ciclo, sem reembolso. Agendamentos que já reservaram crédito são mantidos. A assinatura continua `ATIVA` até o fim do ciclo, com `cancelamento_agendado_em` preenchido; enquanto ele estiver preenchido, não pode ser renovada. No fim do ciclo, passa para `CANCELADA`. Agendamentos feitos antes do cancelamento e dentro do ciclo permanecem, pois o ciclo já foi pago. O admin pode desfazer o cancelamento antes do fim do ciclo (limpa `cancelamento_agendado_em`, com auditoria). Até o fim do ciclo, o cliente também pode fazer novos agendamentos com a assinatura, nas regras normais (saldo e datas do ciclo).
 - Não existe troca de plano nem pausa.
+- Detalhes de validação, renovação, cancelamento e leitura: P37. Sem crédito ou no máximo de agendamentos futuros, a reserva com a assinatura é recusada; a recepção pode agendar como avulso (P37).
 - Serviço fora do plano é agendado como avulso.
 
 ### 4.5 Pagamentos
@@ -266,8 +268,8 @@ Restrições:
 - `GET /v1/agenda?inicio=&fim=&unidadeId=&barbeiroId=` (datas, até 31 dias; barbeiro só a dele, P34), `GET /v1/agendamentos/{id}`, `GET /v1/me/agendamentos[/{id}]`
 - `GET /v1/clientes?busca=` e `POST /v1/clientes` (cadastro rápido pela recepção, P34)
 - Prévias das mudanças de barbeiro (`.../realocacao/previa`, `.../inativacao/previa`, `.../bloqueios/previa`, `POST .../jornada/previa`), `idsPrevia` na confirmação; `GET /v1/pendencias/sem-barbeiro`, `GET|POST /v1/agendamentos/{id}/atribuicao[/barbeiros]` (P36)
-- `GET|POST|PUT /v1/planos` (escrita ADMIN)
-- `POST /v1/assinaturas`, `POST /v1/assinaturas/{id}/renovacao`, `POST /v1/assinaturas/{id}/cancelamento` (ADMIN)
+- `GET|POST|PUT /v1/planos` (escrita ADMIN), `POST /v1/planos/{id}/inativacao|reativacao`
+- `POST /v1/assinaturas`, `POST /v1/assinaturas/{id}/renovacao`, `POST /v1/assinaturas/{id}/cancelamento` (ADMIN), `DELETE /v1/assinaturas/{id}/cancelamento` (desfazer, ADMIN); `GET /v1/assinaturas?filtro=ATIVAS|VENCENDO`, `GET /v1/assinaturas/{id}`, `GET /v1/clientes/{id}/assinatura` (recepção, P37)
 - `GET /v1/relatorios/caixa`, `GET /v1/relatorios/producao`, `GET /v1/relatorios/assinaturas` (todas com exportação CSV; a atendente só acessa o caixa e o barbeiro só a produção dele, P27)
 - `GET|POST /v1/usuarios`, `PUT /v1/usuarios/{id}/perfis`, `POST /v1/usuarios/{id}/desativacao` (Equipe, ADMIN)
 - `GET /v1/config/versao-minima`
