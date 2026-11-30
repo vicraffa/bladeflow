@@ -1,9 +1,10 @@
 # Spec do MVP: Sistema de gestão e agendamento para barbearia
 
-Versão: 1.21
+Versão: 1.22
 Data: 29/11/2026
 
 Histórico:
+- 1.22: decidida P34 (reserva: janela = funcionamento ∩ jornada com a exceção do dia; 1 h de antecedência também no painel, fora o encaixe; "qualquer um" conta os AGENDADO do dia e o "a partir de" é por horário; origem pelo canal do token; cadastro rápido e busca de clientes pela recepção; agenda por datas até 31 dias).
 - 1.21: decidida P33 (cadastro da barbearia: realocação, bloqueio, jornada e inativação de barbeiro diretos até existir a agenda, que acrescenta a prévia e a redistribuição; barbeiro com telefone de conta existente reaproveita a conta; grade de 15 min nos horários; regras de inativação).
 - 1.20: decidida P32 (cadastro pelo app com resposta neutra e SMS de orientação para número com conta; sem provedor de SMS na fase pessoal, envio desligado com 503 `ENVIO_INDISPONIVEL`; alerta ao ADMIN no teto diário; versão dos termos por configuração). Recuperação de senha encerra as outras sessões. Confirmação por código limitada a 20 por minuto por IP e 5 falhas em 15 min por telefone.
 - 1.19: decidida P31 (limites de tentativa no login: 20 por minuto por IP, 5 falhas em 15 min por telefone, no máximo 4 verificações de senha simultâneas; 429 `LIMITE_TENTATIVAS`). Tabela técnica `bucket4j` (V3).
@@ -25,7 +26,7 @@ Histórico:
 - 1.3: decididas P06 (ciclo em meses, fim exclusivo), P07 (uma assinatura ativa, garantida no banco) e P15 (pagamentos); P03 parcialmente decidida (cancelamento agendado por coluna, não por status).
 - 1.2: consolidada após revisão.
 
-> Fonte da verdade do projeto. Todas as pendências foram decididas; o histórico de cada decisão está em `docs/pendencias/Pxx-*.md`. Dúvida nova vira um arquivo novo (P34 em diante), marcado aqui como **[PENDENTE Pxx]**. Não implemente uma regra pendente sem confirmar.
+> Fonte da verdade do projeto. Todas as pendências foram decididas; o histórico de cada decisão está em `docs/pendencias/Pxx-*.md`. Dúvida nova vira um arquivo novo (P35 em diante), marcado aqui como **[PENDENTE Pxx]**. Não implemente uma regra pendente sem confirmar.
 
 ## 1. Objetivo
 
@@ -112,7 +113,7 @@ Não existe gestor por unidade.
   - O preço por barbeiro e serviço não depende da unidade.
 - O barbeiro só pode ser escolhido para serviços que ele faz. O preço vem da combinação barbeiro + serviço e é gravado no agendamento no momento da reserva.
 - Horários gerados em grade de 15 minutos. Não há tempo de limpeza entre clientes.
-- Antecedência mínima para agendar: 1 hora. Horizonte máximo: 1 mês.
+- Antecedência mínima para agendar: 1 hora, no app e no painel (só o encaixe ignora). Horizonte máximo: 1 mês (de hoje até hoje + 1 mês). Janela de um barbeiro no dia: funcionamento da unidade ∩ jornada; a exceção da data substitui a semana, e o atendimento inteiro cabe num único intervalo (P34).
 - **Titular (P05):** todo agendamento é do cliente da conta; não existe agendamento para outra pessoa nem campo "para quem". A assinatura só pode ser usada pelo titular. Se, no dia, outra pessoa for atendida no lugar dele, o sistema não diferencia: o agendamento conta como do titular (status, crédito e histórico).
 - **Sem sobreposição por conta:** uma conta não pode ter dois agendamentos ativos com horários sobrepostos, nem parcialmente (validado no backend, com `FOR UPDATE` também na linha do cliente, e garantido no banco por restrição de exclusão; ver seção 5). Permitir agendamentos simultâneos (caso pai e filho) fica para depois do MVP (seção 11).
 - **Encaixe (P13):** agendamento criado pelo painel fora das regras normais. Pode ignorar a antecedência mínima de 1 hora; pode ficar fora da jornada do barbeiro ou em horário bloqueado, desde que quem cria confirme o aviso na tela (a confirmação fica na `auditoria`); **nunca** pode se sobrepor a outro agendamento ativo do barbeiro nem da mesma conta.
@@ -259,7 +260,8 @@ Restrições:
 - `GET /v1/unidades/{id}/disponibilidade?data=&servicoIds=&barbeiroId=` (sem barbeiroId = qualquer um)
 - `POST /v1/agendamentos`, `POST /v1/agendamentos/{id}/cancelamento`, `PATCH /v1/agendamentos/{id}/status`
 - `POST /v1/agendamentos/{id}/pagamentos`
-- `GET /v1/agenda?inicio=&fim=&unidadeId=&barbeiroId=`
+- `GET /v1/agenda?inicio=&fim=&unidadeId=&barbeiroId=` (datas, até 31 dias; barbeiro só a dele, P34), `GET /v1/agendamentos/{id}`, `GET /v1/me/agendamentos[/{id}]`
+- `GET /v1/clientes?busca=` e `POST /v1/clientes` (cadastro rápido pela recepção, P34)
 - `GET|POST|PUT /v1/planos` (escrita ADMIN)
 - `POST /v1/assinaturas`, `POST /v1/assinaturas/{id}/renovacao`, `POST /v1/assinaturas/{id}/cancelamento` (ADMIN)
 - `GET /v1/relatorios/caixa`, `GET /v1/relatorios/producao`, `GET /v1/relatorios/assinaturas` (todas com exportação CSV; a atendente só acessa o caixa e o barbeiro só a produção dele, P27)

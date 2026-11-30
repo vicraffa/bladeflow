@@ -30,7 +30,7 @@ class MigracoesIT {
                 jdbc.queryForList(
                         "SELECT version FROM flyway_schema_history WHERE success ORDER BY installed_rank",
                         String.class);
-        assertThat(aplicadas).containsExactly("1", "2", "3", "4");
+        assertThat(aplicadas).containsExactly("1", "2", "3", "4", "5");
     }
 
     @Test

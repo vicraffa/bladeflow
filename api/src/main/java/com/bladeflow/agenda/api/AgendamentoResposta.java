@@ -1,0 +1,65 @@
+package com.bladeflow.agenda.api;
+
+import com.bladeflow.agenda.aplicacao.VistaDoAgendamento.AgendamentoVisto;
+import com.bladeflow.agenda.dominio.Origem;
+import com.bladeflow.agenda.dominio.Status;
+import com.bladeflow.compartilhado.Fuso;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.util.List;
+
+/**
+ * Agendamento na API: instantes com o deslocamento de São Paulo e dinheiro como string (ARQUITETURA
+ * 4). {@code clienteTelefone} só vem para ATENDENTE e ADMIN.
+ */
+record AgendamentoResposta(
+        long id,
+        long unidadeId,
+        String unidadeNome,
+        Long barbeiroId,
+        String barbeiroNome,
+        long clienteId,
+        String clienteNome,
+        String clienteTelefone,
+        OffsetDateTime inicio,
+        OffsetDateTime fim,
+        Status status,
+        boolean semPreferencia,
+        boolean encaixe,
+        Origem origem,
+        List<ItemResposta> itens,
+        String total) {
+
+    record ItemResposta(long servicoId, String nome, String preco, int duracaoMinutos) {}
+
+    static AgendamentoResposta de(AgendamentoVisto a) {
+        return new AgendamentoResposta(
+                a.id(),
+                a.unidadeId(),
+                a.unidadeNome(),
+                a.barbeiroId(),
+                a.barbeiroNome(),
+                a.clienteId(),
+                a.clienteNome(),
+                a.clienteTelefone(),
+                instante(a.inicio()),
+                instante(a.fim()),
+                a.status(),
+                a.semPreferencia(),
+                a.encaixe(),
+                a.origem(),
+                a.itens().stream()
+                        .map(i ->
+                                new ItemResposta(
+                                        i.servicoId(),
+                                        i.nome(),
+                                        i.preco().toPlainString(),
+                                        i.duracaoMinutos()))
+                        .toList(),
+                a.total().toPlainString());
+    }
+
+    static OffsetDateTime instante(Instant instante) {
+        return instante.atZone(Fuso.SAO_PAULO).toOffsetDateTime();
+    }
+}

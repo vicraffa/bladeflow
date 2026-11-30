@@ -672,6 +672,107 @@
         }
       }
     },
+    "/v1/clientes" : {
+      "get" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Buscar clientes por nome ou telefone (a partir de 3 caracteres)",
+        "operationId" : "buscar",
+        "parameters" : [ {
+          "name" : "busca",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "pagina",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "tamanho",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Página de clientes",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaginaClienteVisto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "VALIDACAO (busca curta)",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "SEM_PERMISSAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Cadastro rápido de cliente pela recepção (sem senha)",
+        "description" : "Telefone com conta reaproveita a conta (contaExistente). O cliente acessa o app pela recuperação de senha.",
+        "operationId" : "cadastrar",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ClienteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "409" : {
+            "description" : "CONTA_DESATIVADA",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClienteCadastrado"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/barbeiros" : {
       "get" : {
         "tags" : [ "Cadastro" ],
@@ -1330,6 +1431,95 @@
         }
       }
     },
+    "/v1/agendamentos" : {
+      "post" : {
+        "tags" : [ "Agenda" ],
+        "summary" : "Criar agendamento avulso",
+        "description" : "App (CLIENTE): o cliente é sempre o da conta. Painel (ATENDENTE, ADMIN): informe clienteId. Sem barbeiroId = qualquer um. A origem vem do canal do token.",
+        "operationId" : "criar_3",
+        "parameters" : [ {
+          "name" : "Idempotency-Key",
+          "in" : "header",
+          "description" : "UUID gerado ao abrir o formulário; repetir o envio devolve o mesmo agendamento",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AgendamentoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Agendamento criado (ou o já criado com a mesma Idempotency-Key)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgendamentoResposta"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "VALIDACAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "SEM_PERMISSAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "NAO_ENCONTRADO (unidade, serviço ou cliente)",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "HORARIO_INDISPONIVEL ou AGENDAMENTO_SOBREPOSTO_CONTA",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "ANTECEDENCIA_INSUFICIENTE, FORA_DO_HORIZONTE, BARBEIRO_INDISPONIVEL, SERVICO_INATIVO ou CHAVE_IDEMPOTENCIA_REUTILIZADA",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/unidades/{id}/excecoes" : {
       "get" : {
         "tags" : [ "Cadastro" ],
@@ -1377,6 +1567,92 @@
         }
       }
     },
+    "/v1/unidades/{id}/disponibilidade" : {
+      "get" : {
+        "tags" : [ "Agenda" ],
+        "summary" : "Horários livres na grade de 15 min",
+        "description" : "Sem barbeiroId = qualquer um, com o menor preço do horário (a partir de). Respeita 1 h de antecedência e o horizonte de 1 mês.",
+        "operationId" : "horarios",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "data",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "servicoIds",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          }
+        }, {
+          "name" : "barbeiroId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Horários e barbeiros do dia",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DisponibilidadeResposta"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "VALIDACAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "NAO_ENCONTRADO (unidade ou serviço)",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "FORA_DO_HORIZONTE, BARBEIRO_INDISPONIVEL ou SERVICO_INATIVO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/me" : {
       "get" : {
         "tags" : [ "Minha conta" ],
@@ -1395,6 +1671,89 @@
           },
           "401" : {
             "description" : "NAO_AUTENTICADO ou SESSAO_INVALIDA",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/agendamentos" : {
+      "get" : {
+        "tags" : [ "Agenda" ],
+        "summary" : "Meus agendamentos (cliente): próximos ou histórico, paginados",
+        "operationId" : "meus",
+        "parameters" : [ {
+          "name" : "periodo",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "PROXIMOS",
+            "enum" : [ "PROXIMOS", "HISTORICO" ]
+          }
+        }, {
+          "name" : "pagina",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "tamanho",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Página de agendamentos",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaginaAgendamentoResposta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/agendamentos/{id}" : {
+      "get" : {
+        "tags" : [ "Agenda" ],
+        "summary" : "Um agendamento meu (cliente); o de outro cliente responde 404",
+        "operationId" : "meu",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Agendamento",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgendamentoResposta"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1456,6 +1815,110 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/BarbeiroDetalheResposta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/agendamentos/{id}" : {
+      "get" : {
+        "tags" : [ "Agenda" ],
+        "summary" : "Detalhe do agendamento (recepção; barbeiro só os dele)",
+        "operationId" : "detalhe_2",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Agendamento",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgendamentoResposta"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/agenda" : {
+      "get" : {
+        "tags" : [ "Agenda" ],
+        "summary" : "Agenda do período (dias de São Paulo, até 31)",
+        "description" : "Barbeiro: só a própria agenda, sem o telefone do cliente.",
+        "operationId" : "agenda",
+        "parameters" : [ {
+          "name" : "inicio",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "fim",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "unidadeId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "barbeiroId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Agendamentos do período",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AgendamentoResposta"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "VALIDACAO (período)",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -1708,6 +2171,47 @@
           }
         }
       },
+      "ClienteRequest" : {
+        "type" : "object",
+        "properties" : {
+          "nome" : {
+            "type" : "string"
+          },
+          "telefone" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ClienteCadastrado" : {
+        "type" : "object",
+        "properties" : {
+          "cliente" : {
+            "$ref" : "#/components/schemas/ClienteVisto"
+          },
+          "contaExistente" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ClienteVisto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "usuarioId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "telefone" : {
+            "type" : "string"
+          }
+        }
+      },
       "BarbeiroRequest" : {
         "type" : "object",
         "properties" : {
@@ -1910,6 +2414,185 @@
         },
         "required" : [ "codigo", "telefone" ]
       },
+      "AgendamentoRequest" : {
+        "type" : "object",
+        "properties" : {
+          "unidadeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "servicoIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          },
+          "barbeiroId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "inicio" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "clienteId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "AgendamentoResposta" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "unidadeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "unidadeNome" : {
+            "type" : "string"
+          },
+          "barbeiroId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "barbeiroNome" : {
+            "type" : "string"
+          },
+          "clienteId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "clienteNome" : {
+            "type" : "string"
+          },
+          "clienteTelefone" : {
+            "type" : "string"
+          },
+          "inicio" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "fim" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "AGENDADO", "CONCLUIDO", "CANCELADO", "NAO_COMPARECEU", "NAO_ATUALIZADO" ]
+          },
+          "semPreferencia" : {
+            "type" : "boolean"
+          },
+          "encaixe" : {
+            "type" : "boolean"
+          },
+          "origem" : {
+            "type" : "string",
+            "enum" : [ "APP", "PAINEL" ]
+          },
+          "itens" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ItemResposta"
+            }
+          },
+          "total" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ItemResposta" : {
+        "type" : "object",
+        "properties" : {
+          "servicoId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "preco" : {
+            "type" : "string"
+          },
+          "duracaoMinutos" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "DeForaResposta" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "servicosQueNaoFaz" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "DisponibilidadeResposta" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "duracaoMinutos" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "horarios" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/HorarioResposta"
+            }
+          },
+          "barbeiros" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BarbeiroResposta"
+            }
+          },
+          "deFora" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DeForaResposta"
+            }
+          }
+        }
+      },
+      "HorarioResposta" : {
+        "type" : "object",
+        "properties" : {
+          "inicio" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "barbeiroIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          },
+          "aPartirDe" : {
+            "type" : "string"
+          }
+        }
+      },
       "MeResponse" : {
         "type" : "object",
         "properties" : {
@@ -1928,11 +2611,57 @@
           }
         }
       },
+      "PaginaAgendamentoResposta" : {
+        "type" : "object",
+        "properties" : {
+          "itens" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AgendamentoResposta"
+            }
+          },
+          "pagina" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "tamanho" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "TermosResponse" : {
         "type" : "object",
         "properties" : {
           "versao" : {
             "type" : "string"
+          }
+        }
+      },
+      "PaginaClienteVisto" : {
+        "type" : "object",
+        "properties" : {
+          "itens" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ClienteVisto"
+            }
+          },
+          "pagina" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "tamanho" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },

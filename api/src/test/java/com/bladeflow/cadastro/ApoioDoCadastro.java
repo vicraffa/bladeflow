@@ -13,9 +13,9 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /** Usuários com perfil, login e chamadas autenticadas para os testes do cadastro. */
-class ApoioDoCadastro {
+public class ApoioDoCadastro {
 
-    static final String SENHA = "senha-segura-1";
+    public static final String SENHA = "senha-segura-1";
     private static final AtomicInteger SEQUENCIA = new AtomicInteger();
     private static volatile String hashDaSenha;
 
@@ -25,7 +25,7 @@ class ApoioDoCadastro {
     private final PasswordEncoder senhas;
     private final String prefixoTelefone;
 
-    ApoioDoCadastro(
+    public ApoioDoCadastro(
             MockMvc mvc, JsonMapper json, JdbcTemplate jdbc, PasswordEncoder senhas, int area) {
         this.mvc = mvc;
         this.json = json;
@@ -34,7 +34,7 @@ class ApoioDoCadastro {
         this.prefixoTelefone = "+55" + area + "9";
     }
 
-    String telefone() {
+    public String telefone() {
         return String.format("%s%08d", prefixoTelefone, SEQUENCIA.incrementAndGet());
     }
 
@@ -44,7 +44,7 @@ class ApoioDoCadastro {
     }
 
     /** Conta confirmada, com senha, e os perfis informados. Retorna o id. */
-    long usuario(String telefone, String... perfis) {
+    public long usuario(String telefone, String... perfis) {
         if (hashDaSenha == null) {
             hashDaSenha = senhas.encode(SENHA);
         }
@@ -65,13 +65,13 @@ class ApoioDoCadastro {
     }
 
     /** Token de acesso (canal APP) de uma conta nova com os perfis. */
-    String entrarComo(String... perfis) throws Exception {
+    public String entrarComo(String... perfis) throws Exception {
         String telefone = telefone();
         usuario(telefone, perfis);
         return token(telefone);
     }
 
-    String token(String telefone) throws Exception {
+    public String token(String telefone) throws Exception {
         MockHttpServletResponse resposta =
                 enviar(
                         MockMvcRequestBuildersAcesso.post("/v1/auth/login"),
@@ -80,24 +80,24 @@ class ApoioDoCadastro {
         return corpo(resposta).get("tokenAcesso").asString();
     }
 
-    long idDoUsuario(String telefone) {
+    public long idDoUsuario(String telefone) {
         return jdbc.queryForObject(
                 "SELECT id FROM usuario WHERE telefone = ?", Long.class, telefone);
     }
 
-    MockHttpServletResponse get(String token, String rota) throws Exception {
+    public MockHttpServletResponse get(String token, String rota) throws Exception {
         return enviar(MockMvcRequestBuildersAcesso.get(rota), token, null);
     }
 
-    MockHttpServletResponse post(String token, String rota, Object corpo) throws Exception {
+    public MockHttpServletResponse post(String token, String rota, Object corpo) throws Exception {
         return enviar(MockMvcRequestBuildersAcesso.post(rota), token, corpo);
     }
 
-    MockHttpServletResponse put(String token, String rota, Object corpo) throws Exception {
+    public MockHttpServletResponse put(String token, String rota, Object corpo) throws Exception {
         return enviar(MockMvcRequestBuildersAcesso.put(rota), token, corpo);
     }
 
-    MockHttpServletResponse delete(String token, String rota) throws Exception {
+    public MockHttpServletResponse delete(String token, String rota) throws Exception {
         return enviar(MockMvcRequestBuildersAcesso.delete(rota), token, null);
     }
 
@@ -116,21 +116,21 @@ class ApoioDoCadastro {
         return mvc.perform(pedido).andReturn().getResponse();
     }
 
-    JsonNode corpo(MockHttpServletResponse resposta) throws Exception {
+    public JsonNode corpo(MockHttpServletResponse resposta) throws Exception {
         return json.readTree(resposta.getContentAsString());
     }
 
-    String codigo(MockHttpServletResponse resposta) throws Exception {
+    public String codigo(MockHttpServletResponse resposta) throws Exception {
         return corpo(resposta).get("codigo").asString();
     }
 
-    int contar(String sql, Object... parametros) {
+    public int contar(String sql, Object... parametros) {
         return jdbc.queryForObject(sql, Integer.class, parametros);
     }
 
     // ------------------------------------------------------------ dados prontos
 
-    long unidade(String admin, String nome) throws Exception {
+    public long unidade(String admin, String nome) throws Exception {
         MockHttpServletResponse resposta =
                 post(
                         admin,
@@ -147,7 +147,7 @@ class ApoioDoCadastro {
         return corpo(resposta).get("id").asLong();
     }
 
-    long servico(String admin, String nome, int duracao, String preco) throws Exception {
+    public long servico(String admin, String nome, int duracao, String preco) throws Exception {
         MockHttpServletResponse resposta =
                 post(
                         admin,
@@ -156,7 +156,7 @@ class ApoioDoCadastro {
         return corpo(resposta).get("id").asLong();
     }
 
-    long barbeiro(String admin, long unidadeId) throws Exception {
+    public long barbeiro(String admin, long unidadeId) throws Exception {
         MockHttpServletResponse resposta =
                 post(
                         admin,
