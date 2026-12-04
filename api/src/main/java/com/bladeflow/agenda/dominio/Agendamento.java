@@ -127,6 +127,10 @@ public class Agendamento {
         return Dinheiro.normalizar(avulsos.subtract(desconto).max(BigDecimal.ZERO));
     }
 
+    public BigDecimal getDesconto() {
+        return Dinheiro.normalizar(desconto);
+    }
+
     public Long getAssinaturaId() {
         return assinaturaId;
     }

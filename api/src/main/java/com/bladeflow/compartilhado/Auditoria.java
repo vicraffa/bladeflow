@@ -3,6 +3,7 @@ package com.bladeflow.compartilhado;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -54,6 +55,41 @@ public class Auditoria {
                 motivo,
                 usuarioId,
                 Timestamp.from(Instant.now(relogio)));
+    }
+
+    /** Um registro, para mostrar o histórico (antes, depois, motivo e quem fez). */
+    public record Registro(
+            String acao,
+            JsonNode antes,
+            JsonNode depois,
+            String motivo,
+            Long usuarioId,
+            Instant ocorridoEm) {}
+
+    /** Os registros de uma ação da entidade, do mais antigo para o mais novo. */
+    @Transactional(readOnly = true)
+    public List<Registro> historico(String entidade, long entidadeId, String acao) {
+        return jdbc.query(
+                """
+                SELECT acao, antes::text, depois::text, motivo, usuario_id, ocorrido_em
+                FROM auditoria WHERE entidade = ? AND entidade_id = ? AND acao = ?
+                ORDER BY id
+                """,
+                (linha, n) ->
+                        new Registro(
+                                linha.getString(1),
+                                linha.getString(2) == null
+                                        ? null
+                                        : json.readTree(linha.getString(2)),
+                                linha.getString(3) == null
+                                        ? null
+                                        : json.readTree(linha.getString(3)),
+                                linha.getString(4),
+                                linha.getObject(5, Long.class),
+                                linha.getTimestamp(6).toInstant()),
+                entidade,
+                entidadeId,
+                acao);
     }
 
     /** O {@code depois} do registro mais recente de uma ação, para reler o que foi decidido. */

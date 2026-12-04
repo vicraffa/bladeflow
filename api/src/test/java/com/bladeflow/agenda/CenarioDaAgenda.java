@@ -39,7 +39,9 @@ class CenarioDaAgenda {
     private final MockMvc mvc;
     private final JsonMapper json;
 
-    final String admin;
+    /** Renovável: o token vence em 15 min de relógio (testes que avançam o tempo). */
+    String admin;
+
     final long unidade;
     final long corte;
     final long barba;

@@ -95,7 +95,12 @@ Complementa a [arquitetura](../ARQUITETURA.md). Em caso de dúvida, a regra mais
 | `LIMITE_AGENDAMENTOS_FUTUROS` | 409 | Máximo de agendamentos futuros do plano |
 | `AVULSO_SO_NO_PAINEL` | 422 | Pedido de avulso fora do painel (P38) |
 | `ASSINATURA_ATIVA_EXISTENTE` | 409 | Cliente já tem assinatura ativa |
-| `PAGAMENTO_JA_REGISTRADO` | 409 | Já existe pagamento válido |
+| `PAGAMENTO_JA_REGISTRADO` | 409 | Já existe pagamento válido (também ao mudar o desconto de atendimento pago, P39) |
+| `PAGAMENTO_VALIDO` | 409 | Cancelar ou marcar falta em atendimento com pagamento válido; anule antes (P39) |
+| `PAGAMENTO_ANULADO` | 409 | Corrigir pagamento anulado (P39) |
+| `STATUS_SEM_PAGAMENTO` | 422 | Pagamento ou desconto em atendimento cancelado ou com falta (P39) |
+| `SEM_VALOR_DEVIDO` | 422 | Atendimento sem valor a cobrar (coberto ou com desconto total), também na correção (P39) |
+| `ANULACAO_DE_CICLO_INDISPONIVEL` | 422 | Anular pagamento de ciclo de assinatura (P39) |
 | `CICLO_DIVERGENTE` | 409 | `numeroCiclo` da renovação não é o próximo ciclo |
 | `CANCELAMENTO_AGENDADO` | 422 | Renovar assinatura com cancelamento agendado (P37) |
 | `PLANO_INDISPONIVEL` | 422 | Contratar plano inativo ou inexistente (P37) |
@@ -105,7 +110,7 @@ Complementa a [arquitetura](../ARQUITETURA.md). Em caso de dúvida, a regra mais
 | `BARBEIRO_INDISPONIVEL` | 422 | Barbeiro inativo, de outra unidade ou que não faz algum dos serviços (P34) |
 | `FORA_DO_HORIZONTE` | 422 | Data no passado ou depois de hoje + 1 mês (P34) |
 | `STATUS_INVALIDO` | 422 | Transição não permitida: status final ou origem errada (P35) |
-| `ANTES_DO_INICIO` | 422 | Concluir ou não compareceu antes do início do horário (P35) |
+| `ANTES_DO_INICIO` | 422 | Concluir, não compareceu ou registrar pagamento antes do início do horário (P35, P39) |
 | `JA_COMECOU` | 422 | Cliente cancelando pelo app depois do início (P35) |
 | `ENCAIXE_SO_NO_PAINEL` | 422 | Encaixe pedido fora do painel (P35) |
 | `FORA_DO_FUNCIONAMENTO` | 422 | Encaixe fora do funcionamento da unidade (P35) |
