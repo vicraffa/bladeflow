@@ -27,7 +27,8 @@ public class VistaDoAgendamento {
 
     /**
      * @param clienteTelefone só para ATENDENTE e ADMIN; nulo para barbeiro e cliente (P02)
-     * @param pagamento o pagamento não anulado, ou nulo
+     * @param pagamento o pagamento não anulado; só para ATENDENTE e ADMIN, nulo para barbeiro e
+     *     cliente (como o telefone)
      * @param quitado tem pagamento válido ou não deve nada (SPEC 4.5)
      */
     public record AgendamentoVisto(
@@ -63,7 +64,7 @@ public class VistaDoAgendamento {
         this.pagamentos = pagamentos;
     }
 
-    public List<AgendamentoVisto> montar(List<Agendamento> agendamentos, boolean comTelefone) {
+    public List<AgendamentoVisto> montar(List<Agendamento> agendamentos, boolean daRecepcao) {
         if (agendamentos.isEmpty()) {
             return List.of();
         }
@@ -99,7 +100,7 @@ public class VistaDoAgendamento {
                                     : barbeiros.getOrDefault(a.getBarbeiroId(), ""),
                             a.getClienteId(),
                             cliente == null ? "" : cliente.nome(),
-                            comTelefone && cliente != null ? cliente.telefone() : null,
+                            daRecepcao && cliente != null ? cliente.telefone() : null,
                             a.getInicio(),
                             a.getFim(),
                             a.getStatus(),
@@ -119,7 +120,7 @@ public class VistaDoAgendamento {
                             a.total(),
                             a.valorDevido(),
                             a.getDesconto(),
-                            pagamento,
+                            daRecepcao ? pagamento : null,
                             pagamento != null || a.valorDevido().signum() == 0,
                             a.getMotivoCancelamento(),
                             a.getOrigemCancelamento(),

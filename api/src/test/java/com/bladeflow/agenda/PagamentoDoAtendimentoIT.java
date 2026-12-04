@@ -282,6 +282,45 @@ class PagamentoDoAtendimentoIT {
                 .isEqualTo(403);
     }
 
+    /** Regressão (revisão do PR #16): cliente e barbeiro não veem forma, valor nem gorjeta. */
+    @Test
+    void clienteEBarbeiroNaoVeemOsDetalhesDoPagamento() throws Exception {
+        CenarioDaAgenda.BarbeiroLogado barbeiro = cenario.barbeiroLogado("Caio");
+        long doCaio =
+                cenario.id(
+                        cenario.agendar(
+                                cliente.token(),
+                                SEGUNDA,
+                                "15:00",
+                                List.of(cenario.corte),
+                                barbeiro.id(),
+                                null,
+                                null));
+        // Pagamento gravado direto: o relógio não anda e os tokens continuam válidos.
+        jdbc.update(
+                """
+                INSERT INTO pagamento (unidade_id, agendamento_id, valor, gorjeta, forma,
+                                       registrado_por, registrado_em)
+                SELECT unidade_id, id, 45.00, 5.00, 'PIX', criado_por, now()
+                FROM agendamento WHERE id = ?
+                """,
+                doCaio);
+
+        JsonNode doCliente =
+                cenario.apoio.corpo(
+                        cenario.apoio.get(cliente.token(), "/v1/me/agendamentos/" + doCaio));
+        JsonNode daAgenda =
+                cenario.apoio.corpo(
+                        cenario.apoio.get(barbeiro.token(), "/v1/agendamentos/" + doCaio));
+        JsonNode daRecepcao =
+                cenario.apoio.corpo(cenario.apoio.get(atendente, "/v1/agendamentos/" + doCaio));
+
+        assertThat(doCliente.get("pagamento").isNull()).isTrue();
+        assertThat(doCliente.get("quitado").asBoolean()).isTrue();
+        assertThat(daAgenda.get("pagamento").isNull()).isTrue();
+        assertThat(daRecepcao.get("pagamento").get("forma").asString()).isEqualTo("PIX");
+    }
+
     // ---------------------------------------------------------------------------------------
 
     /** O token vence em 15 min de relógio: renova as sessões da equipe ao avançar. */
