@@ -2138,7 +2138,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/RenovacaoRequest"
+                "$ref" : "#/components/schemas/RenovacaoDeAssinaturaRequest"
               }
             }
           },
@@ -3742,6 +3742,63 @@
         }
       }
     },
+    "/v1/agenda/grade" : {
+      "get" : {
+        "tags" : [ "Agenda" ],
+        "summary" : "Moldura da grade do dia (ATENDENTE, ADMIN)",
+        "description" : "Funcionamento da unidade na data (com a exceção aplicada; vazio = fechada) e, por barbeiro ativo, o expediente (funcionamento ∩ jornada) e os bloqueios com o motivo. Horas de parede de São Paulo, HH:mm.",
+        "operationId" : "grade",
+        "parameters" : [ {
+          "name" : "unidadeId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "data",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Moldura do dia",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GradeResposta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "SEM_PERMISSAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "NAO_ENCONTRADO (unidade)",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/bloqueios/{id}" : {
       "delete" : {
         "tags" : [ "Cadastro" ],
@@ -4236,7 +4293,7 @@
           "itens" : {
             "type" : "array",
             "items" : {
-              "$ref" : "#/components/schemas/ItemResposta"
+              "$ref" : "#/components/schemas/ItemDoAgendamento"
             }
           },
           "total" : {
@@ -4249,7 +4306,7 @@
             "type" : "string"
           },
           "pagamento" : {
-            "$ref" : "#/components/schemas/PagamentoResposta"
+            "$ref" : "#/components/schemas/PagamentoDoAgendamento"
           },
           "quitado" : {
             "type" : "boolean"
@@ -4279,6 +4336,54 @@
           },
           "devolveCredito" : {
             "type" : "boolean"
+          }
+        }
+      },
+      "ItemDoAgendamento" : {
+        "type" : "object",
+        "properties" : {
+          "servicoId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "preco" : {
+            "type" : "string"
+          },
+          "duracaoMinutos" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "coberto" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "PagamentoDoAgendamento" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "forma" : {
+            "type" : "string"
+          },
+          "valor" : {
+            "type" : "string"
+          },
+          "gorjeta" : {
+            "type" : "string"
+          },
+          "registradoEm" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "registradoPor" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },
@@ -4690,6 +4795,23 @@
           }
         }
       },
+      "RenovacaoDeAssinaturaRequest" : {
+        "type" : "object",
+        "properties" : {
+          "numeroCiclo" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "unidadeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "forma" : {
+            "type" : "string",
+            "enum" : [ "DINHEIRO", "PIX", "CARTAO" ]
+          }
+        }
+      },
       "AgendamentoRequest" : {
         "type" : "object",
         "properties" : {
@@ -4797,6 +4919,25 @@
           }
         }
       },
+      "BarbeiroDisponivel" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "preco" : {
+            "type" : "string"
+          },
+          "atendimentosNoDia" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "CoberturaResposta" : {
         "type" : "object",
         "properties" : {
@@ -4849,7 +4990,7 @@
           "barbeiros" : {
             "type" : "array",
             "items" : {
-              "$ref" : "#/components/schemas/BarbeiroResposta"
+              "$ref" : "#/components/schemas/BarbeiroDisponivel"
             }
           },
           "deFora" : {
@@ -5084,6 +5225,78 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/ForaDaLista"
+            }
+          }
+        }
+      },
+      "BloqueioDaGrade" : {
+        "type" : "object",
+        "properties" : {
+          "inicio" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "fim" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "motivo" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ColunaDaGrade" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "expediente" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FaixaDaGrade"
+            }
+          },
+          "bloqueios" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BloqueioDaGrade"
+            }
+          }
+        }
+      },
+      "FaixaDaGrade" : {
+        "type" : "object",
+        "properties" : {
+          "inicio" : {
+            "type" : "string"
+          },
+          "fim" : {
+            "type" : "string"
+          }
+        }
+      },
+      "GradeResposta" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "funcionamento" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FaixaDaGrade"
+            }
+          },
+          "barbeiros" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ColunaDaGrade"
             }
           }
         }

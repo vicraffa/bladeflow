@@ -192,6 +192,21 @@ public class CatalogoDaAgenda {
                 .toList();
     }
 
+    /** Bloqueio com o motivo, para a grade do painel (o motivo aparece escrito no bloqueio). */
+    public record BloqueioDoDia(Instant inicio, Instant fim, String motivo) {}
+
+    /** Bloqueios do barbeiro que tocam a data, por início. */
+    public List<BloqueioDoDia> bloqueiosDoDia(long barbeiroId, LocalDate data) {
+        return bloqueios
+                .findAllByBarbeiroIdAndInicioLessThanAndFimGreaterThanOrderByInicioAsc(
+                        barbeiroId,
+                        data.plusDays(1).atStartOfDay(Fuso.SAO_PAULO).toInstant(),
+                        data.atStartOfDay(Fuso.SAO_PAULO).toInstant())
+                .stream()
+                .map(b -> new BloqueioDoDia(b.getInicio(), b.getFim(), b.getMotivo()))
+                .toList();
+    }
+
     /** Barbeiro do usuário (perfil BARBEIRO), para filtrar a agenda dele. */
     public Optional<Long> barbeiroDoUsuario(long usuarioId) {
         return barbeiros.findByUsuarioId(usuarioId).map(Barbeiro::getId);

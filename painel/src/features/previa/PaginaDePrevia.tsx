@@ -263,6 +263,11 @@ export function PaginaDePrevia() {
           { texto: 'Lembrete de 24 h enviado', quando: '03/12, 10:00' },
         ]}
         aoCancelar={() => setAberto('cancelar')}
+        aoConcluir={() => undefined}
+        aoNaoCompareceu={() => undefined}
+        aoVerFicha={() => undefined}
+        aoAdicionarDesconto={() => undefined}
+        aoRegistrarPagamento={() => undefined}
       />
       <DialogoDeCancelamento
         aberto={aberto === 'cancelar'}

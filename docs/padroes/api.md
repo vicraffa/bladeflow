@@ -75,6 +75,7 @@ Complementa a [arquitetura](../ARQUITETURA.md). Em caso de dúvida, a regra mais
 - **Renovação** recebe `numeroCiclo` no corpo; ciclo já existente → `200` com ele.
 - **Confirmação de realocação** (e de bloqueio, jornada e inativação com agenda futura) recebe `idsPrevia` como parâmetro de query (a jornada tem corpo em array; P36); lista recalculada diferente → `422 CONFIRMACAO_NECESSARIA` com `afetados` no Problem Details.
 - Toda rota tem `@Operation` e `@ApiResponse` dos erros possíveis: o OpenAPI é o contrato dos fronts.
+- Records de pedido e resposta têm **nome simples único** em toda a API: o springdoc nomeia o schema pelo nome simples, e dois records iguais viram um schema só (um some do contrato). O `ArquiteturaTest` garante.
 
 ## Erros
 - Exceções de negócio estendem `RegraNegocioException(codigo, mensagem)` ou `ConflitoException(codigo, mensagem)`; um `@RestControllerAdvice` em `compartilhado` converte para `ProblemDetail` com `codigo`.

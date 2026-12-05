@@ -50,6 +50,7 @@ Tela inicial após o login: `/agenda` (ADMIN, ATENDENTE) ou `/minha-agenda` (só
 - Visões **Semana** e **Mês**: contagem por dia e barbeiro; um clique abre o dia. Ainda não desenhadas.
 - No celular: um barbeiro por vez (seletor em chips) em lista do dia, com a linha da hora atual, os intervalos livres ("Livre · 11:30–12:00 · Agendar"), o fora da jornada e o botão flutuante "Novo".
 - Botões **Novo agendamento** e **Encaixe**.
+- Montagem (painel PR 1): a moldura vem de `GET /v1/agenda/grade` (expediente e bloqueios do dia; a atendente não lê o cadastro do barbeiro) e os cartões de `GET /v1/agenda`. Ordem das colunas: barbeiros ativos da unidade, depois quem tem agendamento no dia mas saiu da unidade e, por último, "Sem barbeiro" quando houver. Um cancelado só aparece se o horário não foi reaproveitado por outro agendamento.
 
 ### Novo agendamento e encaixe (painel lateral)
 No desktop é uma **página única com seções numeradas** (1 a 5) e rodapé fixo com "Cancelar" e "Confirmar". No celular, os mesmos passos em telas separadas, com barra de progresso, "Voltar" e "Continuar" (decisão da revisão da rodada 1).
@@ -65,6 +66,7 @@ No **encaixe**, o passo 4 aceita horário fora da jornada ou bloqueado, com avis
 
 ### Detalhe do agendamento (painel lateral)
 - Status com cor e texto. "Concluir" e "Não compareceu" só são habilitados depois do início (SPEC 4.1). `NAO_ATUALIZADO` mostra "Corrigir status".
+- **Corrigir status** (a partir de `NAO_ATUALIZADO`): Concluído, Não compareceu, Cancelado pelo cliente ou pela barbearia. Como o horário já passou, cancelar pelo cliente fica sempre fora do prazo: se houver crédito, só o ADMIN vê "Devolver o crédito mesmo assim" (P35).
 - **Cancelar:** abre um diálogo com o motivo (cliente ou barbearia) e o aviso de crédito:
   - motivo barbearia: devolve sempre;
   - motivo cliente dentro da antecedência da unidade: devolve;

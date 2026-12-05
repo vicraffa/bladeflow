@@ -104,7 +104,7 @@ class AssinaturaController {
                     "CANCELAMENTO_AGENDADO, STATUS_INVALIDO ou CHAVE_IDEMPOTENCIA_REUTILIZADA")
     AssinaturaResposta renovar(
             @PathVariable long id,
-            @RequestBody RenovacaoRequest pedido,
+            @RequestBody RenovacaoDeAssinaturaRequest pedido,
             @Parameter(description = CHAVE)
                     @RequestHeader(name = "Idempotency-Key", required = false)
                     String chave,
@@ -178,7 +178,7 @@ class AssinaturaController {
 
     record ContratacaoRequest(Long clienteId, Long planoId, Long unidadeId, Forma forma) {}
 
-    record RenovacaoRequest(Integer numeroCiclo, Long unidadeId, Forma forma) {}
+    record RenovacaoDeAssinaturaRequest(Integer numeroCiclo, Long unidadeId, Forma forma) {}
 
     /** {@code total} e {@code disponivel} nulos = ilimitado. */
     record SaldoResposta(
