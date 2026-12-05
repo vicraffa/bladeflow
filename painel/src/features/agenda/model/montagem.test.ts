@@ -192,3 +192,18 @@ describe('aviso do crédito no cancelamento (SPEC 4.3)', () => {
     expect(avisoDoCredito(agendamento({}), 'cliente', 24, new Date()).texto).toMatch(/Sem crédito/)
   })
 })
+
+describe('regressões (PR #18)', () => {
+  it('a coluna "Sem barbeiro" não oferece horário livre nem fica toda cinza', () => {
+    const colunas = montarColunas(
+      grade,
+      [agendamento({ id: 4, barbeiroId: undefined })],
+      DIA,
+      { inicio: '09:00', fim: '19:00' },
+      ROTULOS,
+    )
+    const semBarbeiro = colunas.find((c) => c.barbeiroId === SEM_BARBEIRO)!
+    expect(semBarbeiro.foraDaJornada).toEqual([])
+    expect(itensDaLista(semBarbeiro, null).map((i) => i.tipo)).toEqual(['agendamento'])
+  })
+})

@@ -32,6 +32,7 @@ export const textos = {
   erro: 'Não foi possível carregar a agenda.',
   tentarDeNovo: 'Tentar de novo',
   semUnidade: 'Cadastre uma unidade para usar a agenda.',
+  escolhaAUnidade: 'Escolha a unidade no seletor acima para ver a agenda.',
   resumoDoDia: (hoje: boolean, n: number) =>
     `${hoje ? 'Hoje · ' : ''}${n} ${n === 1 ? 'agendamento' : 'agendamentos'}`,
   vazio: 'Nenhum agendamento neste dia',

@@ -41,8 +41,11 @@ export function useAgendaDoDiaVM() {
   const daUrl = parametros.get('data')
   const data = daUrl && DATA.test(daUrl) ? daUrl : hoje
   const unidadeDaUrl = Number(parametros.get('unidade'))
+  // Sem unidade na URL ("Todas as unidades"): com uma unidade só, usa ela; com mais, pede a escolha
+  // (a grade é de uma unidade; mostrar a primeira esconderia as outras).
+  const lista = unidades.data ?? []
   const unidade =
-    (unidades.data ?? []).find((u) => u.id === unidadeDaUrl) ?? unidades.data?.[0] ?? null
+    lista.find((u) => u.id === unidadeDaUrl) ?? (lista.length === 1 ? lista[0] : null) ?? null
   const unidadeId = unidade?.id ?? null
 
   const grade = useGradeDoDia(unidadeId, data)
@@ -89,8 +92,9 @@ export function useAgendaDoDiaVM() {
     ehHoje,
     nomeDaUnidade: unidade?.nome ?? '',
     unidadeId,
-    semUnidade: unidades.isSuccess && unidadeId == null,
-    carregando: unidades.isPending || grade.isPending || dia.isPending,
+    semUnidade: unidades.isSuccess && lista.length === 0,
+    escolhaAUnidade: unidades.isSuccess && lista.length > 1 && unidadeId == null,
+    carregando: unidades.isPending || (unidadeId != null && (grade.isPending || dia.isPending)),
     erro: grade.isError || dia.isError,
     vazio: (dia.data ?? []).length === 0,
     resumo: textos.resumoDoDia(ehHoje, totalDoDia),

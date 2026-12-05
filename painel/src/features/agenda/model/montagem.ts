@@ -134,12 +134,14 @@ export function montarColunas(
     expediente: Faixa[],
     bloqueios: ColunaDeBarbeiro['bloqueios'],
     jornada: string,
+    /** Sem barbeiro não tem jornada: nada em cinza e nenhum horário livre. */
+    semJornada = false,
   ): ColunaMontada => ({
     barbeiroId: id,
     nome,
     jornada,
     expediente,
-    foraDaJornada: subtrair([limites], expediente),
+    foraDaJornada: semJornada ? [] : subtrair([limites], expediente),
     bloqueios,
     agendamentos: cartoes(id),
   })
@@ -167,7 +169,7 @@ export function montarColunas(
     colunas.push(coluna(chave, lista[0]?.barbeiroNome ?? '', [], [], rotulos.foraDaUnidade))
   }
   if (porBarbeiro.has(SEM_BARBEIRO)) {
-    colunas.push(coluna(SEM_BARBEIRO, rotulos.semBarbeiro, [limites], [], ''))
+    colunas.push(coluna(SEM_BARBEIRO, rotulos.semBarbeiro, [], [], '', true))
   }
   return colunas
 }

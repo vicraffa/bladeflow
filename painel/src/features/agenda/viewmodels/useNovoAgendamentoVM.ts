@@ -94,7 +94,8 @@ export function useNovoAgendamentoVM(p: ParametrosDoNovo) {
   const servicos = useServicos(false)
   const barbeirosDaUnidade = useBarbeiros(p.unidadeId)
   const criar = useCriarAgendamento()
-  const barbeiroId = barbeiro && barbeiro !== QUALQUER_UM ? Number(barbeiro) : undefined
+  // Só id numérico: "Qualquer um" e colunas sem barbeiro não viram barbeiroId.
+  const barbeiroId = /^\d+$/.test(barbeiro) ? Number(barbeiro) : undefined
 
   const filtro = { unidadeId: p.unidadeId, data, servicoIds, clienteId: cliente?.id }
   const geral = useDisponibilidade(servicoIds.length ? filtro : null)

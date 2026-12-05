@@ -17,6 +17,9 @@ function Conteudo({ vm }: { vm: AgendaDoDiaVM }) {
   if (vm.semUnidade) {
     return <p className="text-sm text-muted-foreground">{textos.semUnidade}</p>
   }
+  if (vm.escolhaAUnidade) {
+    return <p className="text-sm text-muted-foreground">{textos.escolhaAUnidade}</p>
+  }
   if (vm.carregando) return <AgendaCarregando />
   if (vm.erro) {
     return (
