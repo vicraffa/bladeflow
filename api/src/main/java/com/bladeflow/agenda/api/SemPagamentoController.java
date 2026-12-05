@@ -1,10 +1,10 @@
 package com.bladeflow.agenda.api;
 
 import com.bladeflow.agenda.aplicacao.SemPagamento;
+import com.bladeflow.compartilhado.Pagina;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -23,15 +23,21 @@ class SemPagamentoController {
     @GetMapping("/v1/pendencias/sem-pagamento")
     @Operation(
             summary = "Atendimentos concluídos sem pagamento (ATENDENTE, ADMIN)",
-            description = "aReceber é a soma dos valores devidos. Sem unidadeId = todas.")
-    @ApiResponse(responseCode = "200", description = "Pendências, por início")
+            description =
+                    "Paginada, por início. aReceber soma os valores devidos de todas as páginas."
+                            + " Sem unidadeId = todas.")
+    @ApiResponse(responseCode = "200", description = "Pendências")
+    @ApiResponse(responseCode = "400", description = "VALIDACAO (pagina, tamanho)")
     @ApiResponse(responseCode = "403", description = "SEM_PERMISSAO")
-    PendenciasResposta pendencias(@RequestParam(required = false) Long unidadeId) {
-        SemPagamento.Pendencias pendencias = semPagamento.pendencias(unidadeId);
+    PendenciasResposta pendencias(
+            @RequestParam(required = false) Long unidadeId,
+            @RequestParam(required = false) Integer pagina,
+            @RequestParam(required = false) Integer tamanho) {
+        SemPagamento.Pendencias pendencias = semPagamento.pendencias(unidadeId, pagina, tamanho);
         return new PendenciasResposta(
                 pendencias.aReceber().toPlainString(),
-                pendencias.agendamentos().stream().map(AgendamentoResposta::de).toList());
+                pendencias.agendamentos().map(AgendamentoResposta::de));
     }
 
-    record PendenciasResposta(String aReceber, List<AgendamentoResposta> agendamentos) {}
+    record PendenciasResposta(String aReceber, Pagina<AgendamentoResposta> agendamentos) {}
 }

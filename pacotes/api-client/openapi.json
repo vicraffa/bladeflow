@@ -3002,7 +3002,7 @@
       "get" : {
         "tags" : [ "Pagamento" ],
         "summary" : "Atendimentos concluídos sem pagamento (ATENDENTE, ADMIN)",
-        "description" : "aReceber é a soma dos valores devidos. Sem unidadeId = todas.",
+        "description" : "Paginada, por início. aReceber soma os valores devidos de todas as páginas. Sem unidadeId = todas.",
         "operationId" : "pendencias",
         "parameters" : [ {
           "name" : "unidadeId",
@@ -3012,14 +3012,40 @@
             "type" : "integer",
             "format" : "int64"
           }
+        }, {
+          "name" : "pagina",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "tamanho",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
         } ],
         "responses" : {
           "200" : {
-            "description" : "Pendências, por início",
+            "description" : "Pendências",
             "content" : {
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/PendenciasResposta"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "VALIDACAO (pagina, tamanho)",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -4768,6 +4794,29 @@
           }
         }
       },
+      "PaginaAgendamentoResposta" : {
+        "type" : "object",
+        "properties" : {
+          "itens" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AgendamentoResposta"
+            }
+          },
+          "pagina" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "tamanho" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PendenciasResposta" : {
         "type" : "object",
         "properties" : {
@@ -4775,10 +4824,7 @@
             "type" : "string"
           },
           "agendamentos" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/AgendamentoResposta"
-            }
+            "$ref" : "#/components/schemas/PaginaAgendamentoResposta"
           }
         }
       },
@@ -4815,29 +4861,6 @@
             "items" : {
               "type" : "string"
             }
-          }
-        }
-      },
-      "PaginaAgendamentoResposta" : {
-        "type" : "object",
-        "properties" : {
-          "itens" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/AgendamentoResposta"
-            }
-          },
-          "pagina" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "tamanho" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "total" : {
-            "type" : "integer",
-            "format" : "int64"
           }
         }
       },

@@ -2,6 +2,7 @@ package com.bladeflow.agenda;
 
 import static com.bladeflow.agenda.CenarioDaAgenda.SEGUNDA;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 import com.bladeflow.PostgresTestcontainer;
 import com.bladeflow.RelogioDeTeste;
@@ -247,6 +248,68 @@ class CorrecaoEAnulacaoDePagamentoIT {
                                 Integer.class,
                                 agendamento))
                 .isEqualTo(1);
+    }
+
+    /** Revisão do PR #16, achado 1: na correção, valor fora do limite é 400, nunca 500. */
+    @Test
+    void correcaoComValorForaDoLimiteEValidacao() throws Exception {
+        long pagamento = pagar("PIX", null);
+
+        MockHttpServletResponse[] respostas = new MockHttpServletResponse[2];
+        assertTimeoutPreemptively(
+                Duration.ofSeconds(20),
+                () -> {
+                    respostas[0] =
+                            corrigir(
+                                    pagamento,
+                                    Map.of("gorjeta", "100000000.00", "motivo", "Gorjeta"));
+                    respostas[1] =
+                            corrigir(
+                                    pagamento, Map.of("desconto", "1e999999999", "motivo", "Desc"));
+                });
+
+        assertThat(respostas[0].getStatus()).isEqualTo(400);
+        assertThat(respostas[1].getStatus()).isEqualTo(400);
+        assertThat(correcoes(pagamento)).isZero();
+    }
+
+    /**
+     * Revisão do PR #16, achado 2: mudar só o motivo do desconto não pode auditar antes == depois.
+     */
+    @Test
+    void correcaoDoMotivoDoDescontoFicaVisivelNaAuditoria() throws Exception {
+        long pagamento = pagar("PIX", null);
+        corrigir(
+                pagamento,
+                Map.of("desconto", "10.00", "motivoDesconto", "Promoção", "motivo", "Desconto"));
+
+        MockHttpServletResponse resposta =
+                corrigir(pagamento, Map.of("motivoDesconto", "Cliente fiel", "motivo", "Texto"));
+
+        assertThat(resposta.getStatus()).isEqualTo(200);
+        JsonNode ultima = cenario.apoio.corpo(resposta).get("correcoes").get(1);
+        assertThat(ultima.get("antes")).isNotEqualTo(ultima.get("depois"));
+        // O texto antigo não se perde (decisão A da revisão do PR #16).
+        assertThat(ultima.get("antes").get("motivoDesconto").asString()).isEqualTo("Promoção");
+        assertThat(ultima.get("depois").get("motivoDesconto").asString()).isEqualTo("Cliente fiel");
+    }
+
+    /** Revisão do PR #16, achado 4: desconto zerado na correção não guarda motivo de desconto. */
+    @Test
+    void descontoZeradoNaCorrecaoLimpaOMotivo() throws Exception {
+        long pagamento = pagar("PIX", null);
+        corrigir(
+                pagamento,
+                Map.of("desconto", "10.00", "motivoDesconto", "Promoção", "motivo", "Desconto"));
+
+        corrigir(pagamento, Map.of("desconto", "0.00", "motivo", "Sem desconto afinal"));
+
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT motivo_desconto FROM agendamento WHERE id = ?",
+                                String.class,
+                                agendamento))
+                .isNull();
     }
 
     // ---------------------------------------------------------------------------------------

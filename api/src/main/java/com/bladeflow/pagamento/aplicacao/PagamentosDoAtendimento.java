@@ -51,6 +51,9 @@ public class PagamentosDoAtendimento {
     static final String ANULADO = "PAGAMENTO_ANULADO";
     static final String DESCONTO = "DESCONTO_ALTERADO";
 
+    /** Maior valor de NUMERIC(10,2). */
+    private static final BigDecimal MAXIMO = new BigDecimal("99999999.99");
+
     private static final int MOTIVO_MINIMO = 3;
     private static final int MOTIVO_MAXIMO = 200;
     private static final int MOTIVO_DESCONTO_MAXIMO = 120;
@@ -118,8 +121,10 @@ public class PagamentosDoAtendimento {
         if (forma == null) {
             throw new EntradaInvalidaException("forma", "Escolha Dinheiro, Pix ou Cartão.");
         }
-        BigDecimal gorjeta = gorjetaInformada == null ? Dinheiro.de("0") : gorjetaInformada;
-        exigirValor(gorjeta, "gorjeta");
+        BigDecimal informada = gorjetaInformada == null ? Dinheiro.de("0") : gorjetaInformada;
+        exigirValor(informada, "gorjeta");
+        // "5" e "5.00" são o mesmo pedido para a Idempotency-Key (revisão do PR #16).
+        BigDecimal gorjeta = Dinheiro.normalizar(informada);
         String hash = null;
         if (chave != null) {
             hash = idempotencia.hash(new CorpoCanonico(agendamentoId, forma, gorjeta));
@@ -175,13 +180,19 @@ public class PagamentosDoAtendimento {
             throw new EntradaInvalidaException("desconto", "Informe o desconto (0 para nenhum).");
         }
         exigirValor(desconto, "desconto");
-        String motivo = motivoDoDesconto(motivoDesconto);
+        String motivo = desconto.signum() == 0 ? null : motivoDoDesconto(motivoDesconto);
         Cobranca atendimento = cobranca.travar(agendamentoId);
         if (atendimento.situacao() == Situacao.CANCELADO
                 || atendimento.situacao() == Situacao.NAO_COMPARECEU) {
             throw statusSemPagamento();
         }
         exigirDescontoAte(desconto, atendimento);
+        if (desconto.signum() > 0
+                && desconto.compareTo(atendimento.avulsos()) == 0
+                && !usuario.tem(Perfil.ADMIN)) {
+            // Desconto total tira o atendimento das pendências: só o ADMIN (P39, revisão #16).
+            throw new AccessDeniedException("só o ADMIN dá desconto total");
+        }
         if (pagamentos.validoDoAgendamento(agendamentoId).isPresent()) {
             throw new ConflitoException(
                     "PAGAMENTO_JA_REGISTRADO",
@@ -196,8 +207,15 @@ public class PagamentosDoAtendimento {
                 "agendamento",
                 agendamentoId,
                 DESCONTO,
-                Map.of("desconto", atendimento.desconto().toPlainString()),
-                Map.of("desconto", desconto.toPlainString()),
+                comMotivoDoDesconto(
+                        new LinkedHashMap<>(
+                                Map.of("desconto", atendimento.desconto().toPlainString())),
+                        atendimento.motivoDesconto(),
+                        !Objects.equals(motivo, atendimento.motivoDesconto())),
+                comMotivoDoDesconto(
+                        new LinkedHashMap<>(Map.of("desconto", desconto.toPlainString())),
+                        motivo,
+                        !Objects.equals(motivo, atendimento.motivoDesconto())),
                 motivo,
                 usuario.usuarioId());
     }
@@ -257,6 +275,13 @@ public class PagamentosDoAtendimento {
         } else if (atendimento != null && correcao.motivoDesconto() != null) {
             motivoDesconto = motivoDoDesconto(correcao.motivoDesconto());
         }
+        if (desconto != null && desconto.signum() == 0) {
+            // Sem desconto, não há motivo de desconto (revisão do PR #16).
+            motivoDesconto = null;
+        }
+        boolean mudouMotivoDoDesconto =
+                atendimento != null
+                        && !Objects.equals(motivoDesconto, atendimento.motivoDesconto());
         boolean mudouDesconto =
                 atendimento != null
                         && (desconto.compareTo(descontoAntes) != 0
@@ -278,13 +303,19 @@ public class PagamentosDoAtendimento {
                 "pagamento",
                 pagamentoId,
                 CORRIGIDO,
-                snapshot(
-                        atual.agendamentoId(),
-                        atual.valor(),
-                        atual.gorjeta(),
-                        atual.forma(),
-                        descontoAntes),
-                snapshot(atual.agendamentoId(), valor, gorjeta, forma, desconto),
+                comMotivoDoDesconto(
+                        snapshot(
+                                atual.agendamentoId(),
+                                atual.valor(),
+                                atual.gorjeta(),
+                                atual.forma(),
+                                descontoAntes),
+                        atendimento == null ? null : atendimento.motivoDesconto(),
+                        mudouMotivoDoDesconto),
+                comMotivoDoDesconto(
+                        snapshot(atual.agendamentoId(), valor, gorjeta, forma, desconto),
+                        motivoDesconto,
+                        mudouMotivoDoDesconto),
                 motivo,
                 usuario.usuarioId());
         log.info("pagamento corrigido id={}", pagamentoId);
@@ -402,6 +433,11 @@ public class PagamentosDoAtendimento {
 
     /** Não negativo e com no máximo 2 casas (dinheiro em centavos). */
     private static void exigirValor(BigDecimal valor, String campo) {
+        // O teto vem antes de tudo: compareTo olha o expoente primeiro, então "1e999999999" é
+        // recusado sem expandir o número (revisão do PR #16).
+        if (valor.compareTo(MAXIMO) > 0) {
+            throw new EntradaInvalidaException(campo, "O valor máximo é 99999999.99.");
+        }
         if (valor.signum() < 0 || valor.stripTrailingZeros().scale() > Dinheiro.ESCALA) {
             throw new EntradaInvalidaException(
                     campo, "Use um valor em reais, sem centavos de centavo.");
@@ -427,6 +463,19 @@ public class PagamentosDoAtendimento {
                     "motivoDesconto", "O motivo do desconto tem até 120 caracteres.");
         }
         return limpo;
+    }
+
+    /**
+     * Quando o motivo do desconto muda, o texto antes e depois entra no snapshot, para não se
+     * perder (decisão do usuário na revisão do PR #16). É texto livre: o painel orienta a não
+     * escrever dados pessoais, como no motivo da correção (P28). Sem mudança, o texto fica fora.
+     */
+    private static Map<String, Object> comMotivoDoDesconto(
+            Map<String, Object> snapshot, String texto, boolean mudou) {
+        if (mudou) {
+            snapshot.put("motivoDesconto", texto);
+        }
+        return snapshot;
     }
 
     /** Snapshot sem dado pessoal: só valores e ids. */

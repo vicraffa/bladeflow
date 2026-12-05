@@ -2,15 +2,23 @@ package com.bladeflow.agenda;
 
 import static com.bladeflow.agenda.CenarioDaAgenda.SEGUNDA;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 import com.bladeflow.PostgresTestcontainer;
 import com.bladeflow.RelogioDeTeste;
 import com.bladeflow.identidade.CanalDeTeste;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -194,7 +202,17 @@ class PagamentoDoAtendimentoIT {
     void descontoTotalNaoGeraPagamento() throws Exception {
         avancar(ATE_O_INICIO);
         concluir();
-        desconto("40.00", "Cortesia");
+        // Desconto total: só o ADMIN (revisão do PR #16, P39).
+        MockHttpServletResponse pelaAtendente = desconto("40.00", "Cortesia");
+        assertThat(pelaAtendente.getStatus()).isEqualTo(403);
+        assertThat(cenario.apoio.corpo(pelaAtendente).get("codigo").asString())
+                .isEqualTo("SEM_PERMISSAO");
+        MockHttpServletResponse peloAdmin =
+                cenario.apoio.put(
+                        cenario.admin,
+                        "/v1/agendamentos/" + agendamento + "/desconto",
+                        Map.of("desconto", "40.00", "motivoDesconto", "Cortesia"));
+        assertThat(peloAdmin.getStatus()).isEqualTo(204);
 
         MockHttpServletResponse resposta = pagar(atendente, "PIX", null, null);
 
@@ -261,6 +279,17 @@ class PagamentoDoAtendimentoIT {
         assertThat(antes.get("aReceber").asString()).isEqualTo("80.00");
         assertThat(ids(antes)).containsExactly(agendamento, outro);
 
+        // Paginada; o "a receber" soma todas as páginas (revisão do PR #16).
+        JsonNode primeiraPagina =
+                cenario.apoio.corpo(
+                        cenario.apoio.get(
+                                atendente,
+                                "/v1/pendencias/sem-pagamento?tamanho=1&unidadeId="
+                                        + cenario.unidade));
+        assertThat(ids(primeiraPagina)).containsExactly(agendamento);
+        assertThat(primeiraPagina.get("agendamentos").get("total").asLong()).isEqualTo(2);
+        assertThat(primeiraPagina.get("aReceber").asString()).isEqualTo("80.00");
+
         pagar(atendente, "PIX", null, null);
         JsonNode depois = pendencias();
         assertThat(depois.get("aReceber").asString()).isEqualTo("40.00");
@@ -272,7 +301,7 @@ class PagamentoDoAtendimentoIT {
                         cenario.apoio.get(
                                 atendente,
                                 "/v1/pendencias/sem-pagamento?unidadeId=" + outraUnidade));
-        assertThat(filtrado.get("agendamentos").size()).isZero();
+        assertThat(filtrado.get("agendamentos").get("total").asLong()).isZero();
         assertThat(
                         cenario.apoio
                                 .get(
@@ -321,7 +350,152 @@ class PagamentoDoAtendimentoIT {
         assertThat(daRecepcao.get("pagamento").get("forma").asString()).isEqualTo("PIX");
     }
 
+    /** Revisão do PR #16, achado 1: valor acima de NUMERIC(10,2) é 400, nunca 500 nem travar. */
+    @Test
+    void gorjetaEDescontoForaDoLimiteSaoValidacao() throws Exception {
+        avancar(ATE_O_INICIO);
+        concluir();
+
+        MockHttpServletResponse[] respostas = new MockHttpServletResponse[3];
+        assertTimeoutPreemptively(
+                Duration.ofSeconds(20),
+                () -> {
+                    respostas[0] = pagar(atendente, "PIX", "100000000.00", null);
+                    respostas[1] =
+                            pagar(atendente, "PIX", "1e999999999", UUID.randomUUID().toString());
+                    respostas[2] = desconto("1e999999999", null);
+                });
+
+        assertThat(respostas[0].getStatus()).isEqualTo(400);
+        assertThat(respostas[1].getStatus()).isEqualTo(400);
+        assertThat(respostas[2].getStatus()).isEqualTo(400);
+        assertThat(validos()).isZero();
+        assertThat(pagar(atendente, "PIX", "99999999.99", null).getStatus()).isEqualTo(201);
+    }
+
+    /** Revisão do PR #16, achado 3: "5" e "5.00" (e ausente e "0") são o mesmo pedido. */
+    @Test
+    void mesmaChaveComGorjetaEscritaDeOutroJeitoDevolveOMesmoPagamento() throws Exception {
+        avancar(ATE_O_INICIO);
+        concluir();
+        String chave = UUID.randomUUID().toString();
+
+        MockHttpServletResponse primeiro = pagar(atendente, "PIX", "5", chave);
+        MockHttpServletResponse repetido = pagar(atendente, "PIX", "5.00", chave);
+
+        assertThat(repetido.getStatus()).as(repetido.getContentAsString()).isEqualTo(201);
+        assertThat(cenario.apoio.corpo(repetido).get("id").asLong())
+                .isEqualTo(cenario.apoio.corpo(primeiro).get("id").asLong());
+
+        long outro = agendarOutroJaComecado();
+        String outraChave = UUID.randomUUID().toString();
+        MockHttpServletResponse semGorjeta = pagarEm(outro, atendente, "PIX", null, outraChave);
+        MockHttpServletResponse comZero = pagarEm(outro, atendente, "PIX", "0", outraChave);
+        assertThat(comZero.getStatus()).as(comZero.getContentAsString()).isEqualTo(201);
+        assertThat(cenario.apoio.corpo(comZero).get("id").asLong())
+                .isEqualTo(cenario.apoio.corpo(semGorjeta).get("id").asLong());
+    }
+
+    /**
+     * Revisão do PR #16, achado 5: pagamento e cancelamento (ou falta) ao mesmo tempo. Nunca 500 e
+     * nunca pagamento válido em atendimento cancelado ou com falta.
+     */
+    @Test
+    void pagamentoDisputadoComCancelamentoEFalta() throws Exception {
+        List<Long> agendamentos = new ArrayList<>(List.of(agendamento));
+        for (String hora : List.of("11:00", "13:00", "14:00", "15:00", "16:00")) {
+            agendamentos.add(agendarOutro(hora));
+        }
+        avancar(ATE_O_INICIO.plusHours(7));
+        String outra = cenario.equipe("ATENDENTE");
+
+        for (int i = 0; i < agendamentos.size(); i++) {
+            long id = agendamentos.get(i);
+            boolean cancelar = i % 2 == 0;
+            Callable<MockHttpServletResponse> pagamento =
+                    () -> pagarEm(id, atendente, "PIX", null, null);
+            Callable<MockHttpServletResponse> mudanca =
+                    cancelar
+                            ? () ->
+                                    cenario.apoio.post(
+                                            outra,
+                                            "/v1/agendamentos/" + id + "/cancelamento",
+                                            Map.of("motivo", "CLIENTE"))
+                            : () ->
+                                    cenario.patch(
+                                            outra,
+                                            "/v1/agendamentos/" + id + "/status",
+                                            Map.of("status", "NAO_COMPARECEU"));
+            List<Integer> status = disputar(pagamento, mudanca);
+
+            // Ou o pagamento vence (a mudança leva 409), ou a mudança vence (o pagamento, 422).
+            assertThat(status).isIn(List.of(201, 409), List.of(422, 200));
+        }
+        assertThat(
+                        jdbc.queryForObject(
+                                """
+                                SELECT count(*) FROM agendamento a
+                                WHERE a.status IN ('CANCELADO', 'NAO_COMPARECEU')
+                                  AND EXISTS (SELECT 1 FROM pagamento p
+                                              WHERE p.agendamento_id = a.id AND p.anulado_em IS NULL)
+                                """,
+                                Integer.class))
+                .isZero();
+    }
+
     // ---------------------------------------------------------------------------------------
+
+    private List<Integer> disputar(
+            Callable<MockHttpServletResponse> primeira, Callable<MockHttpServletResponse> segunda)
+            throws Exception {
+        CountDownLatch largada = new CountDownLatch(1);
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        try {
+            List<Future<MockHttpServletResponse>> futuros = new ArrayList<>();
+            for (Callable<MockHttpServletResponse> tarefa : List.of(primeira, segunda)) {
+                futuros.add(
+                        executor.submit(() -> {
+                            largada.await();
+                            return tarefa.call();
+                        }));
+            }
+            largada.countDown();
+            List<Integer> status = new ArrayList<>();
+            for (Future<MockHttpServletResponse> futuro : futuros) {
+                status.add(futuro.get(30, TimeUnit.SECONDS).getStatus());
+            }
+            return status;
+        } finally {
+            executor.shutdownNow();
+        }
+    }
+
+    /** Agendamento de outro cliente às 11:00 de segunda, com o relógio já depois do início. */
+    private long agendarOutroJaComecado() throws Exception {
+        CenarioDaAgenda.Cliente outro = cenario.cliente();
+        long id =
+                jdbc.queryForObject(
+                        """
+                        INSERT INTO agendamento (unidade_id, cliente_id, barbeiro_id, inicio, fim,
+                                                 status, criado_por, origem, criado_em)
+                        SELECT unidade_id, ?, barbeiro_id, inicio + interval '1 hour',
+                               fim + interval '1 hour', 'CONCLUIDO', criado_por, 'APP', now()
+                        FROM agendamento WHERE id = ? RETURNING id
+                        """,
+                        Long.class,
+                        outro.id(),
+                        agendamento);
+        jdbc.update(
+                """
+                INSERT INTO agendamento_item (agendamento_id, servico_id, preco_snapshot,
+                                              duracao_snapshot)
+                SELECT ?, servico_id, preco_snapshot, duracao_snapshot
+                FROM agendamento_item WHERE agendamento_id = ?
+                """,
+                id,
+                agendamento);
+        return id;
+    }
 
     /** O token vence em 15 min de relógio: renova as sessões da equipe ao avançar. */
     private void avancar(Duration quanto) throws Exception {
@@ -337,7 +511,12 @@ class PagamentoDoAtendimentoIT {
     }
 
     private static List<Long> ids(JsonNode pendencias) {
-        return pendencias.get("agendamentos").valueStream().map(a -> a.get("id").asLong()).toList();
+        return pendencias
+                .get("agendamentos")
+                .get("itens")
+                .valueStream()
+                .map(a -> a.get("id").asLong())
+                .toList();
     }
 
     private long agendarOutro(String hora) throws Exception {
