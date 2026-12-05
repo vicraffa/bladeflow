@@ -7,6 +7,7 @@ import { useAgendaDoDia, useGradeDoDia } from '../model/agenda'
 import {
   itensDaLista,
   limitesDaGrade,
+  minimoParaAgendar,
   montarColunas,
   paraCartao,
   somarDias,
@@ -109,7 +110,13 @@ export function useAgendaDoDiaVM() {
     barbeiros: colunas.map((c) => ({ id: c.barbeiroId, nome: c.nome })),
     barbeiroSelecionado: selecionada?.barbeiroId ?? '',
     escolherBarbeiro: (id: string) => mudarParametro('barbeiro', id),
-    itensDaLista: selecionada ? itensDaLista(selecionada, horaAgora) : [],
+    itensDaLista: selecionada
+      ? itensDaLista(
+          selecionada,
+          horaAgora,
+          minimoParaAgendar(data, hoje, minutosDoDiaEmSaoPaulo(agora)),
+        )
+      : [],
     resumoDoBarbeiro: selecionada
       ? textos.agendamentosDe(
           selecionada.agendamentos.filter((a) => a.status !== 'CANCELADO').length,

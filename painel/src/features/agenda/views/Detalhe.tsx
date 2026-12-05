@@ -8,6 +8,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { textos } from '../textos'
 import type { DetalheVM } from '../viewmodels/useDetalheVM'
@@ -19,9 +20,22 @@ export function DetalheConectado({ vm }: { vm: DetalheVM }) {
       <Sheet open onOpenChange={(aberto) => (aberto ? undefined : vm.fechar())}>
         <SheetContent>
           <SheetHeader>
-            <SheetTitle>{vm.naoEncontrado ? textos.detalheVM.naoEncontrado : ''}</SheetTitle>
+            <SheetTitle>
+              {vm.naoEncontrado
+                ? textos.detalheVM.naoEncontrado
+                : vm.erro
+                  ? textos.detalheVM.erroAoCarregar
+                  : ''}
+            </SheetTitle>
             <SheetDescription />
           </SheetHeader>
+          {vm.erro && (
+            <div className="p-6">
+              <Button variant="outline" onClick={vm.tentarDeNovo}>
+                {textos.tentarDeNovo}
+              </Button>
+            </div>
+          )}
           {vm.carregando && (
             <div className="flex flex-col gap-3 p-6" aria-busy="true">
               <Skeleton className="h-6 w-48" />

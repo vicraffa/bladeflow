@@ -150,3 +150,84 @@ describe('useNovoAgendamentoVM', () => {
     expect(pedidos).toHaveLength(1)
   })
 })
+
+describe('useNovoAgendamentoVM: regressões da revisão (PR #18)', () => {
+  it('achado 1: trocar de cliente zera o "Agendar como avulso"', async () => {
+    const { pedidos } = preparar()
+    const outro: Esquemas['ClienteVisto'] = {
+      id: 8,
+      nome: 'Bruno Dias',
+      telefone: '+5511912340000',
+    }
+    servidor.use(
+      http.get('/v1/clientes', ({ request }) =>
+        json({
+          itens: [new URL(request.url).searchParams.get('busca') === 'Bru' ? outro : cliente],
+          pagina: 0,
+          tamanho: 8,
+          total: 1,
+        }),
+      ),
+      http.get('/v1/unidades/10/disponibilidade', ({ request }) => {
+        const doCliente7 = new URL(request.url).searchParams.get('clienteId') === '7'
+        return json({ ...disponibilidade, cobertura: { servicos: [], limiteAtingido: doCliente7 } })
+      }),
+    )
+    const { result } = renderizar()
+    act(() => result.current.setBusca('Die'))
+    await waitFor(() => expect(result.current.resultados).toHaveLength(1))
+    act(() => result.current.resultados[0]!.escolher())
+    await waitFor(() => expect(result.current.servicos).toHaveLength(1))
+    act(() => result.current.marcarServico('1'))
+    await waitFor(() => expect(result.current.limiteAtingido).toBe(true))
+    act(() => result.current.setAvulso(true))
+
+    act(() => result.current.trocarCliente())
+    act(() => result.current.setBusca('Bru'))
+    await waitFor(() => expect(result.current.resultados[0]?.nome).toBe('Bruno Dias'))
+    act(() => result.current.resultados[0]!.escolher())
+    await waitFor(() => expect(result.current.limiteAtingido).toBe(false))
+    await waitFor(() => expect(result.current.horarios).toHaveLength(2))
+    act(() => result.current.escolherHorario('10:00'))
+    await act(() => result.current.confirmar())
+    expect(pedidos[0]!.corpo.avulso).toBe(false)
+  })
+
+  it('achado 2: a busca só vai à API a partir de 3 caracteres, como a API exige', async () => {
+    preparar()
+    const buscas: string[] = []
+    servidor.use(
+      http.get('/v1/clientes', ({ request }) => {
+        buscas.push(new URL(request.url).searchParams.get('busca') ?? '')
+        return json({ itens: [], pagina: 0, tamanho: 8, total: 0 })
+      }),
+    )
+    const { result } = renderizar()
+    act(() => result.current.setBusca('Di'))
+    await new Promise((r) => setTimeout(r, 50))
+    expect(buscas).toEqual([])
+    expect(result.current.nenhumCliente).toBe(false)
+    act(() => result.current.setBusca('Die'))
+    await waitFor(() => expect(buscas).toEqual(['Die']))
+  })
+
+  it('achado 3: horário pré-preenchido que não está livre não deixa confirmar', async () => {
+    preparar()
+    const { result } = renderHook(
+      () =>
+        useNovoAgendamentoVM({
+          unidadeId: 10,
+          unidadeNome: 'Centro',
+          dataInicial: DIA,
+          encaixe: false,
+          hora: '09:00',
+          aoCriar: () => undefined,
+        }),
+      { wrapper: criarEmbrulho() },
+    )
+    await preencher(result)
+    expect(result.current.podeConfirmar).toBe(false)
+    act(() => result.current.escolherHorario('10:00'))
+    expect(result.current.podeConfirmar).toBe(true)
+  })
+})

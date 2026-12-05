@@ -72,7 +72,7 @@ export const textos = {
   formNovo: {
     subtitulo: (unidade: string, data: string) => `${unidade} · ${data}`,
     buscar: 'Buscar cliente',
-    buscarAjuda: 'Nome ou telefone, a partir de 2 letras.',
+    buscarAjuda: 'Nome ou telefone, a partir de 3 letras ou números.',
     nenhumCliente: 'Nenhum cliente encontrado.',
     trocarCliente: 'Trocar',
     cadastrarCliente: 'Cadastrar cliente',
@@ -171,6 +171,7 @@ export const textos = {
     corrigido: 'Status corrigido',
     cancelamento: 'Agendamento cancelado',
     naoEncontrado: 'Agendamento não encontrado.',
+    erroAoCarregar: 'Não foi possível carregar o agendamento.',
     creditoBarbearia: 'Cancelamento pela barbearia: o crédito da assinatura volta.',
     creditoNoPrazo: (horas: number) =>
       `Dentro da antecedência de ${horas} h da unidade: o crédito da assinatura volta.`,

@@ -125,7 +125,8 @@ test('novo agendamento para amanhã com cadastro rápido do cliente', async ({ p
 
 test('encaixe num horário que já começou e concluir pelo detalhe', async ({ page }) => {
   test.skip(hoje.minutos < 45, 'Perto da meia-noite não há horário passado no dia.')
-  const inicio = hora(Math.floor(hoje.minutos / 15) * 15 - 15)
+  // Já começou e ainda cabe no funcionamento (fecha 23:45; o corte tem 30 min).
+  const inicio = hora(Math.min(Math.floor(hoje.minutos / 15) * 15 - 15, 23 * 60 + 15))
   await page.goto(`/agenda?unidade=${unidade}`)
   await page.getByRole('button', { name: 'Encaixe' }).click()
   const painel = page.getByRole('dialog')

@@ -18,6 +18,7 @@ import {
   useCriarAgendamento,
   useDisponibilidade,
   useGradeDoDia,
+  BUSCA_MINIMA,
   type ClienteVisto,
 } from '../model/agenda'
 import type { OpcaoDeHorario } from '../views/Paineis'
@@ -89,6 +90,11 @@ export function useNovoAgendamentoVM(p: ParametrosDoNovo) {
   const [confirmoEncaixe, setConfirmoEncaixe] = useState(false)
   const [pedeConfirmacao, setPedeConfirmacao] = useState(false)
   const [avulso, setAvulso] = useState(false)
+  // "Avulso" vale para o limite do plano de um cliente: trocar de cliente desfaz a escolha.
+  const usarCliente = (c: ClienteVisto | null) => {
+    setCliente(c)
+    setAvulso(false)
+  }
   const [chave, setChave] = useState(() => ({ uuid: crypto.randomUUID(), pedido: '' }))
 
   const servicos = useServicos(false)
@@ -233,7 +239,7 @@ export function useNovoAgendamentoVM(p: ParametrosDoNovo) {
         nome: novoCliente.nome.trim(),
         telefone: novoCliente.telefone.trim(),
       })
-      setCliente(r.cliente ?? null)
+      usarCliente(r.cliente ?? null)
       setCadastroAberto(false)
       if (r.contaExistente) toast.info(t.clienteExistente)
     } catch (erro) {
@@ -292,16 +298,17 @@ export function useNovoAgendamentoVM(p: ParametrosDoNovo) {
       nome: c.nome ?? '',
       telefone: formatarTelefone(c.telefone ?? ''),
       escolher: () => {
-        setCliente(c)
+        usarCliente(c)
         setBusca('')
       },
     })),
     buscando: clientes.isFetching,
-    nenhumCliente: busca.trim().length >= 2 && clientes.isSuccess && !clientes.data?.itens?.length,
+    nenhumCliente:
+      busca.trim().length >= BUSCA_MINIMA && clientes.isSuccess && !clientes.data?.itens?.length,
     cliente: cliente
       ? { nome: cliente.nome ?? '', detalhe: formatarTelefone(cliente.telefone ?? '') }
       : null,
-    trocarCliente: () => setCliente(null),
+    trocarCliente: () => usarCliente(null),
     cadastroAberto,
     abrirCadastro: () => {
       setCadastroAberto(true)

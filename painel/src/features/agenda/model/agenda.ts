@@ -86,12 +86,15 @@ export function useDisponibilidade(filtro: FiltroDaDisponibilidade | null) {
   })
 }
 
-/** Busca por nome ou telefone; só a partir de 2 caracteres. */
+/** Mínimo da busca, igual ao da API (ClientesDaRecepcao.BUSCA_MINIMA, P34). */
+export const BUSCA_MINIMA = 3
+
+/** Busca por nome ou telefone; só a partir de BUSCA_MINIMA caracteres. */
 export function useBuscaDeClientes(busca: string) {
   const termo = busca.trim()
   return useQuery({
     queryKey: agendaKeys.clientes(termo),
-    enabled: termo.length >= 2,
+    enabled: termo.length >= BUSCA_MINIMA,
     queryFn: () =>
       exigir(api.GET('/v1/clientes', { params: { query: { busca: termo, tamanho: 8 } } })),
   })

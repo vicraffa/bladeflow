@@ -130,7 +130,7 @@ describe('montagem da agenda do dia', () => {
       { inicio: '09:00', fim: '19:00' },
       ROTULOS,
     )
-    const itens = itensDaLista(ana!, '09:20')
+    const itens = itensDaLista(ana!, '09:20', '09:30')
     expect(
       itens.map((i) => (i.tipo === 'livre' ? `livre ${i.faixa.inicio}–${i.faixa.fim}` : i.tipo)),
     ).toEqual([
@@ -205,5 +205,18 @@ describe('regressões (PR #18)', () => {
     const semBarbeiro = colunas.find((c) => c.barbeiroId === SEM_BARBEIRO)!
     expect(semBarbeiro.foraDaJornada).toEqual([])
     expect(itensDaLista(semBarbeiro, null).map((i) => i.tipo)).toEqual(['agendamento'])
+  })
+})
+
+describe('achado 3: livres da lista do celular respeitam o mínimo para agendar', () => {
+  const [ana] = montarColunas(grade, [], DIA, { inicio: '09:00', fim: '19:00' }, ROTULOS)
+
+  it('dia passado não oferece livre', () => {
+    expect(itensDaLista(ana!, null, '24:00').some((i) => i.tipo === 'livre')).toBe(false)
+  })
+
+  it('hoje, o livre começa 1 h depois de agora, na grade de 15 min', () => {
+    const livres = itensDaLista(ana!, '09:20', '10:30').filter((i) => i.tipo === 'livre')
+    expect(livres[0]).toEqual({ tipo: 'livre', faixa: { inicio: '10:30', fim: '12:00' } })
   })
 })

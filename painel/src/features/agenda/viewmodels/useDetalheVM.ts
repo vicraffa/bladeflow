@@ -11,7 +11,7 @@ import {
 import { useUnidades } from '@/features/cadastros/model/cadastros'
 import { textos as textosDoPagamento, type FormaDePagamento } from '@/features/pagamento/textos'
 import { useMe } from '@/features/sessao/model/sessao'
-import { textoDoErro } from '@/lib/erros'
+import { ErroDaApi, textoDoErro } from '@/lib/erros'
 import {
   useAgendamento,
   useCancelarAgendamento,
@@ -84,7 +84,11 @@ export function useDetalheVM(id: number, aoFechar: () => void) {
     return {
       pronto: false as const,
       carregando: consulta.isPending,
-      naoEncontrado: consulta.isError,
+      // Só 404 é "não encontrado"; outra falha (rede, 500) mostra o erro com "tentar de novo".
+      naoEncontrado: consulta.error instanceof ErroDaApi && consulta.error.status === 404,
+      erro:
+        consulta.isError && !(consulta.error instanceof ErroDaApi && consulta.error.status === 404),
+      tentarDeNovo: () => void consulta.refetch(),
       aberto: true,
       fechar: aoFechar,
     }
@@ -144,6 +148,7 @@ export function useDetalheVM(id: number, aoFechar: () => void) {
     pronto: true as const,
     carregando: false,
     naoEncontrado: false,
+    erro: false,
     aberto: true,
     fechar: aoFechar,
     cliente: a.clienteNome ?? '',

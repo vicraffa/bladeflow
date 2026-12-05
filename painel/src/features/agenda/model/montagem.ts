@@ -173,21 +173,23 @@ export function montarColunas(
   }
   return colunas
 }
-
 /**
  * Lista do dia no celular: agendamentos, bloqueios, fora da jornada e os intervalos livres do
- * expediente (de 15 min ou mais), por início, com a linha da hora atual. Livre que já passou não
- * aparece.
+ * expediente (de 15 min ou mais), por início, com a linha da hora atual. O livre só começa a partir
+ * de `minimo` (a primeira hora que ainda dá para agendar; `24:00` em dia passado, sem livre).
  */
-export function itensDaLista(coluna: ColunaMontada, agora: string | null): ItemDaListaDoDia[] {
+export function itensDaLista(
+  coluna: ColunaMontada,
+  agora: string | null,
+  minimo: string | null = null,
+): ItemDaListaDoDia[] {
   const ocupados: Faixa[] = [
     ...coluna.bloqueios,
     ...coluna.agendamentos.filter((a) => a.status !== 'CANCELADO'),
   ]
   const livres = subtrair(coluna.expediente, ocupados)
-    .map((f) =>
-      agora && emMinutos(f.inicio) < emMinutos(agora) ? { ...f, inicio: proximoQuarto(agora) } : f,
-    )
+    .map((f) => (minimo && emMinutos(f.inicio) < emMinutos(minimo) ? { ...f, inicio: minimo } : f))
+    .filter((f) => emMinutos(f.fim) - emMinutos(f.inicio) >= 15)
     .filter((f) => emMinutos(f.fim) - emMinutos(f.inicio) >= 15)
 
   const itens: { inicio: string; item: ItemDaListaDoDia }[] = [
@@ -214,6 +216,12 @@ export function itensDaLista(coluna: ColunaMontada, agora: string | null): ItemD
   return lista
 }
 
-function proximoQuarto(hora: string): string {
-  return paraHora(Math.ceil(emMinutos(hora) / 15) * 15)
+/**
+ * Primeira hora que dá para agendar na data (SPEC 4.1: 1 h de antecedência, grade de 15 min):
+ * dia passado → `24:00` (nenhuma); hoje → agora + 1 h, arredondado para cima; futuro → sem mínimo.
+ */
+export function minimoParaAgendar(data: string, hoje: string, minutosAgora: number): string | null {
+  if (data < hoje) return FIM_DO_DIA
+  if (data > hoje) return null
+  return paraHora(Math.min(24 * 60, Math.ceil((minutosAgora + 60) / 15) * 15))
 }
