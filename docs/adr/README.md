@@ -32,6 +32,7 @@ Cada ADR registra uma decisão técnica: o contexto, o que foi decidido, as alte
 | [0023](0023-agenda-futura.md) | Agenda futura nas mudanças de barbeiro: porta `AgendaFutura` no cadastro, travas unidade → barbeiros, redistribuição e sem barbeiro | Aceito |
 | [0024](0024-assinaturas.md) | Assinaturas: porta `PagamentoDoCiclo`, datas a partir da data base, encerramento sem o job | Aceito |
 | [0025](0025-credito-na-agenda.md) | Crédito na agenda: `CreditosDaAgenda`, reserva e devolução condicionais, porta `UsoDosSaldos` | Aceito |
+| [0026](0026-pagamento-do-atendimento.md) | Pagamento do atendimento: `CobrancaDoAgendamento`, porta `PagamentosDaAgenda`, trava do agendamento | Aceito |
 
 ## Modelo
 

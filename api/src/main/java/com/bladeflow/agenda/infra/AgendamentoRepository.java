@@ -4,6 +4,7 @@ import com.bladeflow.agenda.dominio.Agendamento;
 import com.bladeflow.agenda.dominio.MotivoCancelamento;
 import com.bladeflow.agenda.dominio.Origem;
 import com.bladeflow.agenda.dominio.Status;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
@@ -130,6 +131,38 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> 
                     + " and (:unidade is null or a.unidadeId = :unidade)"
                     + " order by a.inicio, a.id")
     List<Agendamento> semBarbeiro(@Param("unidade") Long unidade);
+
+    /**
+     * Pendência "sem pagamento" (SPEC 4.5, P39): concluídos com valor devido e sem pagamento
+     * válido, paginada. Lê a tabela {@code pagamento} só para filtrar, como o relatório (ADR-0026).
+     */
+    String SEM_PAGAMENTO =
+            """
+            FROM agendamento a
+            WHERE a.status = 'CONCLUIDO'
+              AND (CAST(:unidade AS BIGINT) IS NULL OR a.unidade_id = :unidade)
+              AND COALESCE((SELECT sum(i.preco_snapshot) FROM agendamento_item i
+                            WHERE i.agendamento_id = a.id AND i.saldo_ciclo_id IS NULL), 0)
+                  > a.desconto
+              AND NOT EXISTS (SELECT 1 FROM pagamento p
+                              WHERE p.agendamento_id = a.id AND p.anulado_em IS NULL)
+            """;
+
+    @Query(
+            value = "SELECT a.* " + SEM_PAGAMENTO + " ORDER BY a.inicio, a.id",
+            countQuery = "SELECT count(*) " + SEM_PAGAMENTO,
+            nativeQuery = true)
+    Page<Agendamento> semPagamento(@Param("unidade") Long unidade, Pageable pagina);
+
+    /** Soma dos valores devidos de toda a pendência (não só da página). */
+    @Query(
+            value =
+                    "SELECT COALESCE(sum(COALESCE((SELECT sum(i.preco_snapshot)"
+                            + " FROM agendamento_item i WHERE i.agendamento_id = a.id"
+                            + " AND i.saldo_ciclo_id IS NULL), 0) - a.desconto), 0) "
+                            + SEM_PAGAMENTO,
+            nativeQuery = true)
+    BigDecimal aReceber(@Param("unidade") Long unidade);
 
     /** Agendamentos ativos do cliente que usam a assinatura e ainda não terminaram (P38). */
     @Query(

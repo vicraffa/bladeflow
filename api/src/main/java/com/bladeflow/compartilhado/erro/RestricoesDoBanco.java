@@ -54,6 +54,11 @@ final class RestricoesDoBanco {
                     Map.entry("uk_ciclo_assinatura_assinatura_numero", CICLO),
                     Map.entry("ex_ciclo_assinatura_intervalo", CICLO),
                     Map.entry(
+                            "uk_pagamento_agendamento_valido",
+                            new Traducao(
+                                    "PAGAMENTO_JA_REGISTRADO",
+                                    "Este atendimento já tem um pagamento registrado.")),
+                    Map.entry(
                             "uk_pagamento_ciclo_valido",
                             new Traducao(
                                     "PAGAMENTO_JA_REGISTRADO",

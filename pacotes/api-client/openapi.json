@@ -511,6 +511,78 @@
         }
       }
     },
+    "/v1/agendamentos/{id}/desconto" : {
+      "put" : {
+        "tags" : [ "Pagamento" ],
+        "summary" : "Desconto do atendimento antes do pagamento (ATENDENTE, ADMIN)",
+        "description" : "De 0 até a soma dos itens avulsos. Com pagamento válido, use a correção do pagamento.",
+        "operationId" : "desconto",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DescontoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Desconto gravado"
+          },
+          "400" : {
+            "description" : "VALIDACAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "PAGAMENTO_JA_REGISTRADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "STATUS_SEM_PAGAMENTO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/unidades" : {
       "get" : {
         "tags" : [ "Cadastro" ],
@@ -926,6 +998,85 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/PlanoResposta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/pagamentos/{id}/anulacao" : {
+      "post" : {
+        "tags" : [ "Pagamento" ],
+        "summary" : "Anular o pagamento lançado por engano (ATENDENTE, ADMIN)",
+        "description" : "Não apaga: deixa de contar nos totais e libera um novo registro. Repetir devolve o estado atual.",
+        "operationId" : "anular",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AnulacaoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Pagamento anulado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagamentoResposta"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "VALIDACAO (motivo)",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "SEM_PERMISSAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "ANULACAO_DE_CICLO_INDISPONIVEL",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -2233,6 +2384,142 @@
         }
       }
     },
+    "/v1/agendamentos/{id}/pagamentos" : {
+      "get" : {
+        "tags" : [ "Pagamento" ],
+        "summary" : "Pagamentos do atendimento, inclusive anulados, com as correções (ATENDENTE, ADMIN)",
+        "operationId" : "historico",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Do mais antigo para o mais novo",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PagamentoResposta"
+                  }
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Pagamento" ],
+        "summary" : "Registrar o pagamento do atendimento (ATENDENTE, ADMIN)",
+        "description" : "O valor é o devido (itens avulsos menos o desconto), calculado pela API. Uma forma; gorjeta opcional, na mesma forma. A partir do início do atendimento.",
+        "operationId" : "registrar",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "Idempotency-Key",
+          "in" : "header",
+          "description" : "UUID gerado ao abrir o diálogo",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RegistroRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Pagamento (ou o já registrado com a mesma Idempotency-Key)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagamentoResposta"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "VALIDACAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "SEM_PERMISSAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "PAGAMENTO_JA_REGISTRADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "STATUS_SEM_PAGAMENTO, ANTES_DO_INICIO, SEM_VALOR_DEVIDO ou CHAVE_IDEMPOTENCIA_REUTILIZADA",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/agendamentos/{id}/cancelamento" : {
       "post" : {
         "tags" : [ "Agenda" ],
@@ -2390,6 +2677,95 @@
           },
           "422" : {
             "description" : "BARBEIRO_INDISPONIVEL ou STATUS_INVALIDO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/pagamentos/{id}" : {
+      "patch" : {
+        "tags" : [ "Pagamento" ],
+        "summary" : "Corrigir forma, gorjeta ou desconto (ATENDENTE, ADMIN)",
+        "description" : "Motivo obrigatório (3 a 200, sem dados pessoais). Mudando o desconto, o valor acompanha o novo valor devido. Pagamento de assinatura: só ADMIN, sem desconto.",
+        "operationId" : "corrigir",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CorrecaoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Pagamento atual",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagamentoResposta"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "VALIDACAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "SEM_PERMISSAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "PAGAMENTO_ANULADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "SEM_VALOR_DEVIDO",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2622,12 +2998,77 @@
         }
       }
     },
+    "/v1/pendencias/sem-pagamento" : {
+      "get" : {
+        "tags" : [ "Pagamento" ],
+        "summary" : "Atendimentos concluídos sem pagamento (ATENDENTE, ADMIN)",
+        "description" : "Paginada, por início. aReceber soma os valores devidos de todas as páginas. Sem unidadeId = todas.",
+        "operationId" : "pendencias",
+        "parameters" : [ {
+          "name" : "unidadeId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "pagina",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "tamanho",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Pendências",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PendenciasResposta"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "VALIDACAO (pagina, tamanho)",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "SEM_PERMISSAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/pendencias/sem-barbeiro" : {
       "get" : {
         "tags" : [ "Agenda" ],
         "summary" : "Agendamentos ativos sem barbeiro (ATENDENTE, ADMIN)",
         "description" : "Com o barbeiro anterior e o motivo (REALOCACAO, INATIVACAO, BLOQUEIO, JORNADA).",
-        "operationId" : "pendencias",
+        "operationId" : "pendencias_1",
         "parameters" : [ {
           "name" : "unidadeId",
           "in" : "query",
@@ -3528,6 +3969,113 @@
           }
         }
       },
+      "DescontoRequest" : {
+        "type" : "object",
+        "properties" : {
+          "desconto" : {
+            "type" : "string"
+          },
+          "motivoDesconto" : {
+            "type" : "string"
+          }
+        }
+      },
+      "AnulacaoRequest" : {
+        "type" : "object",
+        "properties" : {
+          "motivo" : {
+            "type" : "string"
+          }
+        }
+      },
+      "CorrecaoResposta" : {
+        "type" : "object",
+        "properties" : {
+          "ocorridoEm" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "usuarioId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "usuarioNome" : {
+            "type" : "string"
+          },
+          "motivo" : {
+            "type" : "string"
+          },
+          "antes" : {
+            "$ref" : "#/components/schemas/JsonNode"
+          },
+          "depois" : {
+            "$ref" : "#/components/schemas/JsonNode"
+          }
+        }
+      },
+      "JsonNode" : { },
+      "PagamentoResposta" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "unidadeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "agendamentoId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "cicloId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "valor" : {
+            "type" : "string"
+          },
+          "gorjeta" : {
+            "type" : "string"
+          },
+          "forma" : {
+            "type" : "string",
+            "enum" : [ "DINHEIRO", "PIX", "CARTAO" ]
+          },
+          "registradoEm" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "registradoPor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "registradoPorNome" : {
+            "type" : "string"
+          },
+          "anuladoEm" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "anuladoPor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "anuladoPorNome" : {
+            "type" : "string"
+          },
+          "motivoAnulacao" : {
+            "type" : "string"
+          },
+          "correcoes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CorrecaoResposta"
+            }
+          }
+        }
+      },
       "AgendamentoResposta" : {
         "type" : "object",
         "properties" : {
@@ -3592,6 +4140,15 @@
           },
           "valorDevido" : {
             "type" : "string"
+          },
+          "desconto" : {
+            "type" : "string"
+          },
+          "pagamento" : {
+            "$ref" : "#/components/schemas/PagamentoResposta"
+          },
+          "quitado" : {
+            "type" : "boolean"
           },
           "motivoCancelamento" : {
             "type" : "string",
@@ -4066,6 +4623,18 @@
           }
         }
       },
+      "RegistroRequest" : {
+        "type" : "object",
+        "properties" : {
+          "forma" : {
+            "type" : "string",
+            "enum" : [ "DINHEIRO", "PIX", "CARTAO" ]
+          },
+          "gorjeta" : {
+            "type" : "string"
+          }
+        }
+      },
       "CancelamentoRequest" : {
         "type" : "object",
         "properties" : {
@@ -4084,6 +4653,27 @@
           "barbeiroId" : {
             "type" : "integer",
             "format" : "int64"
+          }
+        }
+      },
+      "CorrecaoRequest" : {
+        "type" : "object",
+        "properties" : {
+          "forma" : {
+            "type" : "string",
+            "enum" : [ "DINHEIRO", "PIX", "CARTAO" ]
+          },
+          "gorjeta" : {
+            "type" : "string"
+          },
+          "desconto" : {
+            "type" : "string"
+          },
+          "motivoDesconto" : {
+            "type" : "string"
+          },
+          "motivo" : {
+            "type" : "string"
           }
         }
       },
@@ -4204,6 +4794,40 @@
           }
         }
       },
+      "PaginaAgendamentoResposta" : {
+        "type" : "object",
+        "properties" : {
+          "itens" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AgendamentoResposta"
+            }
+          },
+          "pagina" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "tamanho" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PendenciasResposta" : {
+        "type" : "object",
+        "properties" : {
+          "aReceber" : {
+            "type" : "string"
+          },
+          "agendamentos" : {
+            "$ref" : "#/components/schemas/PaginaAgendamentoResposta"
+          }
+        }
+      },
       "PendenciaResposta" : {
         "type" : "object",
         "properties" : {
@@ -4237,29 +4861,6 @@
             "items" : {
               "type" : "string"
             }
-          }
-        }
-      },
-      "PaginaAgendamentoResposta" : {
-        "type" : "object",
-        "properties" : {
-          "itens" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/AgendamentoResposta"
-            }
-          },
-          "pagina" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "tamanho" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "total" : {
-            "type" : "integer",
-            "format" : "int64"
           }
         }
       },

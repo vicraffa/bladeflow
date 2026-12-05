@@ -1,6 +1,8 @@
 package com.bladeflow.agenda.aplicacao;
 
 import com.bladeflow.agenda.AgendamentoCanceladoPelaBarbearia;
+import com.bladeflow.agenda.CobrancaDoAgendamento;
+import com.bladeflow.agenda.PagamentosDaAgenda;
 import com.bladeflow.agenda.dominio.Agendamento;
 import com.bladeflow.agenda.dominio.MotivoCancelamento;
 import com.bladeflow.agenda.dominio.Origem;
@@ -10,6 +12,7 @@ import com.bladeflow.agenda.infra.ItensJdbc;
 import com.bladeflow.assinatura.CreditosDaAgenda;
 import com.bladeflow.cadastro.CatalogoDaAgenda;
 import com.bladeflow.compartilhado.Auditoria;
+import com.bladeflow.compartilhado.erro.ConflitoException;
 import com.bladeflow.compartilhado.erro.EntradaInvalidaException;
 import com.bladeflow.compartilhado.erro.NaoEncontradoException;
 import com.bladeflow.compartilhado.erro.RegraNegocioException;
@@ -66,6 +69,8 @@ public class MudancasDoAgendamento {
     private final EntityManager entidades;
     private final ItensJdbc itens;
     private final CreditosDaAgenda creditos;
+    private final CobrancaDoAgendamento cobranca;
+    private final PagamentosDaAgenda pagamentos;
     private final Clock relogio;
 
     MudancasDoAgendamento(
@@ -76,9 +81,13 @@ public class MudancasDoAgendamento {
             EntityManager entidades,
             ItensJdbc itens,
             CreditosDaAgenda creditos,
+            CobrancaDoAgendamento cobranca,
+            PagamentosDaAgenda pagamentos,
             Clock relogio) {
         this.itens = itens;
         this.creditos = creditos;
+        this.cobranca = cobranca;
+        this.pagamentos = pagamentos;
         this.agendamentos = agendamentos;
         this.catalogo = catalogo;
         this.auditoria = auditoria;
@@ -161,6 +170,9 @@ public class MudancasDoAgendamento {
             throw new RegraNegocioException(
                     "ANTES_DO_INICIO", "Só dá para marcar depois do início do horário.");
         }
+        if (novo == Status.NAO_COMPARECEU) {
+            exigirSemPagamento(id);
+        }
         // AGENDADO e NAO_ATUALIZADO: se o job virar o status no meio, a correção ainda vale.
         int mudou = agendamentos.mudarStatus(id, CANCELAVEIS_PELA_EQUIPE, novo);
         entidades.refresh(agendamento);
@@ -193,6 +205,7 @@ public class MudancasDoAgendamento {
         if (!esperados.contains(agendamento.getStatus())) {
             throw transicaoInvalida();
         }
+        exigirSemPagamento(id);
         Instant agora = Instant.now(relogio);
         Origem origem = usuario.canal() == Canal.APP ? Origem.APP : Origem.PAINEL;
         Status antes = agendamento.getStatus();
@@ -265,6 +278,19 @@ public class MudancasDoAgendamento {
     private static void confirmarRepeticao(Agendamento agendamento, Status pedido) {
         if (agendamento.getStatus() != pedido) {
             throw transicaoInvalida();
+        }
+    }
+
+    /**
+     * Atendimento pago não vira cancelado nem falta: anula-se o pagamento antes (P39). A trava do
+     * agendamento é a mesma do registro de pagamento, então os dois não correm entre si.
+     */
+    private void exigirSemPagamento(long id) {
+        cobranca.travar(id);
+        if (!pagamentos.validos(List.of(id)).isEmpty()) {
+            throw new ConflitoException(
+                    "PAGAMENTO_VALIDO",
+                    "Este atendimento tem pagamento registrado. Anule o pagamento antes.");
         }
     }
 

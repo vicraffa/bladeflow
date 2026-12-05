@@ -31,6 +31,9 @@ record AgendamentoResposta(
         List<ItemResposta> itens,
         String total,
         String valorDevido,
+        String desconto,
+        PagamentoResposta pagamento,
+        boolean quitado,
         MotivoCancelamento motivoCancelamento,
         Origem origemCancelamento,
         OffsetDateTime canceladoEm) {
@@ -38,6 +41,15 @@ record AgendamentoResposta(
     /** {@code coberto} = pela assinatura (sem cobrança no balcão). */
     record ItemResposta(
             long servicoId, String nome, String preco, int duracaoMinutos, boolean coberto) {}
+
+    /** O pagamento válido (não anulado); o histórico fica em GET .../pagamentos. */
+    record PagamentoResposta(
+            long id,
+            String forma,
+            String valor,
+            String gorjeta,
+            OffsetDateTime registradoEm,
+            long registradoPor) {}
 
     static AgendamentoResposta de(AgendamentoVisto a) {
         return new AgendamentoResposta(
@@ -66,6 +78,17 @@ record AgendamentoResposta(
                         .toList(),
                 a.total().toPlainString(),
                 a.valorDevido().toPlainString(),
+                a.desconto().toPlainString(),
+                a.pagamento() == null
+                        ? null
+                        : new PagamentoResposta(
+                                a.pagamento().id(),
+                                a.pagamento().forma(),
+                                a.pagamento().valor().toPlainString(),
+                                a.pagamento().gorjeta().toPlainString(),
+                                instante(a.pagamento().registradoEm()),
+                                a.pagamento().registradoPor()),
+                a.quitado(),
                 a.motivoCancelamento(),
                 a.origemCancelamento(),
                 a.canceladoEm() == null ? null : instante(a.canceladoEm()));
