@@ -1,6 +1,6 @@
 // Agenda no celular (tela 03): um barbeiro por vez (chips), lista do dia com a linha da hora
 // atual, intervalos livres, fora da jornada e o botão flutuante "Novo".
-import { ChevronLeft, ChevronRight, Clock, Plus } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Clock, Plus, Zap } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { textos } from '../textos'
@@ -19,6 +19,7 @@ interface ListaDoDiaProps {
   aoAbrir?: (id: string) => void
   aoAgendar?: (inicio: string) => void
   aoNovo?: () => void
+  aoEncaixe?: () => void
 }
 
 export function ListaDoDia(props: ListaDoDiaProps) {
@@ -131,13 +132,22 @@ export function ListaDoDia(props: ListaDoDiaProps) {
         })}
       </ul>
 
-      <Button
-        className="fixed right-4 bottom-4 h-11 rounded-lg shadow-flutuante"
-        onClick={props.aoNovo}
-      >
-        <Plus aria-hidden />
-        {textos.novo}
-      </Button>
+      <div className="fixed right-4 bottom-4 flex gap-2">
+        {props.aoEncaixe && (
+          <Button
+            variant="outline"
+            className="h-11 rounded-lg bg-background shadow-flutuante"
+            onClick={props.aoEncaixe}
+          >
+            <Zap aria-hidden />
+            {textos.encaixe}
+          </Button>
+        )}
+        <Button className="h-11 rounded-lg shadow-flutuante" onClick={props.aoNovo}>
+          <Plus aria-hidden />
+          {textos.novo}
+        </Button>
+      </div>
     </div>
   )
 }

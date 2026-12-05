@@ -8,6 +8,8 @@ const Toaster = (props: ToasterProps) => {
     <Sonner
       theme="light"
       position="bottom-right"
+      // No celular, acima dos botões flutuantes da agenda (44 px + 16 px de margem).
+      mobileOffset={{ bottom: 76 }}
       closeButton
       className="toaster group"
       icons={{
