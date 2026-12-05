@@ -4,8 +4,8 @@ import com.bladeflow.agenda.dominio.Horarios;
 import com.bladeflow.agenda.dominio.Horarios.Faixa;
 import com.bladeflow.cadastro.CatalogoDaAgenda;
 import com.bladeflow.cadastro.CatalogoDaAgenda.BarbeiroDoDia;
-import com.bladeflow.cadastro.CatalogoDaAgenda.BloqueioDoDia;
 import com.bladeflow.cadastro.CatalogoDaAgenda.IntervaloDoDia;
+import com.bladeflow.cadastro.CatalogoDaAgenda.Periodo;
 import com.bladeflow.compartilhado.erro.NaoEncontradoException;
 import java.time.LocalDate;
 import java.util.List;
@@ -23,8 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 @PreAuthorize("hasAnyRole('ADMIN', 'ATENDENTE')")
 public class GradeDoDia {
 
-    public record Coluna(
-            long id, String nome, List<Faixa> expediente, List<BloqueioDoDia> bloqueios) {}
+    public record Coluna(long id, String nome, List<Faixa> expediente, List<Periodo> bloqueios) {}
 
     public record Grade(LocalDate data, List<Faixa> funcionamento, List<Coluna> barbeiros) {}
 
@@ -45,7 +44,7 @@ public class GradeDoDia {
                                         b.id(),
                                         b.nome(),
                                         Horarios.intersecao(funcionamento, faixas(b.jornada())),
-                                        catalogo.bloqueiosDoDia(b.id(), data)))
+                                        b.bloqueios()))
                         .toList();
         return new Grade(data, funcionamento, colunas);
     }

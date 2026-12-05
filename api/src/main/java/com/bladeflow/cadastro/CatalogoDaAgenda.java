@@ -44,8 +44,8 @@ public class CatalogoDaAgenda {
     /** Intervalo do dia em hora de parede de São Paulo, {@code [inicio, fim)}. */
     public record IntervaloDoDia(LocalTime inicio, LocalTime fim) {}
 
-    /** Período em instantes, {@code [inicio, fim)}. */
-    public record Periodo(Instant inicio, Instant fim) {}
+    /** Bloqueio em instantes, {@code [inicio, fim)}, com o motivo (a grade do painel o mostra). */
+    public record Periodo(Instant inicio, Instant fim, String motivo) {}
 
     public record ServicoDaAgenda(long id, String nome, int duracaoMinutos, boolean ativo) {}
 
@@ -179,7 +179,7 @@ public class CatalogoDaAgenda {
                                     .findAllByBarbeiroIdAndInicioLessThanAndFimGreaterThanOrderByInicioAsc(
                                             b.getId(), fimDoDia, inicioDoDia)
                                     .stream()
-                                    .map(x -> new Periodo(x.getInicio(), x.getFim()))
+                                    .map(x -> new Periodo(x.getInicio(), x.getFim(), x.getMotivo()))
                                     .toList();
                     return new BarbeiroDoDia(
                             b.getId(),
@@ -189,21 +189,6 @@ public class CatalogoDaAgenda {
                             bloqueiosDoDia,
                             Map.copyOf(precos.getOrDefault(b.getId(), Map.of())));
                 })
-                .toList();
-    }
-
-    /** Bloqueio com o motivo, para a grade do painel (o motivo aparece escrito no bloqueio). */
-    public record BloqueioDoDia(Instant inicio, Instant fim, String motivo) {}
-
-    /** Bloqueios do barbeiro que tocam a data, por início. */
-    public List<BloqueioDoDia> bloqueiosDoDia(long barbeiroId, LocalDate data) {
-        return bloqueios
-                .findAllByBarbeiroIdAndInicioLessThanAndFimGreaterThanOrderByInicioAsc(
-                        barbeiroId,
-                        data.plusDays(1).atStartOfDay(Fuso.SAO_PAULO).toInstant(),
-                        data.atStartOfDay(Fuso.SAO_PAULO).toInstant())
-                .stream()
-                .map(b -> new BloqueioDoDia(b.getInicio(), b.getFim(), b.getMotivo()))
                 .toList();
     }
 
