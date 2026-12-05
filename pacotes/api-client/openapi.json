@@ -3095,6 +3095,110 @@
         }
       }
     },
+    "/v1/pendencias/nao-atualizado" : {
+      "get" : {
+        "tags" : [ "Agenda" ],
+        "summary" : "Agendamentos em NAO_ATUALIZADO, para corrigir (ATENDENTE, ADMIN)",
+        "description" : "Paginada, por início. Sem unidadeId = todas.",
+        "operationId" : "naoAtualizados",
+        "parameters" : [ {
+          "name" : "unidadeId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "pagina",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "tamanho",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Página de agendamentos",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaginaAgendamentoResposta"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "VALIDACAO (pagina, tamanho)",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "SEM_PERMISSAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/pendencias/contagem" : {
+      "get" : {
+        "tags" : [ "Agenda" ],
+        "summary" : "Quantas pendências há em cada aba (ATENDENTE, ADMIN)",
+        "description" : "total é a soma das três, para o contador do menu. Sem unidadeId = todas.",
+        "operationId" : "contagem",
+        "parameters" : [ {
+          "name" : "unidadeId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Contagens",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContagemResposta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "SEM_PERMISSAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/me" : {
       "get" : {
         "tags" : [ "Minha conta" ],
@@ -4843,6 +4947,27 @@
           },
           "motivo" : {
             "type" : "string"
+          }
+        }
+      },
+      "ContagemResposta" : {
+        "type" : "object",
+        "properties" : {
+          "semPagamento" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "naoAtualizado" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "semBarbeiro" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },

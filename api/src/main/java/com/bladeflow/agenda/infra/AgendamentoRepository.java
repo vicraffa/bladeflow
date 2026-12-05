@@ -132,6 +132,25 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> 
                     + " order by a.inicio, a.id")
     List<Agendamento> semBarbeiro(@Param("unidade") Long unidade);
 
+    @Query(
+            "select count(a) from Agendamento a where a.barbeiroId is null"
+                    + " and a.status = com.bladeflow.agenda.dominio.Status.AGENDADO"
+                    + " and (:unidade is null or a.unidadeId = :unidade)")
+    long contarSemBarbeiro(@Param("unidade") Long unidade);
+
+    /** Pendência "não atualizado" (P01): o job marcou e a recepção ainda não corrigiu. */
+    @Query(
+            value =
+                    "select a from Agendamento a"
+                            + " where a.status = com.bladeflow.agenda.dominio.Status.NAO_ATUALIZADO"
+                            + " and (:unidade is null or a.unidadeId = :unidade)"
+                            + " order by a.inicio, a.id",
+            countQuery =
+                    "select count(a) from Agendamento a"
+                            + " where a.status = com.bladeflow.agenda.dominio.Status.NAO_ATUALIZADO"
+                            + " and (:unidade is null or a.unidadeId = :unidade)")
+    Page<Agendamento> naoAtualizados(@Param("unidade") Long unidade, Pageable pagina);
+
     /**
      * Pendência "sem pagamento" (SPEC 4.5, P39): concluídos com valor devido e sem pagamento
      * válido, paginada. Lê a tabela {@code pagamento} só para filtrar, como o relatório (ADR-0026).
@@ -153,6 +172,9 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> 
             countQuery = "SELECT count(*) " + SEM_PAGAMENTO,
             nativeQuery = true)
     Page<Agendamento> semPagamento(@Param("unidade") Long unidade, Pageable pagina);
+
+    @Query(value = "SELECT count(*) " + SEM_PAGAMENTO, nativeQuery = true)
+    long contarSemPagamento(@Param("unidade") Long unidade);
 
     /** Soma dos valores devidos de toda a pendência (não só da página). */
     @Query(
