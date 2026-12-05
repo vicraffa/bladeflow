@@ -59,6 +59,7 @@ function Conteudo({ vm }: { vm: AgendaDoDiaVM }) {
           aoAbrir={vm.abrir}
           aoAgendar={vm.agendarNoLivre}
           aoNovo={() => vm.abrirNovo()}
+          aoEncaixe={() => vm.abrirNovo({ encaixe: true })}
         />
       </div>
     </>

@@ -26,6 +26,7 @@ import { textos } from '../textos'
 
 const t = textos.formNovo
 export const QUALQUER_UM = 'qualquer'
+const PASSO_DO_HORARIO = 3
 const VOLTA_AO_HORARIO = new Set(['HORARIO_INDISPONIVEL', 'AGENDAMENTO_SOBREPOSTO_CONTA'])
 
 export interface ParametrosDoNovo {
@@ -87,6 +88,8 @@ export function useNovoAgendamentoVM(p: ParametrosDoNovo) {
   const [barbeiro, setBarbeiro] = useState(p.barbeiroId ?? (p.encaixe ? '' : QUALQUER_UM))
   const [data, setData] = useState(p.dataInicial)
   const [hora, setHora] = useState<string | null>(p.hora ?? null)
+  // Celular: passo atual (0 = cliente … 4 = resumo). O 409 volta ao horário (passo 3).
+  const [passo, setPasso] = useState(0)
   const [confirmoEncaixe, setConfirmoEncaixe] = useState(false)
   const [pedeConfirmacao, setPedeConfirmacao] = useState(false)
   const [avulso, setAvulso] = useState(false)
@@ -224,6 +227,7 @@ export function useNovoAgendamentoVM(p: ParametrosDoNovo) {
         return
       }
       if (codigo && VOLTA_AO_HORARIO.has(codigo)) {
+        setPasso(PASSO_DO_HORARIO)
         mudarHorario(null)
         void geral.refetch()
         void doBarbeiro.refetch()
@@ -369,6 +373,15 @@ export function useNovoAgendamentoVM(p: ParametrosDoNovo) {
       total,
     },
     podeConfirmar,
+    passo,
+    setPasso,
+    passosCompletos: [
+      cliente != null,
+      servicoIds.length > 0,
+      p.encaixe ? barbeiroId != null : barbeiro !== '',
+      hora != null && (!limiteAtingido || avulso) && (!precisaConfirmar || confirmoEncaixe),
+      podeConfirmar,
+    ],
     confirmando: criar.isPending,
     confirmar,
   }

@@ -48,7 +48,7 @@ Tela inicial após o login: `/agenda` (ADMIN, ATENDENTE) ou `/minha-agenda` (só
   - etiquetas "Encaixe", "Qualquer um" e "Assinatura" quando couberem: cartões de 45 min ou mais. No cartão de 45 min com etiqueta, a linha de serviços sai para dar lugar às etiquetas; no de 30 min, aparecem só horário e cliente (decisão da revisão da rodada 1). Tudo aparece completo no detalhe.
   - status diferente de Agendado também aparece em texto no cartão (✓ Concluído, ✕ Não compareceu, ⚠ Não atualizado, ✕ Cancelado com o nome riscado).
 - Visões **Semana** e **Mês**: contagem por dia e barbeiro; um clique abre o dia. Ainda não desenhadas.
-- No celular: um barbeiro por vez (seletor em chips) em lista do dia, com a linha da hora atual, os intervalos livres ("Livre · 11:30–12:00 · Agendar"), o fora da jornada e o botão flutuante "Novo".
+- No celular: um barbeiro por vez (seletor em chips) em lista do dia, com a linha da hora atual, os intervalos livres ("Livre · 11:30–12:00 · Agendar", só a partir de 1 h depois de agora), o fora da jornada e os botões flutuantes "Encaixe" e "Novo". Os toasts sobem para não cobrir esses botões.
 - Botões **Novo agendamento** e **Encaixe**.
 - Montagem (painel PR 1): a moldura vem de `GET /v1/agenda/grade` (expediente e bloqueios do dia; a atendente não lê o cadastro do barbeiro) e os cartões de `GET /v1/agenda`. Ordem das colunas: barbeiros ativos da unidade, depois quem tem agendamento no dia mas saiu da unidade e, por último, "Sem barbeiro" quando houver. Um cancelado só aparece se o horário não foi reaproveitado por outro agendamento.
 

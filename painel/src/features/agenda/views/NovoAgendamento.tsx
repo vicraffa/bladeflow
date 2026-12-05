@@ -181,6 +181,9 @@ export function PainelDeNovoConectado({
       avisos={<Avisos vm={vm} />}
       resumo={vm.resumo}
       podeConfirmar={vm.podeConfirmar}
+      passo={vm.passo}
+      aoMudarPasso={vm.setPasso}
+      passosCompletos={vm.passosCompletos}
       confirmando={vm.confirmando}
       aoConfirmar={() => void vm.confirmar()}
     />

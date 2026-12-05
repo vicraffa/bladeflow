@@ -231,3 +231,20 @@ describe('useNovoAgendamentoVM: regressões da revisão (PR #18)', () => {
     expect(result.current.podeConfirmar).toBe(true)
   })
 })
+
+describe('useNovoAgendamentoVM: passos no celular', () => {
+  it('cada passo só fica completo com o que pede, e o 409 volta ao horário', async () => {
+    const { respostas } = preparar()
+    const { result } = renderizar()
+    expect(result.current.passosCompletos.slice(0, 2)).toEqual([false, false])
+    await preencher(result)
+    expect(result.current.passosCompletos).toEqual([true, true, true, false, false])
+    act(() => result.current.escolherHorario('10:00'))
+    expect(result.current.passosCompletos).toEqual([true, true, true, true, true])
+
+    act(() => result.current.setPasso(4))
+    respostas.push(problema(409, 'HORARIO_INDISPONIVEL'))
+    await act(() => result.current.confirmar())
+    expect(result.current.passo).toBe(3)
+  })
+})

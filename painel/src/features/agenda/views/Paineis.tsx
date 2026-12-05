@@ -1,6 +1,7 @@
 // Esqueletos dos painéis e diálogos da Agenda (telas 04, 07 e 08), só apresentação. Recebem o
 // que a tela mostra (textos e valores já formatados); os ViewModels entram com a API da agenda.
-import { Check, CreditCard, X } from 'lucide-react'
+import { useState } from 'react'
+import { Check, ChevronLeft, CreditCard, X } from 'lucide-react'
 import { Aviso } from '@/components/ui/aviso'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -53,14 +54,23 @@ export interface OpcaoDeHorario {
 function SecaoNumerada({
   numero,
   titulo,
+  oculta,
   children,
 }: {
   numero: number
   titulo: string
+  /** No celular, só a seção do passo atual aparece (rodada 1). */
+  oculta?: boolean
   children: React.ReactNode
 }) {
   return (
-    <section className="flex flex-col gap-3 border-b border-border pb-6 last:border-0">
+    <section
+      className={cn(
+        'flex flex-col gap-3 border-b border-border pb-6 last:border-0',
+        oculta && 'max-md:hidden',
+        'max-md:border-0',
+      )}
+    >
       <h3 className="flex items-center gap-2 text-base font-semibold">
         <span className="flex size-5 items-center justify-center rounded-full bg-foreground text-xs text-background">
           {numero}
@@ -155,12 +165,21 @@ export interface PainelDeNovoAgendamentoProps {
   avisos?: React.ReactNode
   resumo: { titulo: string; itens: ItemDeValor[]; total: string }
   podeConfirmar?: boolean
+  /** Celular: passo atual (0 a 4) e quais passos estão completos; sem eles, o painel controla. */
+  passo?: number
+  aoMudarPasso?: (passo: number) => void
+  passosCompletos?: boolean[]
   confirmando?: boolean
   aoConfirmar?: () => void
 }
 
 export function PainelDeNovoAgendamento(p: PainelDeNovoAgendamentoProps) {
   const t = textos.novoAg
+  const [passoInterno, setPassoInterno] = useState(0)
+  const passo = p.passo ?? passoInterno
+  const irPara = p.aoMudarPasso ?? setPassoInterno
+  const ultimo = t.passos.length - 1
+  const completo = p.passosCompletos?.[passo] ?? true
   return (
     <Sheet open={p.aberto} onOpenChange={p.aoMudarAbertura}>
       <SheetContent>
@@ -169,10 +188,28 @@ export function PainelDeNovoAgendamento(p: PainelDeNovoAgendamentoProps) {
           <SheetDescription>{p.subtitulo}</SheetDescription>
         </SheetHeader>
         <SheetBody className="flex flex-col gap-6">
-          <SecaoNumerada numero={1} titulo={t.passos[0] ?? ''}>
+          <div className="flex flex-col gap-2 md:hidden">
+            <span className="text-xs text-muted-foreground">
+              {t.passoDe(passo + 1, t.passos.length)}
+            </span>
+            <div
+              role="progressbar"
+              aria-label={t.progresso}
+              aria-valuemin={1}
+              aria-valuemax={t.passos.length}
+              aria-valuenow={passo + 1}
+              className="h-1 rounded-full bg-muted"
+            >
+              <div
+                className="h-1 rounded-full bg-primary transition-all"
+                style={{ width: `${((passo + 1) / t.passos.length) * 100}%` }}
+              />
+            </div>
+          </div>
+          <SecaoNumerada numero={1} titulo={t.passos[0] ?? ''} oculta={passo !== 0}>
             {p.secaoDoCliente ?? <CartaoDeCliente {...p.cliente} />}
           </SecaoNumerada>
-          <SecaoNumerada numero={2} titulo={t.passos[1] ?? ''}>
+          <SecaoNumerada numero={2} titulo={t.passos[1] ?? ''} oculta={passo !== 1}>
             {p.servicos.map((s) => (
               <div key={s.id} className="flex items-center gap-2">
                 <Checkbox
@@ -187,7 +224,7 @@ export function PainelDeNovoAgendamento(p: PainelDeNovoAgendamentoProps) {
             ))}
             <p className="text-xs text-muted-foreground">{p.duracaoTotal}</p>
           </SecaoNumerada>
-          <SecaoNumerada numero={3} titulo={t.passos[2] ?? ''}>
+          <SecaoNumerada numero={3} titulo={t.passos[2] ?? ''} oculta={passo !== 2}>
             <div role="radiogroup" aria-label={t.passos[2]} className="flex flex-col gap-2">
               {p.barbeiros.map((b) => {
                 const selecionado = b.id === p.barbeiroSelecionado
@@ -224,7 +261,7 @@ export function PainelDeNovoAgendamento(p: PainelDeNovoAgendamentoProps) {
               <p className="text-xs text-muted-foreground">{p.quemFicouDeFora}</p>
             )}
           </SecaoNumerada>
-          <SecaoNumerada numero={4} titulo={t.passos[3] ?? ''}>
+          <SecaoNumerada numero={4} titulo={t.passos[3] ?? ''} oculta={passo !== 3}>
             {p.data}
             <div role="radiogroup" aria-label={t.passos[3]} className="flex flex-wrap gap-2">
               {p.horarios.map((h) => (
@@ -252,7 +289,7 @@ export function PainelDeNovoAgendamento(p: PainelDeNovoAgendamentoProps) {
             <p className="text-xs text-muted-foreground">{p.ajudaDoHorario}</p>
             {p.avisos}
           </SecaoNumerada>
-          <SecaoNumerada numero={5} titulo={t.passos[4] ?? ''}>
+          <SecaoNumerada numero={5} titulo={t.passos[4] ?? ''} oculta={passo !== 4}>
             <div className="flex flex-col gap-3 rounded-md bg-muted p-4">
               <p className="text-sm font-semibold">{p.resumo.titulo}</p>
               <ListaDeValores
@@ -264,11 +301,30 @@ export function PainelDeNovoAgendamento(p: PainelDeNovoAgendamentoProps) {
           </SecaoNumerada>
         </SheetBody>
         <SheetFooter>
-          <Button variant="outline" onClick={() => p.aoMudarAbertura(false)}>
+          {passo > 0 ? (
+            <Button variant="outline" className="md:hidden" onClick={() => irPara(passo - 1)}>
+              <ChevronLeft aria-hidden />
+              {t.voltar}
+            </Button>
+          ) : null}
+          <Button
+            variant="outline"
+            className={cn(passo > 0 && 'max-md:hidden')}
+            onClick={() => p.aoMudarAbertura(false)}
+          >
             {t.cancelar}
           </Button>
+          {passo < ultimo && (
+            <Button
+              className="flex-1 md:hidden"
+              disabled={!completo}
+              onClick={() => irPara(passo + 1)}
+            >
+              {t.continuar}
+            </Button>
+          )}
           <Button
-            className="flex-1"
+            className={cn('flex-1', passo < ultimo && 'max-md:hidden')}
             disabled={p.podeConfirmar === false || p.confirmando}
             onClick={p.aoConfirmar}
           >
