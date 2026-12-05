@@ -4,6 +4,7 @@ import { PaginaDoBarbeiro } from '@/features/cadastros/paginas/PaginaDoBarbeiro'
 import { PaginaDeBarbeiros } from '@/features/cadastros/paginas/PaginaDeBarbeiros'
 import { PaginaDeServicos } from '@/features/cadastros/paginas/PaginaDeServicos'
 import { PaginaDeUnidades } from '@/features/cadastros/paginas/PaginaDeUnidades'
+import { PaginaDaAgenda } from '@/features/agenda/paginas/PaginaDaAgenda'
 import { PaginaDeLogin, PaginaDeRecuperacao } from '@/features/sessao/paginas'
 import type { Perfil } from '@/features/sessao/model/perfis'
 import { LayoutProtegido, SoPara, TelaInicial } from './layout/Layout'
@@ -25,8 +26,8 @@ function rota(
 
 const rotasDoPainel: RouteObject[] = [
   { index: true, element: <TelaInicial /> },
-  rota('agenda', 'Agenda', RECEPCAO),
-  rota('agenda/:id', 'Agenda', RECEPCAO),
+  rota('agenda', 'Agenda', RECEPCAO, <PaginaDaAgenda />),
+  rota('agenda/:id', 'Agenda', RECEPCAO, <PaginaDaAgenda />),
   rota('pendencias', 'Pendências', RECEPCAO),
   rota('clientes', 'Clientes', RECEPCAO),
   rota('clientes/:id', 'Clientes', RECEPCAO),

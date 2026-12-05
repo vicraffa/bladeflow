@@ -50,6 +50,7 @@ Tela inicial após o login: `/agenda` (ADMIN, ATENDENTE) ou `/minha-agenda` (só
 - Visões **Semana** e **Mês**: contagem por dia e barbeiro; um clique abre o dia. Ainda não desenhadas.
 - No celular: um barbeiro por vez (seletor em chips) em lista do dia, com a linha da hora atual, os intervalos livres ("Livre · 11:30–12:00 · Agendar"), o fora da jornada e o botão flutuante "Novo".
 - Botões **Novo agendamento** e **Encaixe**.
+- Montagem (painel PR 1): a moldura vem de `GET /v1/agenda/grade` (expediente e bloqueios do dia; a atendente não lê o cadastro do barbeiro) e os cartões de `GET /v1/agenda`. Ordem das colunas: barbeiros ativos da unidade, depois quem tem agendamento no dia mas saiu da unidade e, por último, "Sem barbeiro" quando houver. Um cancelado só aparece se o horário não foi reaproveitado por outro agendamento.
 
 ### Novo agendamento e encaixe (painel lateral)
 No desktop é uma **página única com seções numeradas** (1 a 5) e rodapé fixo com "Cancelar" e "Confirmar". No celular, os mesmos passos em telas separadas, com barra de progresso, "Voltar" e "Continuar" (decisão da revisão da rodada 1).

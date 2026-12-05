@@ -268,7 +268,7 @@ Restrições:
 - `GET /v1/unidades/{id}/disponibilidade?data=&servicoIds=&barbeiroId=` (sem barbeiroId = qualquer um)
 - `POST /v1/agendamentos` (com `encaixe` pelo painel), `POST /v1/agendamentos/{id}/cancelamento`, `PATCH /v1/agendamentos/{id}/status`, `POST /v1/me/agendamentos/{id}/cancelamento` (P35)
 - `POST|GET /v1/agendamentos/{id}/pagamentos` (`Idempotency-Key` no POST), `PUT /v1/agendamentos/{id}/desconto`, `PATCH /v1/pagamentos/{id}` (correção com motivo), `POST /v1/pagamentos/{id}/anulacao`, `GET /v1/pendencias/sem-pagamento` (P39)
-- `GET /v1/agenda?inicio=&fim=&unidadeId=&barbeiroId=` (datas, até 31 dias; barbeiro só a dele, P34), `GET /v1/agendamentos/{id}`, `GET /v1/me/agendamentos[/{id}]`
+- `GET /v1/agenda?inicio=&fim=&unidadeId=&barbeiroId=` (datas, até 31 dias; barbeiro só a dele, P34), `GET /v1/agendamentos/{id}`, `GET /v1/me/agendamentos[/{id}]`; `GET /v1/agenda/grade?unidadeId=&data=` (ATENDENTE, ADMIN): moldura da grade do painel, com o funcionamento da data, o expediente de cada barbeiro (funcionamento ∩ jornada) e os bloqueios com o motivo
 - `GET /v1/clientes?busca=` e `POST /v1/clientes` (cadastro rápido pela recepção, P34)
 - Prévias das mudanças de barbeiro (`.../realocacao/previa`, `.../inativacao/previa`, `.../bloqueios/previa`, `POST .../jornada/previa`), `idsPrevia` na confirmação; `GET /v1/pendencias/sem-barbeiro`, `GET|POST /v1/agendamentos/{id}/atribuicao[/barbeiros]` (P36)
 - `GET|POST|PUT /v1/planos` (escrita ADMIN), `POST /v1/planos/{id}/inativacao|reativacao`

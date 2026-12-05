@@ -62,7 +62,7 @@ class DisponibilidadeController {
 
     record HorarioResposta(OffsetDateTime inicio, List<Long> barbeiroIds, String aPartirDe) {}
 
-    record BarbeiroResposta(long id, String nome, String preco, int atendimentosNoDia) {}
+    record BarbeiroDisponivel(long id, String nome, String preco, int atendimentosNoDia) {}
 
     record DeForaResposta(long id, String nome, List<String> servicosQueNaoFaz) {}
 
@@ -70,7 +70,7 @@ class DisponibilidadeController {
             LocalDate data,
             int duracaoMinutos,
             List<HorarioResposta> horarios,
-            List<BarbeiroResposta> barbeiros,
+            List<BarbeiroDisponivel> barbeiros,
             List<DeForaResposta> deFora,
             CoberturaResposta cobertura) {
 
@@ -88,7 +88,7 @@ class DisponibilidadeController {
                             .toList(),
                     d.barbeiros().stream()
                             .map(b ->
-                                    new BarbeiroResposta(
+                                    new BarbeiroDisponivel(
                                             b.id(),
                                             b.nome(),
                                             b.preco().toPlainString(),

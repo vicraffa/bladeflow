@@ -143,12 +143,18 @@ export function DialogoDeCorrigirStatus({
   subtitulo,
   opcoes,
   selecionada,
+  aoEscolher,
+  salvando,
+  aoSalvar,
 }: {
   aberto: boolean
   aoMudarAbertura: (aberto: boolean) => void
   subtitulo: string
   opcoes: OpcaoDeCorrecao[]
   selecionada: string
+  aoEscolher?: (id: string) => void
+  salvando?: boolean
+  aoSalvar?: () => void
 }) {
   return (
     <Dialog open={aberto} onOpenChange={aoMudarAbertura}>
@@ -157,14 +163,16 @@ export function DialogoDeCorrigirStatus({
           <DialogTitle>Corrigir status</DialogTitle>
           <DialogDescription>{subtitulo}</DialogDescription>
         </DialogHeader>
-        <div role="radiogroup" className="flex flex-col gap-2">
+        <div role="radiogroup" aria-label="Novo status" className="flex flex-col gap-2">
           {opcoes.map((o) => (
-            <div
+            <button
               key={o.id}
+              type="button"
               role="radio"
               aria-checked={o.id === selecionada}
+              onClick={() => aoEscolher?.(o.id)}
               className={cn(
-                'flex flex-col gap-1 rounded-md p-4',
+                'flex cursor-pointer flex-col gap-1 rounded-md p-4 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                 o.id === selecionada
                   ? 'border-2 border-primary bg-primary-subtle'
                   : 'border border-border',
@@ -172,7 +180,7 @@ export function DialogoDeCorrigirStatus({
             >
               <span className="text-sm font-medium">{o.titulo}</span>
               <span className="text-xs text-muted-foreground">{o.efeito}</span>
-            </div>
+            </button>
           ))}
         </div>
         <Aviso>A correção fica no histórico, em nome de quem fez.</Aviso>
@@ -180,7 +188,9 @@ export function DialogoDeCorrigirStatus({
           <Button variant="outline" onClick={() => aoMudarAbertura(false)}>
             Cancelar
           </Button>
-          <Button>Salvar correção</Button>
+          <Button disabled={!selecionada || salvando} onClick={aoSalvar}>
+            Salvar correção
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -1,3 +1,4 @@
+import type { MapaDeErros } from '@/lib/erros'
 import type { StatusDoAgendamento, TipoDeEtiqueta } from './tipos'
 
 export const textos = {
@@ -23,6 +24,16 @@ export const textos = {
   novoAgendamento: 'Novo agendamento',
   encaixe: 'Encaixe',
   agora: 'Agora',
+  foraDaUnidade: 'Fora da unidade',
+  semExpediente: 'Sem expediente no dia',
+  hoje: 'Hoje',
+  diaAnterior: 'Dia anterior',
+  proximoDia: 'Próximo dia',
+  erro: 'Não foi possível carregar a agenda.',
+  tentarDeNovo: 'Tentar de novo',
+  semUnidade: 'Cadastre uma unidade para usar a agenda.',
+  resumoDoDia: (hoje: boolean, n: number) =>
+    `${hoje ? 'Hoje · ' : ''}${n} ${n === 1 ? 'agendamento' : 'agendamentos'}`,
   vazio: 'Nenhum agendamento neste dia',
   vazioDetalhe: (data: string, unidade: string) =>
     `${data} · ${unidade}. Os horários livres aparecem ao criar um agendamento.`,
@@ -52,9 +63,131 @@ export const textos = {
     passos: ['Cliente', 'Serviços', 'Barbeiro', 'Horário', 'Resumo'],
     cancelar: 'Cancelar',
     confirmar: 'Confirmar agendamento',
+    confirmando: 'Agendando…',
     qualquerUm: 'Qualquer um',
     aPartirDe: (valor: string) => `a partir de ${valor}`,
     aPagar: 'A pagar no atendimento',
+  },
+  formNovo: {
+    subtitulo: (unidade: string, data: string) => `${unidade} · ${data}`,
+    buscar: 'Buscar cliente',
+    buscarAjuda: 'Nome ou telefone, a partir de 2 letras.',
+    nenhumCliente: 'Nenhum cliente encontrado.',
+    trocarCliente: 'Trocar',
+    cadastrarCliente: 'Cadastrar cliente',
+    nome: 'Nome',
+    telefone: 'Telefone',
+    salvarCliente: 'Cadastrar e usar',
+    clienteExistente: 'Já existia uma conta com esse telefone; usamos o cadastro dela.',
+    duracao: (min: number) =>
+      min > 0 ? `Duração total: ${min} min` : 'Escolha ao menos um serviço.',
+    qualquerUmDescricao: 'Quem estiver livre, com menos atendimentos no dia',
+    descricaoDoBarbeiro: (n: number) => `${n} ${n === 1 ? 'atendimento' : 'atendimentos'} no dia`,
+    deFora: (nomes: string) => `Não aparecem por não fazerem todos os serviços: ${nomes}.`,
+    data: 'Data',
+    ajudaDoHorario: (min: number) =>
+      `Horários livres para ${min} min, com 1 h de antecedência. Fora da jornada ou bloqueado? Use Encaixe.`,
+    ajudaDoEncaixe:
+      'Encaixe: horário pontilhado fica fora da jornada ou num bloqueio e pede confirmação. Riscado já está ocupado.',
+    escolhaServicos: 'Escolha os serviços para ver os horários.',
+    escolhaBarbeiro: 'No encaixe, escolha o barbeiro.',
+    semHorarios: 'Nenhum horário livre nesse dia.',
+    foraDaJornada: 'Fora da jornada',
+    bloqueado: 'Bloqueado',
+    confirmoEncaixe: 'Confirmo o encaixe',
+    avisoEncaixe: 'Esse horário fica fora da jornada ou num bloqueio do barbeiro.',
+    limiteAtingido:
+      'O plano do cliente chegou ao limite de agendamentos futuros. Para seguir, agende como avulso.',
+    agendarAvulso: 'Agendar como avulso',
+    escolhaOHorario: 'Escolha o horário',
+    coberto: 'Coberto pela assinatura · usa 1 crédito',
+    avulso: 'Avulso',
+    aPartirDe: (valor: string) => `a partir de ${valor}`,
+    criado: 'Agendamento criado',
+  },
+  erros: {
+    HORARIO_INDISPONIVEL: {
+      titulo: 'Horário indisponível',
+      mensagem: 'Alguém ocupou o horário. Os horários foram atualizados; escolha outro.',
+    },
+    AGENDAMENTO_SOBREPOSTO_CONTA: {
+      titulo: 'O cliente já tem horário marcado',
+      mensagem: 'Há outro agendamento do cliente nesse horário.',
+    },
+    LIMITE_AGENDAMENTOS_FUTUROS: {
+      titulo: 'Limite do plano',
+      mensagem: 'O plano chegou ao limite de agendamentos futuros. Agende como avulso.',
+    },
+    ANTECEDENCIA_INSUFICIENTE: {
+      titulo: 'Pouca antecedência',
+      mensagem: 'Agendamento normal pede 1 h de antecedência. Use Encaixe.',
+    },
+    FORA_DO_HORIZONTE: { titulo: 'Data fora do período', mensagem: 'Agende de hoje até 1 mês.' },
+    FORA_DO_FUNCIONAMENTO: {
+      titulo: 'Unidade fechada',
+      mensagem: 'A unidade não está aberta em todo esse horário.',
+    },
+    BARBEIRO_INDISPONIVEL: { titulo: 'Barbeiro indisponível' },
+    SERVICO_INATIVO: { titulo: 'Serviço inativo' },
+    PAGAMENTO_VALIDO: {
+      titulo: 'Há pagamento registrado',
+      mensagem: 'Anule o pagamento antes de cancelar ou marcar como não compareceu.',
+    },
+    ANTES_DO_INICIO: {
+      titulo: 'Ainda não começou',
+      mensagem: 'Concluir e Não compareceu só depois do início do horário.',
+    },
+    STATUS_INVALIDO: {
+      titulo: 'O status já mudou',
+      mensagem: 'Este agendamento já foi finalizado com outro status.',
+    },
+    CONTA_DESATIVADA: {
+      titulo: 'Conta desativada',
+      mensagem: 'Esse telefone é de uma conta desativada. Fale com o administrador.',
+    },
+  } satisfies MapaDeErros,
+  detalheVM: {
+    subtitulo: (data: string, horario: string, barbeiro: string, unidade: string) =>
+      `${data} · ${horario} · ${barbeiro} · ${unidade}`,
+    semBarbeiro: 'Sem barbeiro',
+    vaiComecar: (hora: string) =>
+      `Começa às ${hora}. Concluir e Não compareceu ficam disponíveis a partir daí.`,
+    comecou: (hora: string) =>
+      `Começou às ${hora}. Atualize o status ao terminar; sem atualização, vira "Não atualizado".`,
+    naoAtualizado: 'Ninguém atualizou o status depois do horário. Corrija para o que aconteceu.',
+    finalizado: 'Atendimento finalizado.',
+    cancelado: (quando: string) => `Cancelado em ${quando}.`,
+    coberto: 'Coberto pela assinatura · crédito reservado',
+    avulso: 'Avulso',
+    desconto: 'Desconto',
+    pago: (forma: string, valor: string) => `Pago no ${forma} · ${valor}`,
+    pagoDetalhe: (quando: string, gorjeta: string | null) =>
+      `Registrado em ${quando}${gorjeta ? ` · gorjeta de ${gorjeta}` : ''}`,
+    nadaACobrar: 'Nada a cobrar',
+    nadaACobrarDetalhe: 'Tudo coberto pela assinatura ou com desconto total.',
+    concluido: 'Atendimento concluído',
+    naoCompareceu: 'Marcado como não compareceu',
+    corrigido: 'Status corrigido',
+    cancelamento: 'Agendamento cancelado',
+    naoEncontrado: 'Agendamento não encontrado.',
+    creditoBarbearia: 'Cancelamento pela barbearia: o crédito da assinatura volta.',
+    creditoNoPrazo: (horas: number) =>
+      `Dentro da antecedência de ${horas} h da unidade: o crédito da assinatura volta.`,
+    creditoForaDoPrazo: (horas: number) =>
+      `Fora da antecedência de ${horas} h da unidade: o crédito da assinatura não volta.`,
+    semCredito: 'Sem crédito da assinatura envolvido: o horário só sai da agenda.',
+    opcoes: {
+      CONCLUIDO: { titulo: 'Concluído', efeito: 'O atendimento aconteceu.' },
+      NAO_COMPARECEU: {
+        titulo: 'Não compareceu',
+        efeito: 'O cliente não veio; o crédito não volta.',
+      },
+      CLIENTE: {
+        titulo: 'Cancelado pelo cliente',
+        efeito: 'Segue a regra da antecedência para o crédito.',
+      },
+      BARBEARIA: { titulo: 'Cancelado pela barbearia', efeito: 'O crédito da assinatura volta.' },
+    },
   },
   cancelamento: {
     titulo: 'Cancelar agendamento',

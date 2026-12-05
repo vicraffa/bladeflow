@@ -28,22 +28,22 @@ record AgendamentoResposta(
         boolean semPreferencia,
         boolean encaixe,
         Origem origem,
-        List<ItemResposta> itens,
+        List<ItemDoAgendamento> itens,
         String total,
         String valorDevido,
         String desconto,
-        PagamentoResposta pagamento,
+        PagamentoDoAgendamento pagamento,
         boolean quitado,
         MotivoCancelamento motivoCancelamento,
         Origem origemCancelamento,
         OffsetDateTime canceladoEm) {
 
     /** {@code coberto} = pela assinatura (sem cobrança no balcão). */
-    record ItemResposta(
+    record ItemDoAgendamento(
             long servicoId, String nome, String preco, int duracaoMinutos, boolean coberto) {}
 
     /** O pagamento válido (não anulado); o histórico fica em GET .../pagamentos. */
-    record PagamentoResposta(
+    record PagamentoDoAgendamento(
             long id,
             String forma,
             String valor,
@@ -69,7 +69,7 @@ record AgendamentoResposta(
                 a.origem(),
                 a.itens().stream()
                         .map(i ->
-                                new ItemResposta(
+                                new ItemDoAgendamento(
                                         i.servicoId(),
                                         i.nome(),
                                         i.preco().toPlainString(),
@@ -81,7 +81,7 @@ record AgendamentoResposta(
                 a.desconto().toPlainString(),
                 a.pagamento() == null
                         ? null
-                        : new PagamentoResposta(
+                        : new PagamentoDoAgendamento(
                                 a.pagamento().id(),
                                 a.pagamento().forma(),
                                 a.pagamento().valor().toPlainString(),
