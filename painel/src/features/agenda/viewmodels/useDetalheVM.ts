@@ -62,6 +62,7 @@ export function useDetalheVM(id: number, aoFechar: () => void) {
   const [devolver, setDevolver] = useState(false)
   const [correcaoAberta, setCorrecaoAberta] = useState(false)
   const [correcao, setCorrecao] = useState<Correcao | ''>('')
+  const [devolverNaCorrecao, setDevolverNaCorrecao] = useState(false)
 
   const a = consulta.data
   const agora = new Date()
@@ -99,6 +100,8 @@ export function useDetalheVM(id: number, aoFechar: () => void) {
   const horario = `${formatarHora(a.inicio ?? '')}–${formatarHora(a.fim ?? '')}`
   const ativo = a.status === 'AGENDADO'
   const aviso = avisoDoCredito(a, motivo, antecedencia, agora)
+  const devolveNaCorrecao =
+    ehAdmin && correcao === 'CLIENTE' && (a.itens ?? []).some((i) => i.coberto)
   const quemFez = (m: Motivo): 'CLIENTE' | 'BARBEARIA' =>
     m === 'cliente' ? 'CLIENTE' : 'BARBEARIA'
 
@@ -211,20 +214,31 @@ export function useDetalheVM(id: number, aoFechar: () => void) {
       },
     },
 
-    // Correção do NAO_ATUALIZADO
+    // Correção do NAO_ATUALIZADO. Já passou do horário: cancelar pelo cliente fica sempre fora do
+    // prazo, e só o ADMIN pode devolver o crédito mesmo assim (P35), se houver crédito.
     correcao: {
       aberto: correcaoAberta,
       fechar: () => setCorrecaoAberta(false),
       subtitulo: `${a.clienteNome} · ${horario} · ${a.barbeiroNome ?? t.semBarbeiro}`,
       opcoes: (Object.keys(t.opcoes) as Correcao[]).map((k) => ({ id: k, ...t.opcoes[k] })),
       selecionada: correcao,
-      escolher: (k: string) => setCorrecao(k as Correcao),
+      escolher: (k: string) => {
+        setCorrecao(k as Correcao)
+        setDevolverNaCorrecao(false)
+      },
+      podeDevolverMesmoAssim: devolveNaCorrecao,
+      devolverMesmoAssim: devolverNaCorrecao,
+      setDevolverMesmoAssim: setDevolverNaCorrecao,
       salvando: mudar.isPending,
       salvar: async () => {
         if (!correcao) return
         const mudanca: MudancaDeStatus =
           correcao === 'CLIENTE' || correcao === 'BARBEARIA'
-            ? { status: 'CANCELADO', motivo: correcao }
+            ? {
+                status: 'CANCELADO',
+                motivo: correcao,
+                ...(devolveNaCorrecao && devolverNaCorrecao ? { devolverMesmoAssim: true } : {}),
+              }
             : { status: correcao }
         if (await mudarStatus(mudanca, t.corrigido)) setCorrecaoAberta(false)
       },

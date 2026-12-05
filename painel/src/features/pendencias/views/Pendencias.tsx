@@ -3,6 +3,7 @@
 import { CreditCard } from 'lucide-react'
 import { Aviso } from '@/components/ui/aviso'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
   DialogContent,
@@ -28,6 +29,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
 
 export interface AbaDePendencia {
@@ -146,6 +148,9 @@ export function DialogoDeCorrigirStatus({
   aoEscolher,
   salvando,
   aoSalvar,
+  podeDevolverMesmoAssim,
+  devolverMesmoAssim,
+  aoDevolverMesmoAssim,
 }: {
   aberto: boolean
   aoMudarAbertura: (aberto: boolean) => void
@@ -154,6 +159,10 @@ export function DialogoDeCorrigirStatus({
   selecionada: string
   aoEscolher?: (id: string) => void
   salvando?: boolean
+  /** Cancelado pelo cliente fora do prazo, com crédito: só o ADMIN (P35). */
+  podeDevolverMesmoAssim?: boolean
+  devolverMesmoAssim?: boolean
+  aoDevolverMesmoAssim?: (devolver: boolean) => void
   aoSalvar?: () => void
 }) {
   return (
@@ -183,6 +192,18 @@ export function DialogoDeCorrigirStatus({
             </button>
           ))}
         </div>
+        {podeDevolverMesmoAssim && (
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id="corrigir-devolver-mesmo-assim"
+              checked={devolverMesmoAssim}
+              onCheckedChange={(v) => aoDevolverMesmoAssim?.(v === true)}
+            />
+            <Label htmlFor="corrigir-devolver-mesmo-assim" className="font-normal">
+              Devolver o crédito mesmo assim
+            </Label>
+          </div>
+        )}
         <Aviso>A correção fica no histórico, em nome de quem fez.</Aviso>
         <DialogFooter>
           <Button variant="outline" onClick={() => aoMudarAbertura(false)}>

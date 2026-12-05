@@ -91,6 +91,9 @@ export function DetalheConectado({ vm }: { vm: DetalheVM }) {
         aoEscolher={vm.correcao.escolher}
         salvando={vm.correcao.salvando}
         aoSalvar={() => void vm.correcao.salvar()}
+        podeDevolverMesmoAssim={vm.correcao.podeDevolverMesmoAssim}
+        devolverMesmoAssim={vm.correcao.devolverMesmoAssim}
+        aoDevolverMesmoAssim={vm.correcao.setDevolverMesmoAssim}
       />
     </>
   )

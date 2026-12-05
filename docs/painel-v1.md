@@ -66,6 +66,7 @@ No **encaixe**, o passo 4 aceita horário fora da jornada ou bloqueado, com avis
 
 ### Detalhe do agendamento (painel lateral)
 - Status com cor e texto. "Concluir" e "Não compareceu" só são habilitados depois do início (SPEC 4.1). `NAO_ATUALIZADO` mostra "Corrigir status".
+- **Corrigir status** (a partir de `NAO_ATUALIZADO`): Concluído, Não compareceu, Cancelado pelo cliente ou pela barbearia. Como o horário já passou, cancelar pelo cliente fica sempre fora do prazo: se houver crédito, só o ADMIN vê "Devolver o crédito mesmo assim" (P35).
 - **Cancelar:** abre um diálogo com o motivo (cliente ou barbearia) e o aviso de crédito:
   - motivo barbearia: devolve sempre;
   - motivo cliente dentro da antecedência da unidade: devolve;
