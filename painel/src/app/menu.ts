@@ -18,6 +18,8 @@ export interface ItemDeMenu {
   icone: LucideIcon
   perfis: readonly Perfil[]
   secao: 'principal' | 'gestao'
+  /** Pendências: soma das três abas; sem pendência, sem contador. */
+  contador?: number
 }
 
 const RECEPCAO = ['ADMIN', 'ATENDENTE'] as const

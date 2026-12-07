@@ -12,7 +12,7 @@ test.describe('ADMIN', () => {
     await page.goto('/agenda')
     await expect(menu(page).getByRole('link')).toHaveText([
       'Agenda',
-      'Pendências',
+      /^Pendências(\d+, \d+ pendentes?)?$/,
       'Clientes',
       'Assinaturas',
       'Relatórios',
@@ -31,7 +31,7 @@ test.describe('ATENDENTE', () => {
     await page.goto('/agenda')
     await expect(menu(page).getByRole('link')).toHaveText([
       'Agenda',
-      'Pendências',
+      /^Pendências(\d+, \d+ pendentes?)?$/,
       'Clientes',
       'Assinaturas',
       'Relatórios',

@@ -30,3 +30,21 @@ export function paraValorDaApi(digitado: string): string | null {
 export function paraTextoDeValor(valor: string): string {
   return valor.replace('.', ',')
 }
+
+const VALOR_DA_API = /^(\d+)\.(\d{2})$/
+
+/**
+ * Valor da API (`"59.90"`) → centavos inteiros (`5990`), exato. Só para exibir somas e avisos
+ * antes de enviar (total recebido, desconto total); quem calcula e confere é a API.
+ */
+export function emCentavos(valor: string): number {
+  const partes = VALOR_DA_API.exec(valor.trim())
+  if (!partes) throw new Error('valor em dinheiro inválido')
+  return Number(partes[1]) * 100 + Number(partes[2])
+}
+
+/** Centavos inteiros (`5990`) → valor da API (`"59.90"`). */
+export function deCentavos(centavos: number): string {
+  if (!Number.isSafeInteger(centavos) || centavos < 0) throw new Error('centavos inválidos')
+  return `${Math.trunc(centavos / 100)}.${String(centavos % 100).padStart(2, '0')}`
+}

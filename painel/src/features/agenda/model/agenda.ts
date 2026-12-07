@@ -111,7 +111,13 @@ function useMutacaoDaAgenda<V, R>(executar: (variaveis: V) => Promise<R>) {
   const cliente = useQueryClient()
   return useMutation({
     mutationFn: executar,
-    onSettled: () => cliente.invalidateQueries({ queryKey: agendaKeys.tudo }),
+    // Status e cancelamento mudam as pendências e o que o pagamento aceita.
+    onSettled: () =>
+      Promise.all([
+        cliente.invalidateQueries({ queryKey: agendaKeys.tudo }),
+        cliente.invalidateQueries({ queryKey: ['pendencias'] }),
+        cliente.invalidateQueries({ queryKey: ['pagamentos'] }),
+      ]),
   })
 }
 

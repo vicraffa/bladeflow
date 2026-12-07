@@ -43,6 +43,17 @@ function MenuLateral({ vm, aoNavegar }: { vm: LayoutVM; aoNavegar?: () => void }
               aria-hidden
             />
             {i.rotulo}
+            {i.contador != null && (
+              <>
+                <span
+                  aria-hidden
+                  className="ml-auto rounded-full bg-primary-subtle px-1.5 text-xs font-medium text-primary"
+                >
+                  {i.contador}
+                </span>
+                <span className="sr-only">{`, ${i.contador} ${i.contador === 1 ? 'pendente' : 'pendentes'}`}</span>
+              </>
+            )}
           </>
         )}
       </NavLink>

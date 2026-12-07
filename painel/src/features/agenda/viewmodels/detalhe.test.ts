@@ -78,3 +78,47 @@ describe('useDetalheVM: correção do NAO_ATUALIZADO para cancelado pelo cliente
     expect(corpos[0]).toEqual({ status: 'CANCELADO', motivo: 'CLIENTE' })
   })
 })
+
+describe('useDetalheVM: quando oferece "Registrar pagamento" (P39)', () => {
+  const base = {
+    id: 5,
+    unidadeId: 10,
+    clienteNome: 'Diego Rocha',
+    barbeiroId: 1,
+    barbeiroNome: 'Ana',
+    itens: [{ servicoId: 1, nome: 'Corte', preco: '40.00', duracaoMinutos: 30, coberto: false }],
+    valorDevido: '40.00',
+    quitado: false,
+  }
+  const passado = { inicio: '2026-12-01T13:00:00Z', fim: '2026-12-01T13:30:00Z' }
+  const futuro = { inicio: '2099-12-01T13:00:00Z', fim: '2099-12-01T13:30:00Z' }
+
+  async function oferece(agendamento: object) {
+    servidor.use(
+      http.get('/v1/agendamentos/5', () => json(agendamento)),
+      http.get('/v1/agendamentos/5/pagamentos', () => json([])),
+      http.get('/v1/unidades', () => json([exemplos.unidadeCentro])),
+      http.get('/v1/me', () => json(exemplos.atendente)),
+    )
+    const { result } = renderHook(() => useDetalheVM(5, () => undefined), {
+      wrapper: criarEmbrulho(),
+    })
+    await waitFor(() => expect(result.current.pronto).toBe(true))
+    return result.current.pronto && result.current.registrarPagamento != null
+  }
+
+  it('concluído ou já começado, com valor devido: sim', async () => {
+    expect(await oferece({ ...base, ...passado, status: 'CONCLUIDO' })).toBe(true)
+    expect(await oferece({ ...base, ...passado, status: 'AGENDADO' })).toBe(true)
+  })
+
+  it('antes do início, cancelado, falta, quitado ou sem valor devido: não', async () => {
+    expect(await oferece({ ...base, ...futuro, status: 'AGENDADO' })).toBe(false)
+    expect(await oferece({ ...base, ...passado, status: 'CANCELADO' })).toBe(false)
+    expect(await oferece({ ...base, ...passado, status: 'NAO_COMPARECEU' })).toBe(false)
+    expect(await oferece({ ...base, ...passado, status: 'CONCLUIDO', quitado: true })).toBe(false)
+    expect(await oferece({ ...base, ...passado, status: 'CONCLUIDO', valorDevido: '0.00' })).toBe(
+      false,
+    )
+  })
+})
