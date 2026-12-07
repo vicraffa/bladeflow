@@ -98,6 +98,11 @@ public class Usuario {
         this.criadoEm = agora;
     }
 
+    /** Nome corrigido pela recepção na ficha do cliente. */
+    public void renomear(String nome) {
+        this.nome = nome;
+    }
+
     /** Código de cadastro confirmado: o telefone é do usuário, que passa a ser cliente. */
     public void confirmarCadastro() {
         this.telefoneVerificado = true;

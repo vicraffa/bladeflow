@@ -6,9 +6,13 @@ import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,11 +26,17 @@ import org.springframework.transaction.annotation.Transactional;
 class PagamentosDeCiclo implements PagamentoDoCiclo {
 
     private final JdbcTemplate jdbc;
+    private final NamedParameterJdbcTemplate nomeado;
     private final Auditoria auditoria;
     private final Clock relogio;
 
-    PagamentosDeCiclo(JdbcTemplate jdbc, Auditoria auditoria, Clock relogio) {
+    PagamentosDeCiclo(
+            JdbcTemplate jdbc,
+            NamedParameterJdbcTemplate nomeado,
+            Auditoria auditoria,
+            Clock relogio) {
         this.jdbc = jdbc;
+        this.nomeado = nomeado;
         this.auditoria = auditoria;
         this.relogio = relogio;
     }
@@ -55,5 +65,32 @@ class PagamentosDeCiclo implements PagamentoDoCiclo {
         depois.put("forma", forma.name());
         auditoria.registrar("pagamento", id, "PAGAMENTO_REGISTRADO", null, depois, null, quem);
         return id;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<Long, PagamentoDoCicloVisto> validos(Collection<Long> cicloIds) {
+        Map<Long, PagamentoDoCicloVisto> mapa = new HashMap<>();
+        if (cicloIds.isEmpty()) {
+            return mapa;
+        }
+        nomeado.query(
+                """
+                SELECT ciclo_assinatura_id, id, forma, valor, gorjeta, registrado_em
+                FROM pagamento
+                WHERE ciclo_assinatura_id IN (:ciclos) AND anulado_em IS NULL
+                """,
+                new MapSqlParameterSource("ciclos", cicloIds),
+                linha -> {
+                    mapa.put(
+                            linha.getLong(1),
+                            new PagamentoDoCicloVisto(
+                                    linha.getLong(2),
+                                    Forma.valueOf(linha.getString(3)),
+                                    linha.getBigDecimal(4),
+                                    linha.getBigDecimal(5),
+                                    linha.getTimestamp(6).toInstant()));
+                });
+        return mapa;
     }
 }

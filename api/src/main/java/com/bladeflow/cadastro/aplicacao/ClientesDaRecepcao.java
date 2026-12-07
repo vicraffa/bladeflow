@@ -2,8 +2,8 @@ package com.bladeflow.cadastro.aplicacao;
 
 import com.bladeflow.cadastro.infra.ClientesJdbc;
 import com.bladeflow.compartilhado.Auditoria;
-import com.bladeflow.compartilhado.Pagina;
 import com.bladeflow.compartilhado.erro.EntradaInvalidaException;
+import com.bladeflow.compartilhado.erro.NaoEncontradoException;
 import com.bladeflow.compartilhado.seguranca.Perfil;
 import com.bladeflow.identidade.ContasDaEquipe;
 import com.bladeflow.identidade.ContasDaEquipe.Contato;
@@ -20,8 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @PreAuthorize("hasAnyRole('ADMIN', 'ATENDENTE')")
 public class ClientesDaRecepcao {
-
-    static final int BUSCA_MINIMA = 3;
 
     public record ClienteVisto(long id, long usuarioId, String nome, String telefone) {}
 
@@ -67,22 +65,29 @@ public class ClientesDaRecepcao {
                 conta.contaExistente());
     }
 
-    /** Por nome (sem acento) ou telefone, a partir de 3 caracteres. */
-    @Transactional(readOnly = true)
-    public Pagina<ClienteVisto> buscar(String texto, Integer pagina, Integer tamanho) {
-        if (texto == null || texto.strip().length() < BUSCA_MINIMA) {
-            throw new EntradaInvalidaException(
-                    "busca", "Digite pelo menos " + BUSCA_MINIMA + " letras ou números.");
+    static final int OBSERVACOES_MAXIMO = 500;
+
+    /**
+     * Corrige o nome e as observações (campo nulo fica como está; observações em branco apagam). O
+     * telefone é o login e não muda por aqui. Observações ficam fora de logs e da auditoria.
+     */
+    @Transactional
+    public void editar(long clienteId, String nome, String observacoes) {
+        long usuarioId =
+                clientes.usuarios(List.of(clienteId)).entrySet().stream()
+                        .findFirst()
+                        .map(Map.Entry::getValue)
+                        .orElseThrow(() -> new NaoEncontradoException("Cliente não encontrado."));
+        if (nome != null) {
+            contas.renomear(usuarioId, GestaoDeUnidades.texto("nome", nome, 120));
         }
-        int[] limites = Pagina.validar(pagina, tamanho);
-        Pagina<Contato> contatos = contas.buscar(Perfil.CLIENTE, texto, limites[0], limites[1]);
-        Map<Long, Long> clientePorUsuario =
-                clientes.porUsuarios(contatos.itens().stream().map(Contato::usuarioId).toList());
-        return contatos.map(c ->
-                new ClienteVisto(
-                        clientePorUsuario.getOrDefault(c.usuarioId(), 0L),
-                        c.usuarioId(),
-                        c.nome(),
-                        c.telefone()));
+        if (observacoes != null) {
+            String limpo = observacoes.strip();
+            if (limpo.length() > OBSERVACOES_MAXIMO) {
+                throw new EntradaInvalidaException(
+                        "observacoes", "Escreva até " + OBSERVACOES_MAXIMO + " caracteres.");
+            }
+            clientes.atualizarObservacoes(clienteId, limpo.isEmpty() ? null : limpo);
+        }
     }
 }

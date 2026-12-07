@@ -125,6 +125,22 @@ public class ConsultasDaAgenda {
                 resultado.getTotalElements());
     }
 
+    /** Histórico do cliente na ficha da recepção (todos, do mais recente ao mais antigo). */
+    @PreAuthorize("hasAnyRole('ADMIN', 'ATENDENTE')")
+    public Pagina<AgendamentoVisto> doCliente(long clienteId, Integer pagina, Integer tamanho) {
+        int[] limites = Pagina.validar(pagina, tamanho);
+        if (catalogo.clientes(List.of(clienteId)).isEmpty()) {
+            throw new NaoEncontradoException("Cliente não encontrado.");
+        }
+        Page<Agendamento> resultado =
+                agendamentos.todosDoCliente(clienteId, PageRequest.of(limites[0], limites[1]));
+        return new Pagina<>(
+                vista.montar(resultado.getContent(), true),
+                limites[0],
+                limites[1],
+                resultado.getTotalElements());
+    }
+
     /** O do próprio cliente; o de outro cliente responde 404, sem dizer que existe. */
     @PreAuthorize("hasRole('CLIENTE')")
     public AgendamentoVisto meu(long id, UsuarioAutenticado usuario) {

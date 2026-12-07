@@ -1,9 +1,10 @@
 # Spec do MVP: Sistema de gestão e agendamento para barbearia
 
-Versão: 1.28
-Data: 04/12/2026
+Versão: 1.29
+Data: 07/12/2026
 
 Histórico:
+- 1.29: rotas da rodada 3 do painel: lista de clientes com assinatura, último atendimento, próximo agendamento e filtro; ficha, correção de nome e observações, histórico do cliente e histórico de ciclos com o pagamento (ADR-0027). Sem regra nova.
 - 1.28: rotas das pendências para o painel: lista "não atualizado" paginada e contagem das três abas (o contador do menu é a soma). Sem regra nova.
 - 1.27: decidida P39 (pagamento do atendimento só depois do início e fora de cancelado e falta; atendimento pago não vira cancelado nem falta; sem valor devido não há pagamento nem gorjeta; pagamento do ciclo só se corrige, pelo ADMIN; valor calculado pela API; desconto pago muda pela correção; desconto total só pelo ADMIN; pendência "sem pagamento" paginada; texto do motivo do desconto na auditoria quando muda).
 - 1.26: decidida P38 (cobertura por serviço e data; avulso só pela recepção; limite de futuros conta só os que usam a assinatura; devolução real no cancelamento; reservado e usado nos saldos; cobertura na disponibilidade). Passo 4 da seção 11 concluído.
@@ -270,10 +271,10 @@ Restrições:
 - `POST /v1/agendamentos` (com `encaixe` pelo painel), `POST /v1/agendamentos/{id}/cancelamento`, `PATCH /v1/agendamentos/{id}/status`, `POST /v1/me/agendamentos/{id}/cancelamento` (P35)
 - `POST|GET /v1/agendamentos/{id}/pagamentos` (`Idempotency-Key` no POST), `PUT /v1/agendamentos/{id}/desconto`, `PATCH /v1/pagamentos/{id}` (correção com motivo), `POST /v1/pagamentos/{id}/anulacao`, `GET /v1/pendencias/sem-pagamento` (P39), `GET /v1/pendencias/nao-atualizado` (paginada) e `GET /v1/pendencias/contagem` (as três abas e o total)
 - `GET /v1/agenda?inicio=&fim=&unidadeId=&barbeiroId=` (datas, até 31 dias; barbeiro só a dele, P34), `GET /v1/agendamentos/{id}`, `GET /v1/me/agendamentos[/{id}]`; `GET /v1/agenda/grade?unidadeId=&data=` (ATENDENTE, ADMIN): moldura da grade do painel, com o funcionamento da data, o expediente de cada barbeiro (funcionamento ∩ jornada) e os bloqueios com o motivo
-- `GET /v1/clientes?busca=` e `POST /v1/clientes` (cadastro rápido pela recepção, P34)
+- `GET /v1/clientes?busca=&assinatura=COM|SEM|EXPIRADA` (lista com assinatura, último atendimento e próximo agendamento; busca vazia lista todos), `GET /v1/clientes/{id}` (ficha), `PATCH /v1/clientes/{id}` (nome e observações), `GET /v1/clientes/{id}/agendamentos` (histórico) e `POST /v1/clientes` (cadastro rápido), todos pela recepção (P34, ADR-0027)
 - Prévias das mudanças de barbeiro (`.../realocacao/previa`, `.../inativacao/previa`, `.../bloqueios/previa`, `POST .../jornada/previa`), `idsPrevia` na confirmação; `GET /v1/pendencias/sem-barbeiro`, `GET|POST /v1/agendamentos/{id}/atribuicao[/barbeiros]` (P36)
 - `GET|POST|PUT /v1/planos` (escrita ADMIN), `POST /v1/planos/{id}/inativacao|reativacao`
-- `POST /v1/assinaturas`, `POST /v1/assinaturas/{id}/renovacao`, `POST /v1/assinaturas/{id}/cancelamento` (ADMIN), `DELETE /v1/assinaturas/{id}/cancelamento` (desfazer, ADMIN); `GET /v1/assinaturas?filtro=ATIVAS|VENCENDO`, `GET /v1/assinaturas/{id}`, `GET /v1/clientes/{id}/assinatura` (recepção, P37)
+- `POST /v1/assinaturas`, `POST /v1/assinaturas/{id}/renovacao`, `POST /v1/assinaturas/{id}/cancelamento` (ADMIN), `DELETE /v1/assinaturas/{id}/cancelamento` (desfazer, ADMIN); `GET /v1/assinaturas?filtro=ATIVAS|VENCENDO`, `GET /v1/assinaturas/{id}`, `GET /v1/assinaturas/{id}/ciclos` (com o pagamento de cada ciclo), `GET /v1/clientes/{id}/assinatura` (recepção, P37)
 - `GET /v1/relatorios/caixa`, `GET /v1/relatorios/producao`, `GET /v1/relatorios/assinaturas` (todas com exportação CSV; a atendente só acessa o caixa e o barbeiro só a produção dele, P27)
 - `GET|POST /v1/usuarios`, `PUT /v1/usuarios/{id}/perfis`, `POST /v1/usuarios/{id}/desativacao` (Equipe, ADMIN)
 - `GET /v1/config/versao-minima`

@@ -63,6 +63,11 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> 
     Page<Agendamento> historicoDoCliente(
             @Param("cliente") long cliente, @Param("agora") Instant agora, Pageable pagina);
 
+    /** Todos os agendamentos do cliente, do mais recente para o mais antigo (ficha na recepção). */
+    @Query(
+            "select a from Agendamento a where a.clienteId = :cliente order by a.inicio desc, a.id desc")
+    Page<Agendamento> todosDoCliente(@Param("cliente") long cliente, Pageable pagina);
+
     /**
      * Transição condicional (ADR-0012): muda só se o status atual estiver em {@code esperados}.
      *

@@ -33,6 +33,7 @@ Cada ADR registra uma decisão técnica: o contexto, o que foi decidido, as alte
 | [0024](0024-assinaturas.md) | Assinaturas: porta `PagamentoDoCiclo`, datas a partir da data base, encerramento sem o job | Aceito |
 | [0025](0025-credito-na-agenda.md) | Crédito na agenda: `CreditosDaAgenda`, reserva e devolução condicionais, porta `UsoDosSaldos` | Aceito |
 | [0026](0026-pagamento-do-atendimento.md) | Pagamento do atendimento: `CobrancaDoAgendamento`, porta `PagamentosDaAgenda`, trava do agendamento | Aceito |
+| [0027](0027-lista-e-ficha-do-cliente.md) | Lista e ficha do cliente: leitura no `relatorio`, histórico na `agenda`, ciclos e pagamento no `assinatura` | Aceito |
 
 ## Modelo
 
