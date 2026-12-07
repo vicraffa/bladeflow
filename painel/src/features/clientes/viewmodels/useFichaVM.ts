@@ -92,6 +92,8 @@ export function useFichaVM(id: number) {
         ? t.cicloFuturo(a.cicloFuturo.numero ?? 0, formatarData(a.cicloFuturo.inicio ?? ''))
         : '',
       saldos: saldos(atual, a?.maxAgendamentosFuturos ?? 0),
+      dados: a,
+      ultimoCiclo: ciclos.data?.[0],
     },
 
     atendimentos: {
@@ -124,6 +126,8 @@ export function useFichaVM(id: number) {
       tentarDeNovo: () => void ciclos.refetch(),
       linhas: (ciclos.data ?? []).map((c) => ({
         id: String(c.id),
+        ciclo: c,
+        corrigivel: c.pagamento != null,
         numero: `Ciclo ${c.numero}`,
         periodo: periodo(c),
         preco: formatarDinheiro(c.precoPago ?? '0.00'),
