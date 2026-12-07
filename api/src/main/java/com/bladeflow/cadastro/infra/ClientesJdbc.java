@@ -60,19 +60,9 @@ public class ClientesJdbc {
         return mapa;
     }
 
-    /** id do usuário → id do cliente. */
-    public Map<Long, Long> porUsuarios(Collection<Long> usuarioIds) {
-        Map<Long, Long> mapa = new HashMap<>();
-        if (usuarioIds.isEmpty()) {
-            return mapa;
-        }
-        nomeado.query(
-                "SELECT usuario_id, id FROM cliente WHERE usuario_id IN (:ids)",
-                new MapSqlParameterSource("ids", usuarioIds),
-                linha -> {
-                    mapa.put(linha.getLong(1), linha.getLong(2));
-                });
-        return mapa;
+    /** Observações do cliente (até 500 caracteres; nulo apaga). */
+    public void atualizarObservacoes(long clienteId, String observacoes) {
+        jdbc.update("UPDATE cliente SET observacoes = ? WHERE id = ?", observacoes, clienteId);
     }
 
     /** Trava o cliente até o fim da transação: vem antes da trava dos barbeiros (SPEC 6.2). */

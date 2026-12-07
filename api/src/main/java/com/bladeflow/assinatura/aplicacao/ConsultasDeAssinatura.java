@@ -1,5 +1,6 @@
 package com.bladeflow.assinatura.aplicacao;
 
+import com.bladeflow.assinatura.PagamentoDoCiclo;
 import com.bladeflow.assinatura.UsoDosSaldos;
 import com.bladeflow.assinatura.infra.AssinaturasJdbc;
 import com.bladeflow.assinatura.infra.AssinaturasJdbc.Assinatura;
@@ -16,6 +17,7 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -66,7 +68,12 @@ public class ConsultasDeAssinatura {
             LocalDate fim,
             LocalDate validoAte,
             BigDecimal precoPago,
-            List<SaldoVisto> saldos) {}
+            List<SaldoVisto> saldos,
+            PagamentoDoCiclo.PagamentoDoCicloVisto pagamento) {}
+
+    /** O que a lista de clientes mostra da assinatura (a ativa ou a mais recente). */
+    public record ResumoDaAssinatura(
+            long id, Situacao situacao, String planoNome, LocalDate validoAte) {}
 
     public record AssinaturaVista(
             long id,
@@ -87,6 +94,7 @@ public class ConsultasDeAssinatura {
     private final PlanosJdbc planos;
     private final CatalogoDaAgenda catalogo;
     private final UsoDosSaldos uso;
+    private final PagamentoDoCiclo pagamentos;
     private final Clock relogio;
 
     ConsultasDeAssinatura(
@@ -94,8 +102,10 @@ public class ConsultasDeAssinatura {
             PlanosJdbc planos,
             CatalogoDaAgenda catalogo,
             UsoDosSaldos uso,
+            PagamentoDoCiclo pagamentos,
             Clock relogio) {
         this.uso = uso;
+        this.pagamentos = pagamentos;
         this.assinaturas = assinaturas;
         this.planos = planos;
         this.catalogo = catalogo;
@@ -145,6 +155,45 @@ public class ConsultasDeAssinatura {
                 .toList();
     }
 
+    /** Todos os ciclos da assinatura, do mais recente ao mais antigo, com saldos e pagamento. */
+    @PreAuthorize("hasAnyRole('ADMIN', 'ATENDENTE')")
+    public List<CicloVisto> ciclos(long assinaturaId) {
+        assinaturas.porId(assinaturaId).orElseThrow(Assinaturas::naoEncontrada);
+        List<Ciclo> dela = assinaturas.ciclos(assinaturaId);
+        List<Long> cicloIds = dela.stream().map(Ciclo::id).toList();
+        Map<Long, List<Saldo>> saldos =
+                assinaturas.saldos(cicloIds).stream()
+                        .collect(Collectors.groupingBy(Saldo::cicloId));
+        Set<Long> servicos = new HashSet<>();
+        saldos.values().forEach(l -> l.forEach(s -> servicos.add(s.servicoId())));
+        Map<Long, String> nomes = catalogo.nomesDosServicos(servicos);
+        Map<Long, UsoDosSaldos.Uso> usos =
+                uso.porSaldo(
+                        saldos.values().stream().flatMap(List::stream).map(Saldo::id).toList());
+        Map<Long, PagamentoDoCiclo.PagamentoDoCicloVisto> pagos = pagamentos.validos(cicloIds);
+        return dela.reversed().stream().map(c -> ciclo(c, saldos, nomes, usos, pagos)).toList();
+    }
+
+    /** Resumo por cliente (a ativa ou a mais recente); cliente sem assinatura fica fora do mapa. */
+    @PreAuthorize("hasAnyRole('ADMIN', 'ATENDENTE')")
+    public Map<Long, ResumoDaAssinatura> resumos(Collection<Long> clienteIds) {
+        List<Assinatura> lista =
+                clienteIds.stream()
+                        .map(assinaturas::doCliente)
+                        .flatMap(java.util.Optional::stream)
+                        .toList();
+        return vistas(lista).stream()
+                .collect(
+                        Collectors.toMap(
+                                AssinaturaVista::clienteId,
+                                a ->
+                                        new ResumoDaAssinatura(
+                                                a.id(),
+                                                a.situacao(),
+                                                a.planoNome(),
+                                                a.validoAte())));
+    }
+
     private List<AssinaturaVista> vistas(List<Assinatura> lista) {
         if (lista.isEmpty()) {
             return List.of();
@@ -169,6 +218,7 @@ public class ConsultasDeAssinatura {
         Map<Long, UsoDosSaldos.Uso> usos =
                 uso.porSaldo(
                         saldos.values().stream().flatMap(List::stream).map(Saldo::id).toList());
+        Map<Long, PagamentoDoCiclo.PagamentoDoCicloVisto> pagos = pagamentos.validos(cicloIds);
 
         return lista.stream()
                 .map(a -> {
@@ -200,8 +250,8 @@ public class ConsultasDeAssinatura {
                             a.dataBase(),
                             a.cancelamentoAgendadoEm(),
                             validoAte,
-                            ciclo(atual, saldos, nomes, usos),
-                            ciclo(futuro, saldos, nomes, usos));
+                            ciclo(atual, saldos, nomes, usos, pagos),
+                            ciclo(futuro, saldos, nomes, usos, pagos));
                 })
                 .toList();
     }
@@ -239,7 +289,8 @@ public class ConsultasDeAssinatura {
             Ciclo c,
             Map<Long, List<Saldo>> saldos,
             Map<Long, String> nomes,
-            Map<Long, UsoDosSaldos.Uso> usos) {
+            Map<Long, UsoDosSaldos.Uso> usos,
+            Map<Long, PagamentoDoCiclo.PagamentoDoCicloVisto> pagos) {
         if (c == null) {
             return null;
         }
@@ -262,7 +313,8 @@ public class ConsultasDeAssinatura {
                                     u.usado(),
                                     s.total() == null ? null : s.total() - s.usada());
                         })
-                        .toList());
+                        .toList(),
+                pagos.get(c.id()));
     }
 
     private LocalDate hoje() {

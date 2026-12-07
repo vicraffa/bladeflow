@@ -167,7 +167,7 @@ Valores exatos dos fundamentos e o catálogo de componentes: [`padroes/design.md
 |---|---|---|
 | 1 | Login, estrutura, Agenda do dia (1440 e 360), Novo agendamento e encaixe (1440 e 360), Detalhe do agendamento, estados (vazio, carregando, erro) | Aprovada (destaque trocado para #005c9e) |
 | 2 | Pendências (sem pagamento, não atualizado com correção, sem barbeiro com atribuição); registrar (1440 e 360), corrigir e anular pagamento | Aprovada (motivo obrigatório na correção, P28) |
-| 3 | Clientes e ficha; assinaturas (contratar, renovar, cancelar, desfazer cancelamento) | Regras decididas (P29); telas pendentes (limite do MCP do Figma no plano Starter) |
+| 3 | Clientes e ficha; assinaturas (contratar, renovar, cancelar, desfazer cancelamento) | Regras decididas (P29). Decidido em 07/12/2026: telas feitas direto no código com o catálogo de [`padroes/design.md`](padroes/design.md), sem Figma, e aprovadas por capturas em 1440 e 360 px (como os Cadastros) |
 | 4 | Visão do barbeiro (360): minha agenda e meu faturamento | — |
 | 5 | Planos, cadastros (unidades, serviços, barbeiros com jornada, bloqueios e prévias de realocação, P12/P14) e Equipe | — |
 | 6 | Relatórios: caixa, produção e assinaturas, com CSV | — |

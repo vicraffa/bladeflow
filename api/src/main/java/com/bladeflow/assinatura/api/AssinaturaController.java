@@ -1,5 +1,6 @@
 package com.bladeflow.assinatura.api;
 
+import com.bladeflow.assinatura.PagamentoDoCiclo;
 import com.bladeflow.assinatura.PagamentoDoCiclo.Forma;
 import com.bladeflow.assinatura.aplicacao.Assinaturas;
 import com.bladeflow.assinatura.aplicacao.Assinaturas.Contratacao;
@@ -151,6 +152,13 @@ class AssinaturaController {
         return AssinaturaResposta.de(consultas.detalhe(id));
     }
 
+    @GetMapping("/v1/assinaturas/{id}/ciclos")
+    @Operation(summary = "Todos os ciclos da assinatura, do mais recente (ADMIN, ATENDENTE)")
+    @ApiResponse(responseCode = "404", description = "NAO_ENCONTRADO")
+    List<CicloResposta> ciclos(@PathVariable long id) {
+        return consultas.ciclos(id).stream().map(CicloResposta::de).toList();
+    }
+
     @GetMapping("/v1/clientes/{id}/assinatura")
     @Operation(summary = "Assinatura do cliente: a ativa ou a mais recente (ADMIN, ATENDENTE)")
     @ApiResponse(responseCode = "404", description = "NAO_ENCONTRADO")
@@ -202,7 +210,8 @@ class AssinaturaController {
             LocalDate fim,
             LocalDate validoAte,
             String precoPago,
-            List<SaldoResposta> saldos) {
+            List<SaldoResposta> saldos,
+            PagamentoDoCicloResposta pagamento) {
 
         static CicloResposta de(CicloVisto c) {
             return c == null
@@ -214,7 +223,24 @@ class AssinaturaController {
                             c.fim(),
                             c.validoAte(),
                             c.precoPago().toPlainString(),
-                            c.saldos().stream().map(SaldoResposta::de).toList());
+                            c.saldos().stream().map(SaldoResposta::de).toList(),
+                            PagamentoDoCicloResposta.de(c.pagamento()));
+        }
+    }
+
+    /** Pagamento válido do ciclo; nulo se não há (o ADMIN corrige forma e gorjeta, P39). */
+    record PagamentoDoCicloResposta(
+            long id, Forma forma, String valor, String gorjeta, java.time.Instant registradoEm) {
+
+        static PagamentoDoCicloResposta de(PagamentoDoCiclo.PagamentoDoCicloVisto p) {
+            return p == null
+                    ? null
+                    : new PagamentoDoCicloResposta(
+                            p.id(),
+                            p.forma(),
+                            p.valor().toPlainString(),
+                            p.gorjeta().toPlainString(),
+                            p.registradoEm());
         }
     }
 

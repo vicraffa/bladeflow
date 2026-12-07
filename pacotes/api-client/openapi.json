@@ -1136,14 +1136,23 @@
     "/v1/clientes" : {
       "get" : {
         "tags" : [ "Cadastro" ],
-        "summary" : "Buscar clientes por nome ou telefone (a partir de 3 caracteres)",
+        "summary" : "Clientes da recepção: busca por nome ou telefone e filtro de assinatura",
+        "description" : "Busca vazia lista todos; com texto, a partir de 3 caracteres. Cada cliente traz o acesso ao app, a assinatura (a ativa ou a mais recente), o último atendimento concluído e o próximo agendamento.",
         "operationId" : "buscar",
         "parameters" : [ {
           "name" : "busca",
           "in" : "query",
-          "required" : true,
+          "required" : false,
           "schema" : {
             "type" : "string"
+          }
+        }, {
+          "name" : "assinatura",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "COM", "SEM", "EXPIRADA" ]
           }
         }, {
           "name" : "pagina",
@@ -1168,7 +1177,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/PaginaClienteVisto"
+                  "$ref" : "#/components/schemas/PaginaClienteDaRecepcao"
                 }
               }
             }
@@ -2777,6 +2786,84 @@
         }
       }
     },
+    "/v1/clientes/{id}" : {
+      "get" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Ficha do cliente (recepção): dados, observações e resumo",
+        "operationId" : "ficha",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Sucesso",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FichaDoCliente"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "Cadastro" ],
+        "summary" : "Corrigir nome e observações do cliente (recepção)",
+        "description" : "Campo ausente fica como está; observações em branco apagam. O telefone não muda por aqui. Não registre dados de saúde nas observações.",
+        "operationId" : "editar_3",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EdicaoDeClienteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
     "/v1/agendamentos/{id}/status" : {
       "patch" : {
         "tags" : [ "Agenda" ],
@@ -3397,6 +3484,60 @@
         }
       }
     },
+    "/v1/clientes/{id}/agendamentos" : {
+      "get" : {
+        "tags" : [ "Agenda" ],
+        "summary" : "Histórico do cliente (recepção): todos os agendamentos, paginados",
+        "operationId" : "doCliente_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "pagina",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "tamanho",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Página de agendamentos",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaginaAgendamentoResposta"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/barbeiros/{id}" : {
       "get" : {
         "tags" : [ "Cadastro" ],
@@ -3583,6 +3724,47 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/AssinaturaResposta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/assinaturas/{id}/ciclos" : {
+      "get" : {
+        "tags" : [ "Assinatura" ],
+        "summary" : "Todos os ciclos da assinatura, do mais recente (ADMIN, ATENDENTE)",
+        "operationId" : "ciclos",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Sucesso",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CicloResposta"
+                  }
                 }
               }
             }
@@ -4764,6 +4946,32 @@
             "items" : {
               "$ref" : "#/components/schemas/SaldoResposta"
             }
+          },
+          "pagamento" : {
+            "$ref" : "#/components/schemas/PagamentoDoCicloResposta"
+          }
+        }
+      },
+      "PagamentoDoCicloResposta" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "forma" : {
+            "type" : "string",
+            "enum" : [ "DINHEIRO", "PIX", "CARTAO" ]
+          },
+          "valor" : {
+            "type" : "string"
+          },
+          "gorjeta" : {
+            "type" : "string"
+          },
+          "registradoEm" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         }
       },
@@ -4899,6 +5107,17 @@
             "type" : "string"
           },
           "motivo" : {
+            "type" : "string"
+          }
+        }
+      },
+      "EdicaoDeClienteRequest" : {
+        "type" : "object",
+        "properties" : {
+          "nome" : {
+            "type" : "string"
+          },
+          "observacoes" : {
             "type" : "string"
           }
         }
@@ -5138,13 +5357,65 @@
           }
         }
       },
-      "PaginaClienteVisto" : {
+      "AssinaturaDoCliente" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "situacao" : {
+            "type" : "string"
+          },
+          "planoNome" : {
+            "type" : "string"
+          },
+          "validoAte" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }
+      },
+      "ClienteDaRecepcao" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "usuarioId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "telefone" : {
+            "type" : "string"
+          },
+          "acessoAoApp" : {
+            "type" : "boolean"
+          },
+          "assinatura" : {
+            "$ref" : "#/components/schemas/AssinaturaDoCliente"
+          },
+          "ultimoAtendimento" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "proximoAgendamento" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "PaginaClienteDaRecepcao" : {
         "type" : "object",
         "properties" : {
           "itens" : {
             "type" : "array",
             "items" : {
-              "$ref" : "#/components/schemas/ClienteVisto"
+              "$ref" : "#/components/schemas/ClienteDaRecepcao"
             }
           },
           "pagina" : {
@@ -5158,6 +5429,42 @@
           "total" : {
             "type" : "integer",
             "format" : "int64"
+          }
+        }
+      },
+      "FichaDoCliente" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "usuarioId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "telefone" : {
+            "type" : "string"
+          },
+          "acessoAoApp" : {
+            "type" : "boolean"
+          },
+          "observacoes" : {
+            "type" : "string"
+          },
+          "assinatura" : {
+            "$ref" : "#/components/schemas/AssinaturaDoCliente"
+          },
+          "ultimoAtendimento" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "proximoAgendamento" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         }
       },

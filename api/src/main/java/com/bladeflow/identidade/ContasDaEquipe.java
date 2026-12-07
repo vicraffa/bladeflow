@@ -1,6 +1,5 @@
 package com.bladeflow.identidade;
 
-import com.bladeflow.compartilhado.Pagina;
 import com.bladeflow.compartilhado.Telefone;
 import com.bladeflow.compartilhado.erro.ConflitoException;
 import com.bladeflow.compartilhado.seguranca.Perfil;
@@ -12,7 +11,6 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
@@ -21,8 +19,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * API pública do módulo para outros módulos (ADR-0018, ADR-0021): contas por telefone (barbeiro e
- * cliente da recepção), contatos e busca. Usada pelo cadastro de barbeiro (P27, P33), pelos
- * clientes da recepção e pela agenda; depois pela tela Equipe.
+ * cliente da recepção), e contatos. Usada pelo cadastro de barbeiro (P27, P33), pelos clientes da
+ * recepção e pela agenda; depois pela tela Equipe.
  */
 @Service
 public class ContasDaEquipe {
@@ -89,21 +87,10 @@ public class ContasDaEquipe {
         return contatos;
     }
 
-    /**
-     * Contas com o perfil cujo nome contém o texto (sem diferenciar maiúsculas nem acentos) ou cujo
-     * telefone contém os dígitos informados. Só contas não anonimizadas, em ordem de nome.
-     */
-    @Transactional(readOnly = true)
-    public Pagina<Contato> buscar(Perfil perfil, String texto, int pagina, int tamanho) {
-        String limpo = texto.strip();
-        String semCuringas = limpo.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
-        String digitos = limpo.replaceAll("\\D", "");
-        List<Contato> itens =
-                busca.buscar(perfil.name(), semCuringas, digitos, pagina, tamanho).stream()
-                        .map(l -> new Contato(l.usuarioId(), l.nome(), l.telefone()))
-                        .toList();
-        return new Pagina<>(
-                itens, pagina, tamanho, busca.contar(perfil.name(), semCuringas, digitos));
+    /** Corrige o nome da conta (ficha do cliente pela recepção). */
+    @Transactional
+    public void renomear(long usuarioId, String nome) {
+        usuarios.findById(usuarioId).orElseThrow().renomear(nome);
     }
 
     /** Nomes para mostrar (ex.: barbeiros na lista do app), por id do usuário. */

@@ -2,22 +2,23 @@ package com.bladeflow.cadastro.api;
 
 import com.bladeflow.cadastro.aplicacao.ClientesDaRecepcao;
 import com.bladeflow.cadastro.aplicacao.ClientesDaRecepcao.ClienteCadastrado;
-import com.bladeflow.cadastro.aplicacao.ClientesDaRecepcao.ClienteVisto;
-import com.bladeflow.compartilhado.Pagina;
 import com.bladeflow.compartilhado.seguranca.UsuarioAutenticado;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Clientes pela recepção: busca e cadastro rápido (P13). Só ATENDENTE e ADMIN. */
+/**
+ * Clientes pela recepção: cadastro rápido (P13) e correção da ficha. Só ATENDENTE e ADMIN. A busca
+ * e a ficha (leitura) ficam em {@code relatorio} (ADR-0027).
+ */
 @RestController
 @RequestMapping("/v1/clientes")
 @Tag(name = "Cadastro")
@@ -27,18 +28,6 @@ class ClienteController {
 
     ClienteController(ClientesDaRecepcao clientes) {
         this.clientes = clientes;
-    }
-
-    @GetMapping
-    @Operation(summary = "Buscar clientes por nome ou telefone (a partir de 3 caracteres)")
-    @ApiResponse(responseCode = "200", description = "Página de clientes")
-    @ApiResponse(responseCode = "400", description = "VALIDACAO (busca curta)")
-    @ApiResponse(responseCode = "403", description = "SEM_PERMISSAO")
-    Pagina<ClienteVisto> buscar(
-            @RequestParam String busca,
-            @RequestParam(required = false) Integer pagina,
-            @RequestParam(required = false) Integer tamanho) {
-        return clientes.buscar(busca, pagina, tamanho);
     }
 
     @PostMapping
@@ -53,5 +42,19 @@ class ClienteController {
         return clientes.cadastrar(pedido.nome(), pedido.telefone(), usuario.usuarioId());
     }
 
+    @PatchMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(
+            summary = "Corrigir nome e observações do cliente (recepção)",
+            description =
+                    "Campo ausente fica como está; observações em branco apagam. O telefone não muda"
+                            + " por aqui. Não registre dados de saúde nas observações.")
+    @ApiResponse(responseCode = "404", description = "NAO_ENCONTRADO")
+    void editar(@PathVariable long id, @RequestBody EdicaoDeClienteRequest pedido) {
+        clientes.editar(id, pedido.nome(), pedido.observacoes());
+    }
+
     record ClienteRequest(String nome, String telefone) {}
+
+    record EdicaoDeClienteRequest(String nome, String observacoes) {}
 }

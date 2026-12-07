@@ -130,6 +130,17 @@ class AgendamentoController {
         return consultas.meus(usuario, periodo, pagina, tamanho).map(AgendamentoResposta::de);
     }
 
+    @GetMapping("/v1/clientes/{id}/agendamentos")
+    @Operation(summary = "Histórico do cliente (recepção): todos os agendamentos, paginados")
+    @ApiResponse(responseCode = "200", description = "Página de agendamentos")
+    @ApiResponse(responseCode = "404", description = "NAO_ENCONTRADO")
+    Pagina<AgendamentoResposta> doCliente(
+            @PathVariable long id,
+            @RequestParam(required = false) Integer pagina,
+            @RequestParam(required = false) Integer tamanho) {
+        return consultas.doCliente(id, pagina, tamanho).map(AgendamentoResposta::de);
+    }
+
     @GetMapping("/v1/me/agendamentos/{id}")
     @Operation(summary = "Um agendamento meu (cliente); o de outro cliente responde 404")
     @ApiResponse(responseCode = "200", description = "Agendamento")
