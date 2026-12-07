@@ -5,6 +5,7 @@ import { PaginaDeBarbeiros } from '@/features/cadastros/paginas/PaginaDeBarbeiro
 import { PaginaDeServicos } from '@/features/cadastros/paginas/PaginaDeServicos'
 import { PaginaDeUnidades } from '@/features/cadastros/paginas/PaginaDeUnidades'
 import { PaginaDaAgenda } from '@/features/agenda/paginas/PaginaDaAgenda'
+import { PaginaDeAssinaturas } from '@/features/assinaturas/paginas/PaginaDeAssinaturas'
 import { PaginaDaFicha } from '@/features/clientes/paginas/PaginaDaFicha'
 import { PaginaDeClientes } from '@/features/clientes/paginas/PaginaDeClientes'
 import { PaginaDePendencias } from '@/features/pendencias/paginas/PaginaDePendencias'
@@ -34,7 +35,7 @@ const rotasDoPainel: RouteObject[] = [
   rota('pendencias', 'Pendências', RECEPCAO, <PaginaDePendencias />),
   rota('clientes', 'Clientes', RECEPCAO, <PaginaDeClientes />),
   rota('clientes/:id', 'Clientes', RECEPCAO, <PaginaDaFicha />),
-  rota('assinaturas', 'Assinaturas', RECEPCAO),
+  rota('assinaturas', 'Assinaturas', RECEPCAO, <PaginaDeAssinaturas />),
   rota('relatorios/caixa', 'Relatórios', RECEPCAO),
   rota('relatorios/producao', 'Relatórios', ADMIN),
   rota('relatorios/assinaturas', 'Relatórios', ADMIN),

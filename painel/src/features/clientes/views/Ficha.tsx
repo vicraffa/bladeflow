@@ -86,7 +86,14 @@ export function CabecalhoDaFicha({
   )
 }
 
-export function BlocoDaAssinatura({ a }: { a: FichaVM['assinatura'] }) {
+export function BlocoDaAssinatura({
+  a,
+  acoes,
+}: {
+  a: FichaVM['assinatura']
+  /** Botões do ADMIN (contratar, renovar, cancelar, desfazer). */
+  acoes?: React.ReactNode
+}) {
   return (
     <Bloco titulo={t.assinatura}>
       {a.carregando ? (
@@ -120,6 +127,7 @@ export function BlocoDaAssinatura({ a }: { a: FichaVM['assinatura'] }) {
           )}
         </div>
       )}
+      {!a.carregando && !a.erro && acoes}
     </Bloco>
   )
 }
@@ -231,7 +239,14 @@ export function BlocoDosAtendimentos({ h }: { h: FichaVM['atendimentos'] }) {
   )
 }
 
-export function BlocoDosCiclos({ c }: { c: FichaVM['ciclos'] }) {
+export function BlocoDosCiclos({
+  c,
+  aoCorrigir,
+}: {
+  c: FichaVM['ciclos']
+  /** Só o ADMIN corrige o pagamento do ciclo (P39). */
+  aoCorrigir?: (id: string) => void
+}) {
   if (!c.visivel) return null
   return (
     <Bloco titulo={t.ciclos}>
@@ -247,9 +262,21 @@ export function BlocoDosCiclos({ c }: { c: FichaVM['ciclos'] }) {
                 <span className="text-sm font-medium">{l.numero}</span>
                 <span className="text-xs text-muted-foreground">{l.periodo}</span>
               </span>
-              <span className="flex flex-col text-right">
-                <span className="text-sm">{l.preco}</span>
-                <span className="text-xs text-muted-foreground">{l.pagamento}</span>
+              <span className="flex items-baseline gap-3">
+                <span className="flex flex-col text-right">
+                  <span className="text-sm">{l.preco}</span>
+                  <span className="text-xs text-muted-foreground">{l.pagamento}</span>
+                </span>
+                {aoCorrigir && l.corrigivel && (
+                  <Button
+                    variant="link"
+                    className="px-0"
+                    aria-label={`Corrigir o pagamento do ${l.numero.toLowerCase()}`}
+                    onClick={() => aoCorrigir(l.id)}
+                  >
+                    Corrigir
+                  </Button>
+                )}
               </span>
             </li>
           ))}
