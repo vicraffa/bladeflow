@@ -280,16 +280,30 @@ export function PaginaDePrevia() {
       />
       <DialogoDeRegistrarPagamento
         aberto={aberto === 'pagamento'}
-        aoMudarAbertura={fechar}
+        fechar={() => fechar(false)}
         subtitulo="André Costa · hoje, 09:00 · Corte com Pedro Alves · Unidade Centro"
         itens={[{ rotulo: 'Corte · Pedro Alves', detalhe: 'Avulso', valor: 'R$ 45,00' }]}
+        desconto=""
         valorACobrar="R$ 45,00"
         forma={forma}
-        aoEscolherForma={setForma}
+        escolherForma={setForma}
         gorjeta="5,00"
+        setGorjeta={() => undefined}
         ajudaDaGorjeta="Na mesma forma do pagamento. Não entra no faturamento; fica com Pedro Alves."
         totalRecebido="R$ 50,00"
         detalheDoTotal="R$ 45,00 do atendimento + R$ 5,00 de gorjeta"
+        podeRegistrar
+        registrar={() => undefined}
+        descontoAberto={false}
+        abrirDesconto={() => undefined}
+        fecharDesconto={() => undefined}
+        valorDoDesconto=""
+        setValorDoDesconto={() => undefined}
+        ajudaDoDesconto=""
+        motivoDoDesconto=""
+        setMotivoDoDesconto={() => undefined}
+        podeAplicarDesconto={false}
+        aplicarDesconto={() => undefined}
       />
       <DialogoDeCorrigirStatus
         aberto={aberto === 'corrigir'}

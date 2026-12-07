@@ -94,7 +94,7 @@ No **encaixe**, o passo 4 aceita horário fora da jornada ou bloqueado, com avis
   - aviso de por que ficou sem barbeiro;
   - lista com **só os barbeiros livres que fazem todos os serviços**, sem mostrar os ocupados (decisão da revisão da rodada 2), e uma linha explicando quem não aparece;
   - aviso de que o preço gravado e o crédito reservado não mudam e de que o cliente é avisado no app;
-  - rodapé com "Cancelar pela barbearia" e "Atribuir a <barbeiro>".
+  - rodapé com "Cancelar pela barbearia" (o primeiro clique vira "Confirmar cancelamento") e "Atribuir a <barbeiro>".
 
 ### Pagamento (diálogos e detalhe)
 - **Registrar pagamento:**
@@ -111,6 +111,9 @@ No **encaixe**, o passo 4 aceita horário fora da jornada ou bloqueado, com avis
   - **motivo da correção obrigatório** (P28), com o aviso para não escrever dados pessoais. "Salvar correção" fica desabilitado sem o motivo;
   - caixa com antes (riscado) e depois.
 - **Anular pagamento:** aviso de que o pagamento não é apagado e deixa de contar nos totais, e motivo obrigatório. Depois da anulação, o detalhe mostra o pagamento anulado riscado no histórico e libera "Registrar pagamento" de novo.
+- **Desconto:** no registro, pelo link "Aplicar desconto" (valor de 0 até a soma dos avulsos, motivo opcional); com pagamento válido, só pela correção. Desconto total, que zera o valor devido, só pelo ADMIN: o painel avisa antes de enviar (P39).
+- **Pagamento do ciclo da assinatura:** a correção mostra só forma e gorjeta, e o botão "Anular" não aparece (P39).
+- **"Registrar pagamento"** aparece a partir do início do atendimento, em Agendado, Concluído ou Não atualizado, com valor devido e sem pagamento válido (P39).
 
 ### Rodada 3: regras já decididas (telas pendentes por limite do Figma)
 - **Clientes:** busca por nome ou telefone, filtro de assinatura e tabela com Cliente, Assinatura (ou "Sem acesso ao app", ou "Expirada em…"), Último atendimento, Próximo agendamento e "Ver ficha".

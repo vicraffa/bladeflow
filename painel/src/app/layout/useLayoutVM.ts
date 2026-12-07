@@ -5,6 +5,7 @@ import { rotuloDosPerfis } from '@/features/sessao/model/perfis'
 import { iniciais } from '@/lib/iniciais'
 import { useMe, useSair } from '@/features/sessao/model/sessao'
 import { lembrarUnidade, lerUnidadeLembrada } from '@/lib/unidadeLembrada'
+import { useContagemDePendencias } from '@/features/pendencias/model/pendencias'
 import { menuDoUsuario } from '../menu'
 
 export const PARAMETRO_UNIDADE = 'unidade'
@@ -23,7 +24,18 @@ export function useLayoutVM() {
   const [gavetaAberta, setGavetaAberta] = useState(false)
 
   const perfis = useMemo(() => me.data?.perfis ?? [], [me.data])
-  const itens = useMemo(() => menuDoUsuario(perfis), [perfis])
+  const unidadeDoMenu = Number(parametros.get(PARAMETRO_UNIDADE)) || null
+  const vePendencias = perfis.includes('ADMIN') || perfis.includes('ATENDENTE')
+  // Contador do menu: a soma das três abas, na unidade escolhida (painel-v1.md).
+  const contagem = useContagemDePendencias(unidadeDoMenu, vePendencias)
+  const total = contagem.data?.total ?? 0
+  const itens = useMemo(
+    () =>
+      menuDoUsuario(perfis).map((i) =>
+        i.caminho === '/pendencias' && total > 0 ? { ...i, contador: total } : i,
+      ),
+    [perfis, total],
+  )
   const unidadeId = parametros.get(PARAMETRO_UNIDADE)
   const listaDeUnidades = useMemo(
     () => (unidades.data ?? []).map((u) => ({ id: String(u.id), nome: u.nome ?? '' })),

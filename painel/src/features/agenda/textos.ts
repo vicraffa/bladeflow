@@ -56,6 +56,8 @@ export const textos = {
     semPagamento: 'Sem pagamento registrado',
     semPagamentoAjuda: 'Registre ao final do atendimento: dinheiro, Pix ou cartão.',
     registrarPagamento: 'Registrar pagamento',
+    corrigirPagamento: 'Corrigir',
+    anularPagamento: 'Anular',
     historico: 'Histórico',
     cancelar: 'Cancelar agendamento',
     fechar: 'Fechar',

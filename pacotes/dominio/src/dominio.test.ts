@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
+  deCentavos,
+  emCentavos,
   dataCivilEmSaoPaulo,
   formatarData,
   formatarDataHora,
@@ -86,5 +88,19 @@ describe('telefone', () => {
   it('devolve como veio o que não é número do Brasil em E.164', () => {
     expect(formatarTelefone('+14155550100')).toBe('+14155550100')
     expect(formatarTelefone('')).toBe('')
+  })
+})
+
+describe('centavos (só exibição)', () => {
+  it('converte exato nos dois sentidos, sem erro de ponto flutuante', () => {
+    expect(emCentavos('0.10') + emCentavos('0.20')).toBe(30)
+    expect(deCentavos(emCentavos('40.00') + emCentavos('5.50'))).toBe('45.50')
+    expect(deCentavos(7)).toBe('0.07')
+  })
+
+  it('recusa formato que não é o da API', () => {
+    expect(() => emCentavos('40,00')).toThrow()
+    expect(() => emCentavos('40.5')).toThrow()
+    expect(() => deCentavos(-1)).toThrow()
   })
 })

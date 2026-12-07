@@ -26,6 +26,7 @@ Painel (`painel/`) e app (`app/`) compartilham TypeScript, o cliente de API e as
 ### Datas e dinheiro
 - Utilitários únicos em `pacotes/dominio` (TypeScript puro): `formatarDataHora(iso)`, `formatarDinheiro("59.90")`, `hojeEmSaoPaulo()`. Sempre fuso `America/Sao_Paulo` (`@date-fns/tz`), nunca o fuso do aparelho.
 - Dinheiro chega como string e só é convertido para exibição; contas de dinheiro não são feitas no front.
+  - Exceção só de exibição: `emCentavos` e `deCentavos` (`pacotes/dominio`) somam em centavos inteiros, sem ponto flutuante, o "Total recebido" (valor devido + gorjeta) e conferem o desconto antes de enviar. O valor cobrado é sempre o da API, que confere de novo.
 
 ### Testes
 - Vitest (painel) e Jest com `jest-expo` (app) + Testing Library. Testar comportamento visível, não implementação.

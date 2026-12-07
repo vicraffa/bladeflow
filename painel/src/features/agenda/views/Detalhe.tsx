@@ -2,6 +2,11 @@
 // correção do "Não atualizado".
 import { DialogoDeCorrigirStatus } from '@/features/pendencias/views/Pendencias'
 import {
+  DialogoDeAnularPagamento,
+  DialogoDeCorrigirPagamento,
+} from '@/features/pagamento/views/DialogosDoPagamento'
+import { RegistrarPagamento } from '@/features/pagamento/views/RegistrarPagamento'
+import {
   Sheet,
   SheetContent,
   SheetDescription,
@@ -61,13 +66,24 @@ export function DetalheConectado({ vm }: { vm: DetalheVM }) {
         itens={vm.itens}
         valorDevido={vm.valorDevido}
         pagamento={vm.pagamento}
-        historico={[]}
+        historico={vm.historico}
         aoConcluir={vm.concluir}
         aoNaoCompareceu={vm.naoCompareceu}
         aoCorrigir={vm.corrigir}
         aoCancelar={vm.abrirCancelamento}
+        aoRegistrarPagamento={vm.registrarPagamento}
+        aoCorrigirPagamento={vm.pagamentoVM.abrirCorrecao}
+        aoAnularPagamento={vm.pagamentoVM.abrirAnulacao}
         mudando={vm.mudando}
       />
+      {vm.registroAberto && (
+        <RegistrarPagamento agendamentoId={vm.id} aoFechar={vm.fecharRegistro} />
+      )}
+      <DialogoDeCorrigirPagamento
+        vm={vm.pagamentoVM.correcao}
+        subtitulo={vm.cancelamento.subtitulo}
+      />
+      <DialogoDeAnularPagamento vm={vm.pagamentoVM.anulacao} />
       <DialogoDeCancelamento
         aberto={vm.cancelamento.aberto}
         aoMudarAbertura={(aberto) => (aberto ? undefined : vm.cancelamento.fechar())}

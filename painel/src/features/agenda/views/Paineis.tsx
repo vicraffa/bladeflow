@@ -350,7 +350,7 @@ export interface PainelDeDetalheProps {
   valorDevido: string
   /** Pagamento válido (ou "nada a cobrar"); sem ele, o bloco "Sem pagamento registrado". */
   pagamento?: { titulo: string; detalhe: string } | null
-  historico: { texto: string; quando: string }[]
+  historico: { texto: string; quando: string; riscado?: boolean }[]
   /** Sem as ações, os botões somem (estados finais e ações que chegam em outro PR). */
   aoConcluir?: () => void
   aoNaoCompareceu?: () => void
@@ -359,6 +359,8 @@ export interface PainelDeDetalheProps {
   aoVerFicha?: () => void
   aoAdicionarDesconto?: () => void
   aoRegistrarPagamento?: () => void
+  aoCorrigirPagamento?: () => void
+  aoAnularPagamento?: () => void
   mudando?: boolean
 }
 
@@ -428,12 +430,22 @@ export function PainelDeDetalhe(p: PainelDeDetalheProps) {
             </div>
             <ListaDeValores itens={p.itens} total={p.valorDevido} rotuloTotal={t.valorDevido} />
             {p.pagamento ? (
-              <div className="flex items-center gap-3 rounded-md border border-border p-4">
+              <div className="flex flex-wrap items-center gap-3 rounded-md border border-border p-4">
                 <CreditCard className="size-4 text-status-concluido-texto" aria-hidden />
                 <div className="flex min-w-0 flex-1 flex-col">
                   <span className="text-sm font-medium">{p.pagamento.titulo}</span>
                   <span className="text-xs text-muted-foreground">{p.pagamento.detalhe}</span>
                 </div>
+                {p.aoCorrigirPagamento && (
+                  <Button variant="outline" size="sm" onClick={p.aoCorrigirPagamento}>
+                    {t.corrigirPagamento}
+                  </Button>
+                )}
+                {p.aoAnularPagamento && (
+                  <Button variant="ghost" size="sm" onClick={p.aoAnularPagamento}>
+                    {t.anularPagamento}
+                  </Button>
+                )}
               </div>
             ) : (
               <div className="flex flex-wrap items-center gap-3 rounded-md border border-dashed border-input p-4">
@@ -458,7 +470,11 @@ export function PainelDeDetalhe(p: PainelDeDetalheProps) {
                   <li key={h.texto + h.quando} className="flex gap-3">
                     <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-input" />
                     <span className="flex flex-col">
-                      <span className="text-sm">{h.texto}</span>
+                      <span
+                        className={cn('text-sm', h.riscado && 'text-muted-foreground line-through')}
+                      >
+                        {h.texto}
+                      </span>
                       <span className="text-xs text-muted-foreground">{h.quando}</span>
                     </span>
                   </li>
