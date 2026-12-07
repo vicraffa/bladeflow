@@ -124,6 +124,7 @@ No **encaixe**, o passo 4 aceita horário fora da jornada ou bloqueado, com avis
 - **Contratar e renovar** (só ADMIN): o pagamento do ciclo é obrigatório no mesmo fluxo, pelo preço atual do plano (P29). A renovação antecipada começa no fim do ciclo atual; com um ciclo futuro já pago, Renovar fica indisponível (P29). Renovar uma assinatura expirada começa hoje e redefine a data base.
 - **Cancelar** (só ADMIN): vale no fim do ciclo, sem reembolso. A assinatura segue ativa com "Cancelamento agendado", Renovar fica bloqueado e o ADMIN pode "Desfazer".
 - **Assinaturas:** abas Ativas e Vencendo na semana. A situação de cada uma é "A vencer", "Vence amanhã", "Renovada · ciclo N pago" ou "Cancelamento agendado". A atendente vê tudo, mas sem os botões.
+- **Corrigir o pagamento do ciclo** (só ADMIN, P39 item 4): fica na assinatura (ficha do cliente ou detalhe da assinatura), não no detalhe do agendamento, porque `GET /v1/agendamentos/{id}/pagamentos` só traz os pagamentos do atendimento. Reaproveita o diálogo "Corrigir pagamento" em modo "só forma e gorjeta", sem desconto e sem "Anular" (a anulação do ciclo fica para depois do MVP). Depende de a API expor o pagamento do ciclo (hoje `CicloResposta` traz só `precoPago`, sem o id do pagamento para o `PATCH /v1/pagamentos/{id}`).
 
 ## Decisões das revisões de design
 | Rodada | Decisão |

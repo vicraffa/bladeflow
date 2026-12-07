@@ -208,3 +208,94 @@ describe('usePagamentoDoDetalheVM', () => {
     expect(ciclo.result.current.correcao.soFormaEGorjeta).toBe(true)
   })
 })
+
+describe('regressões da revisão (PR #21)', () => {
+  it('achado 3: motivo do desconto acima de 120 caracteres não vai para a API', async () => {
+    servidor.use(
+      http.get('/v1/agendamentos/5', () => json(concluido)),
+      http.get('/v1/me', () => json(exemplos.atendente)),
+    )
+    const { result } = renderHook(() => useRegistrarPagamentoVM(5, () => undefined), {
+      wrapper: criarEmbrulho(),
+    })
+    await waitFor(() => expect(result.current.podeRegistrar).toBe(true))
+    act(() => result.current.abrirDesconto())
+    act(() => result.current.setValorDoDesconto('10'))
+    act(() => result.current.setMotivoDoDesconto('x'.repeat(121)))
+    expect(result.current.podeAplicarDesconto).toBe(false)
+    act(() => result.current.setMotivoDoDesconto('x'.repeat(120)))
+    expect(result.current.podeAplicarDesconto).toBe(true)
+  })
+
+  it('achado 4: a correção mostra o que mudou (antes → depois)', async () => {
+    servidor.use(
+      http.get('/v1/agendamentos/5/pagamentos', () =>
+        json([
+          {
+            id: 70,
+            agendamentoId: 5,
+            valor: '40.00',
+            gorjeta: '3.00',
+            forma: 'CARTAO',
+            registradoEm: '2026-12-01T14:00:00Z',
+            registradoPorNome: 'Bia Souza',
+            correcoes: [
+              {
+                ocorridoEm: '2026-12-01T14:10:00Z',
+                usuarioNome: 'Bia Souza',
+                motivo: 'Pagou no cartão',
+                antes: { valor: '40.00', gorjeta: '0.00', forma: 'PIX', desconto: '0.00' },
+                depois: { valor: '40.00', gorjeta: '3.00', forma: 'CARTAO', desconto: '0.00' },
+              },
+            ],
+          },
+        ]),
+      ),
+      http.get('/v1/me', () => json(exemplos.atendente)),
+    )
+    const { result } = renderHook(() => usePagamentoDoDetalheVM({ ...concluido, quitado: true }), {
+      wrapper: criarEmbrulho(),
+    })
+    await waitFor(() => expect(result.current.carregando).toBe(false))
+    await waitFor(() => expect(result.current.historico).toHaveLength(1))
+    expect(sem(result.current.historico[0]!.detalhe)).toBe(
+      'Forma: Pix → Cartão · Gorjeta: R$ 0,00 → R$ 3,00',
+    )
+  })
+
+  it('achado 5: falha ao carregar o agendamento avisa, em vez de mostrar R$ 0,00', async () => {
+    servidor.use(
+      http.get('/v1/agendamentos/5', () => problema(500, 'ERRO_INTERNO')),
+      http.get('/v1/me', () => json(exemplos.atendente)),
+    )
+    const { result } = renderHook(() => useRegistrarPagamentoVM(5, () => undefined), {
+      wrapper: criarEmbrulho(),
+    })
+    expect(result.current.carregando).toBe(true)
+    await waitFor(() => expect(result.current.erro).toBe(true))
+    expect(result.current.podeRegistrar).toBe(false)
+  })
+
+  it('achado 6: depois de uma falha, mudar a forma gera chave nova; o mesmo pedido repete a chave', async () => {
+    const chaves: (string | null)[] = []
+    const respostas = [problema(500, 'ERRO_INTERNO'), problema(500, 'ERRO_INTERNO')]
+    servidor.use(
+      http.get('/v1/agendamentos/5', () => json(concluido)),
+      http.get('/v1/me', () => json(exemplos.atendente)),
+      http.post('/v1/agendamentos/5/pagamentos', ({ request }) => {
+        chaves.push(request.headers.get('Idempotency-Key'))
+        return respostas.shift() ?? json({ id: 70 }, 201)
+      }),
+    )
+    const { result } = renderHook(() => useRegistrarPagamentoVM(5, () => undefined), {
+      wrapper: criarEmbrulho(),
+    })
+    await waitFor(() => expect(result.current.podeRegistrar).toBe(true))
+    await act(() => result.current.registrar())
+    await act(() => result.current.registrar())
+    act(() => result.current.escolherForma('CARTAO'))
+    await act(() => result.current.registrar())
+    expect(chaves[1]).toBe(chaves[0])
+    expect(chaves[2]).not.toBe(chaves[0])
+  })
+})

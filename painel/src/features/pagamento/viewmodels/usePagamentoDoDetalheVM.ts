@@ -22,13 +22,20 @@ import {
   type Pagamento,
 } from '../model/pagamento'
 import { textos } from '../textos'
-import { somaDosAvulsos, validarDesconto } from './useRegistrarPagamentoVM'
+import { MOTIVO_DESCONTO_MAXIMO, somaDosAvulsos, validarDesconto } from './useRegistrarPagamentoVM'
 
 const tr = textos.registrado
 const tc = textos.corrigir
 const ta = textos.anular
 export const MOTIVO_MINIMO = 3
 export const MOTIVO_MAXIMO = 200
+const CAMPOS_DA_CORRECAO = [
+  ['forma', 'Forma'],
+  ['valor', 'Valor'],
+  ['gorjeta', 'Gorjeta'],
+  ['desconto', 'Desconto'],
+  ['motivoDesconto', 'Motivo do desconto'],
+] as const
 
 function avisar(erro: unknown) {
   const texto = textoDoErro(erro, textos.erros)
@@ -39,6 +46,24 @@ const nomeDaForma = (forma?: string) => textos.formas[(forma ?? 'DINHEIRO') as F
 const motivoValido = (motivo: string) =>
   motivo.trim().length >= MOTIVO_MINIMO && motivo.trim().length <= MOTIVO_MAXIMO
 
+type Retrato = Record<string, unknown> | null | undefined
+
+/** "Forma: Pix → Cartão · Gorjeta: R$ 0,00 → R$ 3,00": só o que mudou na correção (tela 14). */
+export function oQueMudou(antes: Retrato, depois: Retrato): string {
+  const texto = (campo: string, v: unknown) => {
+    if (v == null || v === '') return '—'
+    if (campo === 'forma') return nomeDaForma(String(v))
+    if (campo === 'motivoDesconto') return String(v)
+    return formatarDinheiro(String(v))
+  }
+  return CAMPOS_DA_CORRECAO.filter(([campo]) => antes?.[campo] !== depois?.[campo])
+    .map(
+      ([campo, rotulo]) =>
+        `${rotulo}: ${texto(campo, antes?.[campo])} → ${texto(campo, depois?.[campo])}`,
+    )
+    .join(' · ')
+}
+
 /** Linhas do histórico: anulados (riscados) e correções, do mais recente ao mais antigo. */
 export function historicoDoPagamento(pagamentos: Pagamento[]) {
   const linhas: { texto: string; detalhe: string; quando: string; riscado: boolean }[] = []
@@ -46,7 +71,7 @@ export function historicoDoPagamento(pagamentos: Pagamento[]) {
     for (const c of p.correcoes ?? []) {
       linhas.push({
         texto: tr.correcao(c.usuarioNome ?? '', c.motivo ?? ''),
-        detalhe: '',
+        detalhe: oQueMudou(c.antes as Retrato, c.depois as Retrato),
         quando: c.ocorridoEm ?? '',
         riscado: false,
       })
@@ -79,6 +104,8 @@ export function usePagamentoDoDetalheVM(a: Agendamento | undefined) {
 
   const lista = pagamentos.data ?? []
   const valido = lista.find((p) => !p.anuladoEm)
+  // O detalhe do agendamento não recebe pagamento do ciclo (a API filtra pelo agendamento); o
+  // modo "só forma e gorjeta" fica pronto para a tela de Assinaturas (painel-v1.md).
   const doCiclo = valido?.cicloId != null
   const ehAdmin = (me.data?.perfis ?? []).includes('ADMIN')
   const descontoAtual = a?.desconto ?? '0.00'
@@ -152,6 +179,10 @@ export function usePagamentoDoDetalheVM(a: Agendamento | undefined) {
       setDesconto,
       erroDoDesconto: doCiclo ? undefined : descontoNovo.erro,
       motivoDesconto,
+      erroDoMotivoDoDesconto:
+        motivoDesconto.trim().length > MOTIVO_DESCONTO_MAXIMO
+          ? textos.desconto.motivoLongo(MOTIVO_DESCONTO_MAXIMO)
+          : undefined,
       setMotivoDesconto,
       motivo,
       setMotivo,
@@ -170,6 +201,7 @@ export function usePagamentoDoDetalheVM(a: Agendamento | undefined) {
         motivoValido(motivo) &&
         gorjetaNova != null &&
         descontoNovo.valor != null &&
+        motivoDesconto.trim().length <= MOTIVO_DESCONTO_MAXIMO &&
         !corrigir.isPending,
       salvando: corrigir.isPending,
       salvar: async () => {

@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { textos, type FormaDePagamento } from '../textos'
 import { IconePix } from './IconePix'
@@ -94,6 +95,10 @@ export interface DialogoDeRegistrarPagamentoProps {
   podeAplicarDesconto: boolean
   aplicandoDesconto?: boolean
   aplicarDesconto: () => void | Promise<void>
+  erroDoMotivoDoDesconto?: string
+  carregando?: boolean
+  erro?: boolean
+  tentarDeNovo?: () => void
 }
 
 export function DialogoDeRegistrarPagamento(p: DialogoDeRegistrarPagamentoProps) {
@@ -107,89 +112,115 @@ export function DialogoDeRegistrarPagamento(p: DialogoDeRegistrarPagamentoProps)
           <DialogTitle>{t.titulo}</DialogTitle>
           <DialogDescription>{p.subtitulo}</DialogDescription>
         </DialogHeader>
-        <div className="flex flex-col gap-2">
-          {p.itens.map((i) => (
-            <div key={i.rotulo} className="flex items-start justify-between gap-3">
-              <span className="flex flex-col">
-                <span className="text-sm">{i.rotulo}</span>
-                <span className="text-xs text-muted-foreground">{i.detalhe}</span>
-              </span>
-              <span className="text-sm">{i.valor}</span>
-            </div>
-          ))}
-          <div className="flex items-center justify-between border-b border-border pb-2">
-            <span className="text-sm text-muted-foreground">
-              {t.desconto} {p.desconto}
-            </span>
-            {!p.descontoAberto && (
-              <Button variant="link" onClick={p.abrirDesconto}>
-                {p.desconto ? t.alterarDesconto : t.aplicarDesconto}
-              </Button>
-            )}
+        {p.erro ? (
+          <div className="flex flex-col items-start gap-3">
+            <p className="text-sm text-muted-foreground">{t.erroAoCarregar}</p>
+            <Button variant="outline" onClick={p.tentarDeNovo}>
+              {t.tentarDeNovo}
+            </Button>
           </div>
-          {p.descontoAberto && (
-            <div className="flex flex-col gap-3 rounded-md border border-border p-3">
-              <Campo
-                id="desconto-valor"
-                rotulo={td.valor}
-                ajuda={p.ajudaDoDesconto}
-                erro={p.erroDoDesconto}
-              >
-                <Input
-                  inputMode="decimal"
-                  value={p.valorDoDesconto}
-                  onChange={(e) => p.setValorDoDesconto(e.target.value)}
-                />
-              </Campo>
-              <Campo id="desconto-motivo" rotulo={td.motivo} ajuda={td.motivoAjuda}>
-                <Input
-                  maxLength={200}
-                  value={p.motivoDoDesconto}
-                  onChange={(e) => p.setMotivoDoDesconto(e.target.value)}
-                />
-              </Campo>
-              <div className="flex justify-end gap-2">
-                <Button variant="outline" onClick={p.fecharDesconto}>
-                  {td.cancelar}
-                </Button>
-                <Button
-                  variant="secondary"
-                  disabled={!p.podeAplicarDesconto}
-                  onClick={() => void p.aplicarDesconto()}
-                >
-                  {td.aplicar}
-                </Button>
-              </div>
-            </div>
-          )}
-          <div className="flex items-start justify-between gap-3">
-            <span className="flex flex-col">
-              <span className="text-sm font-semibold">{t.valorACobrar}</span>
-              <span className="text-xs text-muted-foreground">{t.valorACobrarAjuda}</span>
-            </span>
-            <span className="text-base font-semibold whitespace-nowrap">{p.valorACobrar}</span>
+        ) : p.carregando ? (
+          <div className="flex flex-col gap-3" aria-busy="true">
+            <Skeleton className="h-5 w-64" />
+            <Skeleton className="h-24" />
           </div>
-        </div>
-        {p.nadaACobrar ? (
-          <Aviso>{t.nadaACobrar}</Aviso>
         ) : (
           <>
-            <EscolhaDaForma forma={p.forma} aoEscolher={p.escolherForma} legenda={t.forma} />
-            <Campo id="gorjeta" rotulo={t.gorjeta} ajuda={p.ajudaDaGorjeta} erro={p.erroDaGorjeta}>
-              <Input
-                inputMode="decimal"
-                placeholder="0,00"
-                value={p.gorjeta}
-                onChange={(e) => p.setGorjeta(e.target.value)}
-              />
-            </Campo>
-            <div className="flex items-center justify-between gap-3 rounded-md bg-muted p-4">
-              <span className="flex flex-col">
-                <span className="text-sm font-semibold">{t.totalRecebido(nomeDaForma)}</span>
-                <span className="text-xs text-muted-foreground">{p.detalheDoTotal}</span>
-              </span>
-              <span className="text-xl font-semibold whitespace-nowrap">{p.totalRecebido}</span>
+            <div className="flex flex-col gap-2">
+              {p.itens.map((i) => (
+                <div key={i.rotulo} className="flex items-start justify-between gap-3">
+                  <span className="flex flex-col">
+                    <span className="text-sm">{i.rotulo}</span>
+                    <span className="text-xs text-muted-foreground">{i.detalhe}</span>
+                  </span>
+                  <span className="text-sm">{i.valor}</span>
+                </div>
+              ))}
+              <div className="flex items-center justify-between border-b border-border pb-2">
+                <span className="text-sm text-muted-foreground">
+                  {t.desconto} {p.desconto}
+                </span>
+                {!p.descontoAberto && (
+                  <Button variant="link" onClick={p.abrirDesconto}>
+                    {p.desconto ? t.alterarDesconto : t.aplicarDesconto}
+                  </Button>
+                )}
+              </div>
+              {p.descontoAberto && (
+                <div className="flex flex-col gap-3 rounded-md border border-border p-3">
+                  <Campo
+                    id="desconto-valor"
+                    rotulo={td.valor}
+                    ajuda={p.ajudaDoDesconto}
+                    erro={p.erroDoDesconto}
+                  >
+                    <Input
+                      inputMode="decimal"
+                      value={p.valorDoDesconto}
+                      onChange={(e) => p.setValorDoDesconto(e.target.value)}
+                    />
+                  </Campo>
+                  <Campo
+                    id="desconto-motivo"
+                    rotulo={td.motivo}
+                    ajuda={td.motivoAjuda}
+                    erro={p.erroDoMotivoDoDesconto}
+                  >
+                    <Input
+                      maxLength={120}
+                      value={p.motivoDoDesconto}
+                      onChange={(e) => p.setMotivoDoDesconto(e.target.value)}
+                    />
+                  </Campo>
+                  <div className="flex justify-end gap-2">
+                    <Button variant="outline" onClick={p.fecharDesconto}>
+                      {td.cancelar}
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      disabled={!p.podeAplicarDesconto}
+                      onClick={() => void p.aplicarDesconto()}
+                    >
+                      {td.aplicar}
+                    </Button>
+                  </div>
+                </div>
+              )}
+              <div className="flex items-start justify-between gap-3">
+                <span className="flex flex-col">
+                  <span className="text-sm font-semibold">{t.valorACobrar}</span>
+                  <span className="text-xs text-muted-foreground">{t.valorACobrarAjuda}</span>
+                </span>
+                <span className="text-base font-semibold whitespace-nowrap">{p.valorACobrar}</span>
+              </div>
             </div>
+            {p.nadaACobrar ? (
+              <Aviso>{t.nadaACobrar}</Aviso>
+            ) : (
+              <>
+                <EscolhaDaForma forma={p.forma} aoEscolher={p.escolherForma} legenda={t.forma} />
+                <Campo
+                  id="gorjeta"
+                  rotulo={t.gorjeta}
+                  ajuda={p.ajudaDaGorjeta}
+                  erro={p.erroDaGorjeta}
+                >
+                  <Input
+                    inputMode="decimal"
+                    placeholder="0,00"
+                    value={p.gorjeta}
+                    onChange={(e) => p.setGorjeta(e.target.value)}
+                  />
+                </Campo>
+                <div className="flex items-center justify-between gap-3 rounded-md bg-muted p-4">
+                  <span className="flex flex-col">
+                    <span className="text-sm font-semibold">{t.totalRecebido(nomeDaForma)}</span>
+                    <span className="text-xs text-muted-foreground">{p.detalheDoTotal}</span>
+                  </span>
+                  <span className="text-xl font-semibold whitespace-nowrap">{p.totalRecebido}</span>
+                </div>
+              </>
+            )}
           </>
         )}
         <DialogFooter>

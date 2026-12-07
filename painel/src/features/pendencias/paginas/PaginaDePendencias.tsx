@@ -133,6 +133,8 @@ export function PaginaDePendencias() {
         salvando={a.salvando}
         carregando={a.carregando}
         confirmaCancelamento={a.confirmaCancelamento}
+        erro={a.erro}
+        aoTentarDeNovo={a.tentarDeNovo}
       />
     </div>
   )

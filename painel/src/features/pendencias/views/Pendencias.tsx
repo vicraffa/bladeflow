@@ -336,6 +336,8 @@ export function PainelDeAtribuirBarbeiro({
   salvando,
   carregando,
   confirmaCancelamento,
+  erro,
+  aoTentarDeNovo,
 }: {
   aberto: boolean
   aoMudarAbertura: (aberto: boolean) => void
@@ -351,6 +353,8 @@ export function PainelDeAtribuirBarbeiro({
   carregando?: boolean
   /** Segundo clique em "Cancelar pela barbearia" confirma. */
   confirmaCancelamento?: boolean
+  erro?: boolean
+  aoTentarDeNovo?: () => void
 }) {
   const nome = barbeirosLivres.find((b) => b.id === selecionado)?.nome ?? ''
   return (
@@ -362,7 +366,17 @@ export function PainelDeAtribuirBarbeiro({
         </SheetHeader>
         <SheetBody className="flex flex-col gap-4">
           {motivo && <Aviso tipo="atencao">{motivo}</Aviso>}
-          {!carregando && barbeirosLivres.length === 0 && (
+          {erro && (
+            <div className="flex flex-col items-start gap-3">
+              <p className="text-sm text-muted-foreground">
+                Não foi possível carregar os barbeiros livres.
+              </p>
+              <Button variant="outline" onClick={aoTentarDeNovo}>
+                Tentar de novo
+              </Button>
+            </div>
+          )}
+          {!carregando && !erro && barbeirosLivres.length === 0 && (
             <p className="text-sm text-muted-foreground">
               Nenhum barbeiro livre que faça todos os serviços nesse horário.
             </p>

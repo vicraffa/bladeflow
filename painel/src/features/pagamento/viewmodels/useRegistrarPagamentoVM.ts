@@ -19,6 +19,8 @@ import { textos } from '../textos'
 
 const t = textos.registrar
 const td = textos.desconto
+/** Igual ao da API (PagamentosDoAtendimento.MOTIVO_DESCONTO_MAXIMO). */
+export const MOTIVO_DESCONTO_MAXIMO = 120
 
 function avisar(erro: unknown) {
   const texto = textoDoErro(erro, textos.erros)
@@ -60,7 +62,8 @@ export function useRegistrarPagamentoVM(agendamentoId: number | null, aoFechar: 
   const [forma, setForma] = useState<Forma>('DINHEIRO')
   const [gorjeta, setGorjeta] = useState('')
   // Uma chave por abertura do diálogo: repetir o envio não registra duas vezes (ADR-0012).
-  const [chave] = useState(() => crypto.randomUUID())
+  // Mesma chave para o mesmo pedido (repetição segura); pedido diferente, chave nova (ADR-0012).
+  const [chave, setChave] = useState(() => ({ uuid: crypto.randomUUID(), pedido: '' }))
   const [descontoAberto, setDescontoAberto] = useState(false)
   const [desconto, setDesconto] = useState('')
   const [motivoDesconto, setMotivoDesconto] = useState('')
@@ -86,6 +89,9 @@ export function useRegistrarPagamentoVM(agendamentoId: number | null, aoFechar: 
   return {
     aberto: agendamentoId != null,
     carregando: consulta.isPending,
+    // Sem o agendamento não há valor a mostrar: avisa a falha, com "tentar de novo".
+    erro: consulta.isError,
+    tentarDeNovo: () => void consulta.refetch(),
     fechar: aoFechar,
     subtitulo: a
       ? `${a.clienteNome} · ${formatarHora(a.inicio ?? '')}–${formatarHora(a.fim ?? '')} · ${a.barbeiroNome ?? ''}`
@@ -110,7 +116,10 @@ export function useRegistrarPagamentoVM(agendamentoId: number | null, aoFechar: 
     registrar: async () => {
       if (!a?.id || gorjetaDaApi == null) return
       try {
-        await registrar.mutateAsync({ id: a.id, chave, forma, gorjeta: gorjetaDaApi })
+        const pedido = JSON.stringify({ forma, gorjeta: gorjetaDaApi })
+        const uuid = chave.pedido && chave.pedido !== pedido ? crypto.randomUUID() : chave.uuid
+        setChave({ uuid, pedido })
+        await registrar.mutateAsync({ id: a.id, chave: uuid, forma, gorjeta: gorjetaDaApi })
         toast.success(t.registrado)
         aoFechar()
       } catch (erro) {
@@ -133,7 +142,14 @@ export function useRegistrarPagamentoVM(agendamentoId: number | null, aoFechar: 
     motivoDoDesconto: motivoDesconto,
     setMotivoDoDesconto: setMotivoDesconto,
     aplicandoDesconto: aplicar.isPending,
-    podeAplicarDesconto: descontoValidado?.valor != null && !aplicar.isPending,
+    podeAplicarDesconto:
+      descontoValidado?.valor != null &&
+      motivoDesconto.trim().length <= MOTIVO_DESCONTO_MAXIMO &&
+      !aplicar.isPending,
+    erroDoMotivoDoDesconto:
+      motivoDesconto.trim().length > MOTIVO_DESCONTO_MAXIMO
+        ? td.motivoLongo(MOTIVO_DESCONTO_MAXIMO)
+        : undefined,
     aplicarDesconto: async () => {
       if (!a?.id || descontoValidado?.valor == null) return
       try {

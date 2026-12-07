@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { http } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { criarEmbrulho } from '@/testes/renderizar'
-import { exemplos, json, servidor } from '@/testes/servidor'
+import { exemplos, json, problema, servidor } from '@/testes/servidor'
 import { usePendenciasVM } from './usePendenciasVM'
 
 const ag = (id: number, parcial: Partial<Esquemas['AgendamentoResposta']> = {}) => ({
@@ -133,5 +133,42 @@ describe('usePendenciasVM', () => {
     expect(result.current.atribuicao.confirmaCancelamento).toBe(true)
     await act(() => result.current.atribuicao.cancelarPelaBarbearia())
     expect(cancelamentos).toEqual([{ motivo: 'BARBEARIA', devolverMesmoAssim: false }])
+  })
+})
+
+describe('usePendenciasVM: regressões da revisão (PR #21)', () => {
+  it('achado 1: página vazia com total > 0 volta para a última página válida', async () => {
+    const paginas: string[] = []
+    servidor.use(
+      http.get('/v1/pendencias/sem-pagamento', ({ request }) => {
+        const p = new URL(request.url).searchParams.get('pagina') ?? '0'
+        paginas.push(p)
+        return json({
+          aReceber: '40.00',
+          agendamentos: {
+            itens: p === '0' ? [ag(1)] : [],
+            pagina: Number(p),
+            tamanho: 20,
+            total: 1,
+          },
+        })
+      }),
+    )
+    const { result } = renderizar('/pendencias?pagina=1')
+    await waitFor(() => expect(result.current.semPagamento.linhas).toHaveLength(1))
+    expect(paginas).toEqual(['1', '0'])
+  })
+
+  it('achado 2: falha ao listar os barbeiros livres mostra erro, não "nenhum livre"', async () => {
+    servidor.use(
+      http.get('/v1/pendencias/sem-barbeiro', () =>
+        json([{ agendamento: ag(9, { barbeiroId: undefined }), motivo: 'Saiu' }]),
+      ),
+      http.get('/v1/agendamentos/9/atribuicao/barbeiros', () => problema(500, 'ERRO_INTERNO')),
+    )
+    const { result } = renderizar('/pendencias?aba=sem-barbeiro')
+    await waitFor(() => expect(result.current.semBarbeiro.linhas).toHaveLength(1))
+    act(() => result.current.semBarbeiro.atribuir('9'))
+    await waitFor(() => expect(result.current.atribuicao.erro).toBe(true))
   })
 })

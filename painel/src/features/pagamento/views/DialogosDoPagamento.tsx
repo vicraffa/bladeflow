@@ -14,6 +14,7 @@ import {
 import { Input } from '@/components/ui/input'
 import type { PagamentoDoDetalheVM } from '../viewmodels/usePagamentoDoDetalheVM'
 import { MOTIVO_MAXIMO } from '../viewmodels/usePagamentoDoDetalheVM'
+import { MOTIVO_DESCONTO_MAXIMO } from '../viewmodels/useRegistrarPagamentoVM'
 import { textos } from '../textos'
 import { EscolhaDaForma } from './DialogoDeRegistrarPagamento'
 
@@ -53,9 +54,13 @@ export function DialogoDeCorrigirPagamento({
           )}
         </div>
         {vm.descontoMuda && (
-          <Campo id="corrigir-motivo-desconto" rotulo={t.motivoDesconto}>
+          <Campo
+            id="corrigir-motivo-desconto"
+            rotulo={t.motivoDesconto}
+            erro={vm.erroDoMotivoDoDesconto}
+          >
             <Input
-              maxLength={MOTIVO_MAXIMO}
+              maxLength={MOTIVO_DESCONTO_MAXIMO}
               value={vm.motivoDesconto}
               onChange={(e) => vm.setMotivoDesconto(e.target.value)}
             />

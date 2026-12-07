@@ -1,6 +1,6 @@
 // Pendências (painel-v1.md, telas 10 a 12): abas com contador e uma ação por linha. A aba e a
 // página ficam na URL; a unidade é a do topo ("Todas as unidades" = sem filtro).
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { formatarDataHora, formatarDinheiro, formatarHora } from '@bladeflow/dominio'
@@ -64,6 +64,36 @@ export function usePendenciasVM() {
   const semPagamento = useSemPagamento(unidadeId, pagina, aba === 'sem-pagamento')
   const naoAtualizado = useNaoAtualizado(unidadeId, pagina, aba === 'nao-atualizado')
   const semBarbeiro = useSemBarbeiro(unidadeId, aba === 'sem-barbeiro')
+
+  // Página vazia com pendências em outras páginas (último item resolvido, troca de unidade):
+  // volta para a última página válida.
+  const totalDaAba =
+    aba === 'sem-pagamento'
+      ? semPagamento.data?.agendamentos?.total
+      : aba === 'nao-atualizado'
+        ? naoAtualizado.data?.total
+        : undefined
+  const itensDaAba =
+    aba === 'sem-pagamento'
+      ? semPagamento.data?.agendamentos?.itens
+      : aba === 'nao-atualizado'
+        ? naoAtualizado.data?.itens
+        : undefined
+  const ultimaPagina =
+    totalDaAba != null ? Math.max(0, Math.ceil(totalDaAba / TAMANHO_DA_PAGINA) - 1) : null
+  const paginaVazia = pagina > 0 && itensDaAba != null && itensDaAba.length === 0
+  useEffect(() => {
+    if (!paginaVazia || ultimaPagina == null) return
+    setParametros(
+      (atual) => {
+        const p = new URLSearchParams(atual)
+        if (ultimaPagina > 0) p.set('pagina', String(Math.min(ultimaPagina, pagina - 1)))
+        else p.delete('pagina')
+        return p
+      },
+      { replace: true },
+    )
+  }, [paginaVazia, ultimaPagina, pagina, setParametros])
 
   // Ações das linhas
   const [registrando, setRegistrando] = useState<number | null>(null)
@@ -183,6 +213,8 @@ export function usePendenciasVM() {
           )
         : '',
       carregando: opcoes.isPending,
+      erro: opcoes.isError,
+      tentarDeNovo: () => void opcoes.refetch(),
       barbeirosLivres: (opcoes.data?.livres ?? []).map((b) => ({
         id: String(b.id),
         nome: b.nome ?? '',
