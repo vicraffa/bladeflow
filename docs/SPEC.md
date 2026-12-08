@@ -1,9 +1,10 @@
 # Spec do MVP: Sistema de gestão e agendamento para barbearia
 
-Versão: 1.29
+Versão: 1.30
 Data: 07/12/2026
 
 Histórico:
+- 1.30: detalhes dos relatórios (P16, ADR-0028): produção conta só atendimentos concluídos, com a assinatura pelo preço gravado na reserva e o avulso já com o desconto; período de até 366 dias em datas de São Paulo; créditos usados (concluídos) e reservados (agendados) por serviço contra o total dos ciclos em vigor; CSV gerado pela API.
 - 1.29: rotas da rodada 3 do painel: lista de clientes com assinatura, último atendimento, próximo agendamento e filtro; ficha, correção de nome e observações, histórico do cliente e histórico de ciclos com o pagamento (ADR-0027). Sem regra nova.
 - 1.28: rotas das pendências para o painel: lista "não atualizado" paginada e contagem das três abas (o contador do menu é a soma). Sem regra nova.
 - 1.27: decidida P39 (pagamento do atendimento só depois do início e fora de cancelado e falta; atendimento pago não vira cancelado nem falta; sem valor devido não há pagamento nem gorjeta; pagamento do ciclo só se corrige, pelo ADMIN; valor calculado pela API; desconto pago muda pela correção; desconto total só pelo ADMIN; pendência "sem pagamento" paginada; texto do motivo do desconto na auditoria quando muda).
@@ -71,7 +72,7 @@ Não existe gestor por unidade.
 - Planos de assinatura: criação e edição
 - Contratação, renovação e cancelamento de assinaturas (somente ADMIN)
 - Lista de assinaturas ativas e das que vencem na semana
-- Relatórios em três visões, todas com exportação CSV: **caixa** (o que entrou, pela data do pagamento, por dia, unidade e forma), **produção** (atendimentos pela data, por unidade e barbeiro, separando avulso de assinatura; assinatura entra pelo valor de tabela do serviço com aquele barbeiro) e **assinaturas** (vendidas, renovadas, vencendo na semana, canceladas, uso dos créditos)
+- Relatórios em três visões, todas com exportação CSV: **caixa** (o que entrou, pela data do pagamento, por dia, unidade e forma), **produção** (atendimentos concluídos pela data, por unidade e barbeiro, separando avulso de assinatura; assinatura entra pelo valor de tabela do serviço com aquele barbeiro, gravado na reserva) e **assinaturas** (vendidas, renovadas, vencendo na semana, canceladas, uso dos créditos)
 
 ### 3.2 Aplicativo do cliente (iOS e Android)
 
@@ -275,7 +276,7 @@ Restrições:
 - Prévias das mudanças de barbeiro (`.../realocacao/previa`, `.../inativacao/previa`, `.../bloqueios/previa`, `POST .../jornada/previa`), `idsPrevia` na confirmação; `GET /v1/pendencias/sem-barbeiro`, `GET|POST /v1/agendamentos/{id}/atribuicao[/barbeiros]` (P36)
 - `GET|POST|PUT /v1/planos` (escrita ADMIN), `POST /v1/planos/{id}/inativacao|reativacao`
 - `POST /v1/assinaturas`, `POST /v1/assinaturas/{id}/renovacao`, `POST /v1/assinaturas/{id}/cancelamento` (ADMIN), `DELETE /v1/assinaturas/{id}/cancelamento` (desfazer, ADMIN); `GET /v1/assinaturas?filtro=ATIVAS|VENCENDO`, `GET /v1/assinaturas/{id}`, `GET /v1/assinaturas/{id}/ciclos` (com o pagamento de cada ciclo), `GET /v1/clientes/{id}/assinatura` (recepção, P37)
-- `GET /v1/relatorios/caixa`, `GET /v1/relatorios/producao`, `GET /v1/relatorios/assinaturas` (todas com exportação CSV; a atendente só acessa o caixa e o barbeiro só a produção dele, P27)
+- `GET /v1/relatorios/caixa`, `GET /v1/relatorios/producao`, `GET /v1/relatorios/assinaturas`, com `?de=&ate=&unidadeId=` (período de até 366 dias), e as mesmas com `.csv` (a atendente só acessa o caixa e o barbeiro só a produção dele, P27; ADR-0028)
 - `GET|POST /v1/usuarios`, `PUT /v1/usuarios/{id}/perfis`, `POST /v1/usuarios/{id}/desativacao` (Equipe, ADMIN)
 - `GET /v1/config/versao-minima`
 - Página web pública de pedido de exclusão de conta (grava em `pedido_exclusao`)

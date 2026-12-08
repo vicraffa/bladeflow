@@ -3085,6 +3085,352 @@
         }
       }
     },
+    "/v1/relatorios/producao" : {
+      "get" : {
+        "tags" : [ "Relatórios" ],
+        "summary" : "Produção: atendimentos concluídos (ADMIN; BARBEIRO só a própria)",
+        "description" : "Atendimentos concluídos pela data, por barbeiro e unidade e por dia, separando avulso (com o desconto) de assinatura (preço gravado do serviço com o barbeiro). Gorjeta à parte, do barbeiro do atendimento. O barbeiro vê só a própria; barbeiroId é ignorado. Período em datas de São Paulo (de e até inclusive), no máximo 366 dias.",
+        "operationId" : "producao",
+        "parameters" : [ {
+          "name" : "de",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "ate",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "unidadeId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "barbeiroId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Produção do período",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Producao"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "VALIDACAO (período)",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "SEM_PERMISSAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/relatorios/producao.csv" : {
+      "get" : {
+        "tags" : [ "Relatórios" ],
+        "summary" : "Produção em CSV, por barbeiro e unidade (ADMIN; BARBEIRO só a própria)",
+        "operationId" : "producaoCsv",
+        "parameters" : [ {
+          "name" : "de",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "ate",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "unidadeId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "barbeiroId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "CSV da produção",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/relatorios/caixa" : {
+      "get" : {
+        "tags" : [ "Relatórios" ],
+        "summary" : "Caixa: o que entrou (ADMIN, ATENDENTE)",
+        "description" : "Pagamentos válidos pela data do registro, por dia, unidade e forma, separando atendimentos de assinaturas (venda e renovação). Gorjeta à parte, fora do total. Período em datas de São Paulo (de e até inclusive), no máximo 366 dias.",
+        "operationId" : "caixa",
+        "parameters" : [ {
+          "name" : "de",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "ate",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "unidadeId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Caixa do período",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Caixa"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "VALIDACAO (período)",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "SEM_PERMISSAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/relatorios/caixa.csv" : {
+      "get" : {
+        "tags" : [ "Relatórios" ],
+        "summary" : "Caixa em CSV (ADMIN, ATENDENTE)",
+        "operationId" : "caixaCsv",
+        "parameters" : [ {
+          "name" : "de",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "ate",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "unidadeId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "CSV do caixa",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/relatorios/assinaturas" : {
+      "get" : {
+        "tags" : [ "Relatórios" ],
+        "summary" : "Assinaturas: vendas, renovações, cancelamentos e créditos (ADMIN)",
+        "description" : "Por plano: em vigor no último dia do período, vendidas e renovadas (ciclo que começa no período), canceladas e a receita dos ciclos. Vencendo nos próximos 7 dias (a partir de hoje). Créditos por serviço: usados (concluídos), reservados (agendados) e o total dos ciclos em vigor no último dia. Período em datas de São Paulo (de e até inclusive), no máximo 366 dias.",
+        "operationId" : "assinaturas",
+        "parameters" : [ {
+          "name" : "de",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "ate",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "unidadeId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Assinaturas do período",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Assinaturas"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "VALIDACAO (período)",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "SEM_PERMISSAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/relatorios/assinaturas.csv" : {
+      "get" : {
+        "tags" : [ "Relatórios" ],
+        "summary" : "Assinaturas em CSV, por plano (ADMIN)",
+        "operationId" : "assinaturasCsv",
+        "parameters" : [ {
+          "name" : "de",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "ate",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "unidadeId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "CSV das assinaturas",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/pendencias/sem-pagamento" : {
       "get" : {
         "tags" : [ "Pagamento" ],
@@ -5294,6 +5640,331 @@
           "disponivel" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "Periodo" : {
+        "type" : "object",
+        "properties" : {
+          "de" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "ate" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }
+      },
+      "Producao" : {
+        "type" : "object",
+        "properties" : {
+          "periodo" : {
+            "$ref" : "#/components/schemas/Periodo"
+          },
+          "totais" : {
+            "$ref" : "#/components/schemas/ValoresDeProducao"
+          },
+          "porBarbeiro" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ProducaoDoBarbeiro"
+            }
+          },
+          "porDia" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ProducaoDoDia"
+            }
+          }
+        }
+      },
+      "ProducaoDoBarbeiro" : {
+        "type" : "object",
+        "properties" : {
+          "barbeiroId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "barbeiro" : {
+            "type" : "string"
+          },
+          "unidadeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "unidade" : {
+            "type" : "string"
+          },
+          "valores" : {
+            "$ref" : "#/components/schemas/ValoresDeProducao"
+          }
+        }
+      },
+      "ProducaoDoDia" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "valores" : {
+            "$ref" : "#/components/schemas/ValoresDeProducao"
+          }
+        }
+      },
+      "ValoresDeProducao" : {
+        "type" : "object",
+        "properties" : {
+          "atendimentos" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "avulso" : {
+            "type" : "string"
+          },
+          "assinatura" : {
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "string"
+          },
+          "gorjeta" : {
+            "type" : "string"
+          }
+        }
+      },
+      "Caixa" : {
+        "type" : "object",
+        "properties" : {
+          "periodo" : {
+            "$ref" : "#/components/schemas/Periodo"
+          },
+          "totais" : {
+            "$ref" : "#/components/schemas/TotaisDoCaixa"
+          },
+          "porForma" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TotalPorForma"
+            }
+          },
+          "linhas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LinhaDoCaixa"
+            }
+          }
+        }
+      },
+      "LinhaDoCaixa" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "unidadeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "unidade" : {
+            "type" : "string"
+          },
+          "forma" : {
+            "type" : "string"
+          },
+          "atendimentos" : {
+            "type" : "string"
+          },
+          "assinaturas" : {
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "string"
+          },
+          "gorjeta" : {
+            "type" : "string"
+          },
+          "pagamentos" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "TotaisDoCaixa" : {
+        "type" : "object",
+        "properties" : {
+          "atendimentos" : {
+            "type" : "string"
+          },
+          "assinaturas" : {
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "string"
+          },
+          "gorjeta" : {
+            "type" : "string"
+          },
+          "pagamentos" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "TotalPorForma" : {
+        "type" : "object",
+        "properties" : {
+          "forma" : {
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "string"
+          },
+          "gorjeta" : {
+            "type" : "string"
+          },
+          "pagamentos" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "AssinaturaVencendo" : {
+        "type" : "object",
+        "properties" : {
+          "assinaturaId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "clienteId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "cliente" : {
+            "type" : "string"
+          },
+          "plano" : {
+            "type" : "string"
+          },
+          "ultimoDia" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "cancelamentoAgendado" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "Assinaturas" : {
+        "type" : "object",
+        "properties" : {
+          "periodo" : {
+            "$ref" : "#/components/schemas/Periodo"
+          },
+          "totais" : {
+            "$ref" : "#/components/schemas/TotaisDeAssinaturas"
+          },
+          "porPlano" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AssinaturasDoPlano"
+            }
+          },
+          "vencendoNaSemana" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AssinaturaVencendo"
+            }
+          },
+          "creditos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UsoDosCreditos"
+            }
+          }
+        }
+      },
+      "AssinaturasDoPlano" : {
+        "type" : "object",
+        "properties" : {
+          "planoId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "plano" : {
+            "type" : "string"
+          },
+          "ativas" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "vendidas" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "renovadas" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "canceladas" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "receita" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TotaisDeAssinaturas" : {
+        "type" : "object",
+        "properties" : {
+          "ativas" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "vendidas" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "renovadas" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "canceladas" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "receita" : {
+            "type" : "string"
+          }
+        }
+      },
+      "UsoDosCreditos" : {
+        "type" : "object",
+        "properties" : {
+          "servicoId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "servico" : {
+            "type" : "string"
+          },
+          "usados" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "reservados" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalDosCiclos" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "ilimitado" : {
+            "type" : "boolean"
           }
         }
       },
