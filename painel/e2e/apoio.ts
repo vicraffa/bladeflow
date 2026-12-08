@@ -1,5 +1,6 @@
 // Apoio dos E2E: hora de São Paulo e chamadas à API de dentro do painel (sessão e CSRF).
 import type { Page } from '@playwright/test'
+import { sql, usuarios } from './ambiente'
 
 /** Data civil e hora de parede de agora em São Paulo. */
 export function agoraEmSaoPaulo(diasAFrente = 0) {
@@ -60,4 +61,26 @@ export async function api<T>(
     },
     { metodo, caminho, corpo },
   ) as Promise<T>
+}
+
+/**
+ * Cadastro de barbeiro do usuário da sessão de barbeiro, na unidade pedida. Vários specs usam a
+ * mesma sessão: reaproveita o cadastro que já existir e muda a unidade.
+ */
+export async function barbeiroDaSessao(page: Page, unidadeId: number): Promise<number> {
+  const existente = sql(
+    `SELECT b.id FROM barbeiro b JOIN usuario u ON u.id = b.usuario_id
+      WHERE u.telefone = '${usuarios.barbeiro.e164}'`,
+  ).trim()
+  if (existente) {
+    sql(`UPDATE barbeiro SET unidade_id = ${unidadeId} WHERE id = ${existente}`)
+    return Number(existente)
+  }
+  return (
+    await api<{ id: number }>(page, 'POST', '/v1/barbeiros', {
+      nome: usuarios.barbeiro.nome,
+      telefone: usuarios.barbeiro.telefone,
+      unidadeId,
+    })
+  ).id
 }
