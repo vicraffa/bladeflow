@@ -21,7 +21,7 @@ Cada arquivo é uma decisão. Todas foram decididas entre 28 e 29/11/2026; novas
 | P13 | Regras de encaixe pelo painel | Não | Decidido |
 | P14 | Barbeiro em mais de uma unidade | Sim | Decidido |
 | P15 | Múltiplos pagamentos, desconto, gorjeta, correção | Sim | Decidido |
-| P16 | Visões de faturamento | Não | Decidido |
+| P16 | Visões de faturamento | Não | Decidido (detalhes dos relatórios em 07/12) |
 | P17 | Produtos e fechamento de caixa | Não | Decidido |
 | P18 | Sessão, tokens e 2FA | Não | Decidido (revisto em 28/11: duração deslizante no app, fixa no painel) |
 | P19 | Proteção e parâmetros do SMS | Não | Decidido |

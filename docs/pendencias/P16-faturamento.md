@@ -19,3 +19,9 @@ Pendências (concluídos sem pagamento e `NAO_ATUALIZADO`) em lista própria.
 
 ## Decisão
 Proposta aceita: três visões (caixa, produção, assinaturas), cada uma com exportação CSV. O barbeiro vê a visão de produção filtrada nele (P02). Pendências ficam em lista própria.
+
+## Detalhes (07/12/2026, implementação dos relatórios, ADR-0028)
+- **Produção:** conta só atendimentos `CONCLUIDO`; o `NAO_ATUALIZADO` fica nas Pendências até ser corrigido. A assinatura entra pelo preço gravado no agendamento (o preço do serviço com aquele barbeiro na reserva), não pelo preço atual. O avulso já desconta o desconto do atendimento.
+- **Período:** datas de São Paulo, até 366 dias.
+- **Uso dos créditos:** por serviço, usados (atendimentos concluídos no período) e reservados (agendados no período), contra o total dos ciclos em vigor no último dia; serviço ilimitado aparece como tal.
+- **CSV:** gerado pela API, com as mesmas permissões, pronto para o Excel em português.
