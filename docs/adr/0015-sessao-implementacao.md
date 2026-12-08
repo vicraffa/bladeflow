@@ -1,6 +1,6 @@
 # 0015 — Sessão: cookies do painel, CSRF, chave JWT por perfil e primeiro ADMIN por variáveis
 
-**Status:** Aceito · **Data:** 2026-11-28 · **Detalha:** [ADR-0013](0013-autenticacao.md) (sem substituí-lo)
+**Status:** Aceito · **Data:** 2026-11-28 · **Detalha:** [ADR-0013](0013-autenticacao.md) (sem substituí-lo) · **Leitura do token substituída por** [ADR-0029](0029-csrf-do-painel.md)
 
 ## Contexto
 O ADR-0013 definiu a sessão: JWT de acesso de 15 min, token de renovação com rotação por família e janela de tolerância de 30 s, cookies no painel e Bearer no app. Ao implementar (PR de identidade, parte 1), foi preciso decidir:

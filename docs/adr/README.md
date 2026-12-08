@@ -21,7 +21,7 @@ Cada ADR registra uma decisão técnica: o contexto, o que foi decidido, as alte
 | [0012](0012-idempotencia.md) | Idempotência: `UPDATE` condicional, `Idempotency-Key` na criação, chave única de notificação | Aceito |
 | [0013](0013-autenticacao.md) | Autenticação própria com refresh em voo único e janela de tolerância | Aceito |
 | [0014](0014-infra-vps-hostinger.md) | VPS Hostinger em São Paulo com Docker Compose; backup pgBackRest no S3 sa-east-1 | Aceito |
-| [0015](0015-sessao-implementacao.md) | Sessão: cookies do painel, CSRF, chave JWT por perfil e primeiro ADMIN por variáveis (detalha o 0013) | Aceito |
+| [0015](0015-sessao-implementacao.md) | Sessão: cookies do painel, CSRF, chave JWT por perfil e primeiro ADMIN por variáveis (detalha o 0013) | Aceito; leitura do token substituída por 0029 |
 | [0016](0016-limites-de-tentativa.md) | Limites de tentativa com Bucket4j sobre PostgreSQL (login, depois SMS) e na borda (Caddy) | Aceito |
 | [0017](0017-cadastro-e-codigo-sms.md) | Cadastro, código SMS (HMAC, uso único) e recuperação; canal de verificação e limites de envio | Aceito |
 | [0018](0018-modulo-cadastro.md) | Módulo cadastro: dependência da identidade, listas gravadas por inteiro, tradutor de restrições e operações diretas até a agenda | Aceito |
@@ -35,6 +35,7 @@ Cada ADR registra uma decisão técnica: o contexto, o que foi decidido, as alte
 | [0026](0026-pagamento-do-atendimento.md) | Pagamento do atendimento: `CobrancaDoAgendamento`, porta `PagamentosDaAgenda`, trava do agendamento | Aceito |
 | [0027](0027-lista-e-ficha-do-cliente.md) | Lista e ficha do cliente: leitura no `relatorio`, histórico na `agenda`, ciclos e pagamento no `assinatura` | Aceito |
 | [0028](0028-relatorios-e-csv.md) | Relatórios de caixa, produção e assinaturas, com CSV gerado pela API | Aceito |
+| [0029](0029-csrf-do-painel.md) | CSRF do painel: o cookie de acesso vira Bearer depois do filtro de CSRF (substitui em parte o 0015) | Aceito |
 
 ## Modelo
 

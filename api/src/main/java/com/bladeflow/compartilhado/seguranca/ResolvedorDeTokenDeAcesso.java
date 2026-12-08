@@ -6,9 +6,10 @@ import org.springframework.security.oauth2.server.resource.web.BearerTokenResolv
 import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 
 /**
- * Lê o token de acesso do cabeçalho {@code Authorization: Bearer} (app) ou do cookie {@code
- * bf_acesso} (painel). Nas rotas públicas (login, renovação, cadastro...) não lê nada: um cookie de
- * acesso vencido não pode impedir de entrar de novo.
+ * Lê o token de acesso do cabeçalho {@code Authorization: Bearer}. O cookie {@code bf_acesso} do
+ * painel chega aqui como cabeçalho, posto por {@link CookieDeAcessoComoBearer} depois do CSRF
+ * (ADR-0029); ler o cookie aqui dispensaria o CSRF do painel. Nas rotas públicas (login, renovação,
+ * cadastro...) não lê nada: um cookie de acesso vencido não pode impedir de entrar de novo.
  */
 class ResolvedorDeTokenDeAcesso implements BearerTokenResolver {
 
@@ -42,10 +43,6 @@ class ResolvedorDeTokenDeAcesso implements BearerTokenResolver {
         if (ROTAS_PUBLICAS.contains(requisicao.getRequestURI())) {
             return null;
         }
-        String doCabecalho = cabecalho.resolve(requisicao);
-        if (doCabecalho != null) {
-            return doCabecalho;
-        }
-        return CookiesDeSessao.ler(requisicao, CookiesDeSessao.ACESSO).orElse(null);
+        return cabecalho.resolve(requisicao);
     }
 }
