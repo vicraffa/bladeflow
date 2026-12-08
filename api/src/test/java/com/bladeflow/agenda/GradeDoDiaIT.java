@@ -104,6 +104,53 @@ class GradeDoDiaIT {
                 .isEqualTo(404);
     }
 
+    @Test
+    void barbeiroVeSoAPropriaColunaComBloqueios() throws Exception {
+        CenarioDaAgenda.BarbeiroLogado caio = cenario.barbeiroLogado("Caio");
+        cenario.apoio.post(
+                cenario.admin,
+                "/v1/barbeiros/" + caio.id() + "/bloqueios",
+                Map.of(
+                        "inicio", SEGUNDA + "T15:00:00-03:00",
+                        "fim", SEGUNDA + "T16:00:00-03:00",
+                        "motivo", "Médico"));
+
+        JsonNode grade =
+                cenario.apoio.corpo(
+                        cenario.apoio.get(caio.token(), "/v1/me/grade?data=" + SEGUNDA));
+
+        assertThat(grade.get("funcionamento").toString())
+                .isEqualTo("[{\"inicio\":\"09:00\",\"fim\":\"19:00\"}]");
+        assertThat(grade.get("barbeiros")).hasSize(1);
+        JsonNode coluna = grade.get("barbeiros").get(0);
+        assertThat(coluna.get("id").asLong()).isEqualTo(caio.id());
+        assertThat(coluna.get("expediente").toString())
+                .isEqualTo("[{\"inicio\":\"09:00\",\"fim\":\"19:00\"}]");
+        assertThat(coluna.get("bloqueios").get(0).get("motivo").asString()).isEqualTo("Médico");
+    }
+
+    @Test
+    void barbeiroSemCadastroRecebeGradeVazia() throws Exception {
+        String telefone = cenario.apoio.telefone();
+        cenario.apoio.usuario(telefone, "BARBEIRO");
+
+        JsonNode grade =
+                cenario.apoio.corpo(
+                        cenario.apoio.get(
+                                cenario.apoio.token(telefone), "/v1/me/grade?data=" + SEGUNDA));
+
+        assertThat(grade.get("funcionamento")).isEmpty();
+        assertThat(grade.get("barbeiros")).isEmpty();
+    }
+
+    @Test
+    void minhaGradeSoDoBarbeiro() throws Exception {
+        String rota = "/v1/me/grade?data=" + SEGUNDA;
+        assertThat(cenario.apoio.get(atendente, rota).getStatus()).isEqualTo(403);
+        assertThat(cenario.apoio.get(cenario.admin, rota).getStatus()).isEqualTo(403);
+        assertThat(cenario.apoio.get(cenario.cliente().token(), rota).getStatus()).isEqualTo(403);
+    }
+
     private JsonNode grade(String data) throws Exception {
         return cenario.apoio.corpo(
                 cenario.apoio.get(

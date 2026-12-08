@@ -36,9 +36,25 @@ public class GradeDoDia {
     public Grade executar(long unidadeId, LocalDate data) {
         catalogo.unidade(unidadeId)
                 .orElseThrow(() -> new NaoEncontradoException("Unidade não encontrada."));
+        return montar(unidadeId, data, null);
+    }
+
+    /**
+     * Minha agenda do barbeiro: só a própria coluna, na unidade atual. Sem cadastro de barbeiro
+     * ativo, a grade vem vazia.
+     */
+    @PreAuthorize("hasRole('BARBEIRO')")
+    public Grade doBarbeiro(long usuarioId, LocalDate data) {
+        return catalogo.unidadeDoBarbeiroDoUsuario(usuarioId)
+                .map(unidadeId -> montar(unidadeId, data, usuarioId))
+                .orElseGet(() -> new Grade(data, List.of(), List.of()));
+    }
+
+    private Grade montar(long unidadeId, LocalDate data, Long soDoUsuario) {
         List<Faixa> funcionamento = faixas(catalogo.funcionamento(unidadeId, data));
         List<Coluna> colunas =
                 catalogo.barbeirosDoDia(unidadeId, data).stream()
+                        .filter(b -> soDoUsuario == null || b.usuarioId() == soDoUsuario)
                         .map((BarbeiroDoDia b) ->
                                 new Coluna(
                                         b.id(),

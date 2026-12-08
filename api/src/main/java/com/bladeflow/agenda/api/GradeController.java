@@ -2,6 +2,7 @@ package com.bladeflow.agenda.api;
 
 import com.bladeflow.agenda.aplicacao.GradeDoDia;
 import com.bladeflow.agenda.dominio.Horarios.Faixa;
+import com.bladeflow.compartilhado.seguranca.UsuarioAutenticado;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -40,7 +41,25 @@ class GradeController {
     GradeResposta grade(
             @RequestParam long unidadeId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data) {
-        GradeDoDia.Grade g = grade.executar(unidadeId, data);
+        return resposta(grade.executar(unidadeId, data));
+    }
+
+    @GetMapping("/v1/me/grade")
+    @Operation(
+            summary = "Moldura do meu dia (BARBEIRO)",
+            description =
+                    "A mesma moldura de /v1/agenda/grade, só com a coluna do barbeiro logado, na"
+                            + " unidade atual dele. Sem cadastro de barbeiro ativo, funcionamento e"
+                            + " barbeiros vêm vazios.")
+    @ApiResponse(responseCode = "200", description = "Moldura do dia do barbeiro")
+    @ApiResponse(responseCode = "403", description = "SEM_PERMISSAO")
+    GradeResposta minhaGrade(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data,
+            UsuarioAutenticado usuario) {
+        return resposta(grade.doBarbeiro(usuario.usuarioId(), data));
+    }
+
+    private static GradeResposta resposta(GradeDoDia.Grade g) {
         return new GradeResposta(
                 g.data(),
                 faixas(g.funcionamento()),

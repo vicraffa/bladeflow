@@ -197,6 +197,14 @@ public class CatalogoDaAgenda {
         return barbeiros.findByUsuarioId(usuarioId).map(Barbeiro::getId);
     }
 
+    /** Unidade atual do barbeiro do usuário, se ele tiver cadastro de barbeiro ativo. */
+    public Optional<Long> unidadeDoBarbeiroDoUsuario(long usuarioId) {
+        return barbeiros
+                .findByUsuarioId(usuarioId)
+                .filter(Barbeiro::isAtivo)
+                .map(Barbeiro::getUnidadeId);
+    }
+
     public Map<Long, String> nomesDosBarbeiros(Collection<Long> barbeiroIds) {
         List<Barbeiro> lista = barbeiros.findAllById(barbeiroIds);
         Map<Long, String> porUsuario =

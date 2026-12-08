@@ -3315,6 +3315,45 @@
         }
       }
     },
+    "/v1/me/grade" : {
+      "get" : {
+        "tags" : [ "Agenda" ],
+        "summary" : "Moldura do meu dia (BARBEIRO)",
+        "description" : "A mesma moldura de /v1/agenda/grade, só com a coluna do barbeiro logado, na unidade atual dele. Sem cadastro de barbeiro ativo, funcionamento e barbeiros vêm vazios.",
+        "operationId" : "minhaGrade",
+        "parameters" : [ {
+          "name" : "data",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Moldura do dia do barbeiro",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GradeResposta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "SEM_PERMISSAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/me/assinatura" : {
       "get" : {
         "tags" : [ "Assinatura" ],
@@ -5349,6 +5388,78 @@
           }
         }
       },
+      "BloqueioDaGrade" : {
+        "type" : "object",
+        "properties" : {
+          "inicio" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "fim" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "motivo" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ColunaDaGrade" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "expediente" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FaixaDaGrade"
+            }
+          },
+          "bloqueios" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BloqueioDaGrade"
+            }
+          }
+        }
+      },
+      "FaixaDaGrade" : {
+        "type" : "object",
+        "properties" : {
+          "inicio" : {
+            "type" : "string"
+          },
+          "fim" : {
+            "type" : "string"
+          }
+        }
+      },
+      "GradeResposta" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "funcionamento" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FaixaDaGrade"
+            }
+          },
+          "barbeiros" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ColunaDaGrade"
+            }
+          }
+        }
+      },
       "TermosResponse" : {
         "type" : "object",
         "properties" : {
@@ -5532,78 +5643,6 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/ForaDaLista"
-            }
-          }
-        }
-      },
-      "BloqueioDaGrade" : {
-        "type" : "object",
-        "properties" : {
-          "inicio" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
-          "fim" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
-          "motivo" : {
-            "type" : "string"
-          }
-        }
-      },
-      "ColunaDaGrade" : {
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "nome" : {
-            "type" : "string"
-          },
-          "expediente" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/FaixaDaGrade"
-            }
-          },
-          "bloqueios" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/BloqueioDaGrade"
-            }
-          }
-        }
-      },
-      "FaixaDaGrade" : {
-        "type" : "object",
-        "properties" : {
-          "inicio" : {
-            "type" : "string"
-          },
-          "fim" : {
-            "type" : "string"
-          }
-        }
-      },
-      "GradeResposta" : {
-        "type" : "object",
-        "properties" : {
-          "data" : {
-            "type" : "string",
-            "format" : "date"
-          },
-          "funcionamento" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/FaixaDaGrade"
-            }
-          },
-          "barbeiros" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/ColunaDaGrade"
             }
           }
         }
