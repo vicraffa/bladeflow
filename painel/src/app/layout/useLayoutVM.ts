@@ -73,6 +73,8 @@ export function useLayoutVM() {
     itens,
     titulo,
     unidades: listaDeUnidades,
+    /** Só a recepção filtra por unidade; o barbeiro vê a própria agenda. */
+    mostraUnidade: vePendencias,
     unidadeId: unidadeId ?? '',
     selecionarUnidade: (id: string) => {
       lembrarUnidade(id || null)

@@ -351,6 +351,8 @@ export interface PainelDeDetalheProps {
   /** Pagamento válido (ou "nada a cobrar"); sem ele, o bloco "Sem pagamento registrado". */
   pagamento?: { titulo: string; detalhe: string } | null
   historico: { texto: string; quando: string; riscado?: boolean }[]
+  /** Texto do "Sem pagamento registrado" (a Minha agenda do barbeiro não registra). */
+  ajudaSemPagamento?: string
   /** Sem as ações, os botões somem (estados finais e ações que chegam em outro PR). */
   aoConcluir?: () => void
   aoNaoCompareceu?: () => void
@@ -452,7 +454,9 @@ export function PainelDeDetalhe(p: PainelDeDetalheProps) {
                 <CreditCard className="size-4 text-muted-foreground" aria-hidden />
                 <div className="flex min-w-0 flex-1 flex-col">
                   <span className="text-sm font-medium">{t.semPagamento}</span>
-                  <span className="text-xs text-muted-foreground">{t.semPagamentoAjuda}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {p.ajudaSemPagamento ?? t.semPagamentoAjuda}
+                  </span>
                 </div>
                 {p.aoRegistrarPagamento && (
                   <Button variant="secondary" onClick={p.aoRegistrarPagamento}>

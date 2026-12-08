@@ -9,6 +9,7 @@ import { PaginaDeAssinaturas } from '@/features/assinaturas/paginas/PaginaDeAssi
 import { PaginaDaFicha } from '@/features/clientes/paginas/PaginaDaFicha'
 import { PaginaDeClientes } from '@/features/clientes/paginas/PaginaDeClientes'
 import { PaginaDePendencias } from '@/features/pendencias/paginas/PaginaDePendencias'
+import { PaginaDaMinhaAgenda } from '@/features/minha-agenda/paginas/PaginaDaMinhaAgenda'
 import { PaginaDePlanos } from '@/features/planos/paginas/PaginaDePlanos'
 import { PaginaDeLogin, PaginaDeRecuperacao } from '@/features/sessao/paginas'
 import type { Perfil } from '@/features/sessao/model/perfis'
@@ -47,7 +48,7 @@ const rotasDoPainel: RouteObject[] = [
   rota('cadastros/barbeiros', 'Cadastros', ADMIN, <PaginaDeBarbeiros />),
   rota('cadastros/barbeiros/:id', 'Cadastros', ADMIN, <PaginaDoBarbeiro />),
   rota('equipe', 'Equipe', ADMIN),
-  rota('minha-agenda', 'Minha agenda', BARBEIRO),
+  rota('minha-agenda', 'Minha agenda', BARBEIRO, <PaginaDaMinhaAgenda />),
   rota('meu-faturamento', 'Meu faturamento', BARBEIRO),
   rota('conta', 'Conta', TODOS),
 ]

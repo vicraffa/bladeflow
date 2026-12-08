@@ -1,5 +1,6 @@
 // Agenda no celular (tela 03): um barbeiro por vez (chips), lista do dia com a linha da hora
-// atual, intervalos livres, fora da jornada e o botão flutuante "Novo".
+// atual, intervalos livres, fora da jornada e o botão flutuante "Novo". Na Minha agenda do barbeiro
+// (só leitura) vai sem chips, sem "Agendar" e sem botões flutuantes.
 import { ChevronLeft, ChevronRight, Clock, Plus, Zap } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -43,28 +44,30 @@ export function ListaDoDia(props: ListaDoDiaProps) {
         </Button>
       </div>
 
-      <div role="tablist" aria-label={textos.barbeiros} className="flex gap-2 overflow-x-auto">
-        {props.barbeiros.map((b) => {
-          const ativo = b.id === props.barbeiroSelecionado
-          return (
-            <button
-              key={b.id}
-              type="button"
-              role="tab"
-              aria-selected={ativo}
-              onClick={() => props.aoEscolherBarbeiro(b.id)}
-              className={cn(
-                'h-9 shrink-0 cursor-pointer rounded-full border px-4 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                ativo
-                  ? 'border-foreground bg-foreground text-background'
-                  : 'border-border text-muted-foreground',
-              )}
-            >
-              {b.nome}
-            </button>
-          )
-        })}
-      </div>
+      {props.barbeiros.length > 0 && (
+        <div role="tablist" aria-label={textos.barbeiros} className="flex gap-2 overflow-x-auto">
+          {props.barbeiros.map((b) => {
+            const ativo = b.id === props.barbeiroSelecionado
+            return (
+              <button
+                key={b.id}
+                type="button"
+                role="tab"
+                aria-selected={ativo}
+                onClick={() => props.aoEscolherBarbeiro(b.id)}
+                className={cn(
+                  'h-9 shrink-0 cursor-pointer rounded-full border px-4 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                  ativo
+                    ? 'border-foreground bg-foreground text-background'
+                    : 'border-border text-muted-foreground',
+                )}
+              >
+                {b.nome}
+              </button>
+            )
+          })}
+        </div>
+      )}
 
       <ul className="flex flex-col gap-2">
         {props.itens.map((item, i) => {
@@ -100,13 +103,15 @@ export function ListaDoDia(props: ListaDoDiaProps) {
                     <Clock className="size-4" aria-hidden />
                     {textos.livre} · {item.faixa.inicio}–{item.faixa.fim}
                   </span>
-                  <Button
-                    variant="link"
-                    size="sm"
-                    onClick={() => props.aoAgendar?.(item.faixa.inicio)}
-                  >
-                    {textos.agendar}
-                  </Button>
+                  {props.aoAgendar && (
+                    <Button
+                      variant="link"
+                      size="sm"
+                      onClick={() => props.aoAgendar?.(item.faixa.inicio)}
+                    >
+                      {textos.agendar}
+                    </Button>
+                  )}
                 </li>
               )
             case 'fora-da-jornada':
@@ -143,10 +148,12 @@ export function ListaDoDia(props: ListaDoDiaProps) {
             {textos.encaixe}
           </Button>
         )}
-        <Button className="h-11 rounded-lg shadow-flutuante" onClick={props.aoNovo}>
-          <Plus aria-hidden />
-          {textos.novo}
-        </Button>
+        {props.aoNovo && (
+          <Button className="h-11 rounded-lg shadow-flutuante" onClick={props.aoNovo}>
+            <Plus aria-hidden />
+            {textos.novo}
+          </Button>
+        )}
       </div>
     </div>
   )

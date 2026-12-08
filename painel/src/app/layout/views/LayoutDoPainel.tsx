@@ -154,7 +154,7 @@ export function LayoutDoPainel({ vm, children }: { vm: LayoutVM; children: React
             <Menu className="size-5" aria-hidden />
           </Button>
           <h1 className="min-w-0 flex-1 truncate text-xl font-semibold">{vm.titulo}</h1>
-          <SeletorDeUnidade vm={vm} className="w-36 sm:w-52" />
+          {vm.mostraUnidade && <SeletorDeUnidade vm={vm} className="w-36 sm:w-52" />}
         </header>
         <main className="min-w-0 flex-1 p-4 lg:p-6">{children}</main>
       </div>
