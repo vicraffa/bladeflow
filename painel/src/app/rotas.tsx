@@ -10,6 +10,7 @@ import { PaginaDaFicha } from '@/features/clientes/paginas/PaginaDaFicha'
 import { PaginaDeClientes } from '@/features/clientes/paginas/PaginaDeClientes'
 import { PaginaDePendencias } from '@/features/pendencias/paginas/PaginaDePendencias'
 import { PaginaDaMinhaAgenda } from '@/features/minha-agenda/paginas/PaginaDaMinhaAgenda'
+import { IrParaOCaixa, PaginaDeRelatorios } from '@/features/relatorios/paginas/PaginaDeRelatorios'
 import { PaginaDePlanos } from '@/features/planos/paginas/PaginaDePlanos'
 import { PaginaDeLogin, PaginaDeRecuperacao } from '@/features/sessao/paginas'
 import type { Perfil } from '@/features/sessao/model/perfis'
@@ -38,9 +39,10 @@ const rotasDoPainel: RouteObject[] = [
   rota('clientes', 'Clientes', RECEPCAO, <PaginaDeClientes />),
   rota('clientes/:id', 'Clientes', RECEPCAO, <PaginaDaFicha />),
   rota('assinaturas', 'Assinaturas', RECEPCAO, <PaginaDeAssinaturas />),
-  rota('relatorios/caixa', 'Relatórios', RECEPCAO),
-  rota('relatorios/producao', 'Relatórios', ADMIN),
-  rota('relatorios/assinaturas', 'Relatórios', ADMIN),
+  { path: 'relatorios', element: <IrParaOCaixa /> },
+  rota('relatorios/caixa', 'Relatórios', RECEPCAO, <PaginaDeRelatorios visao="caixa" />),
+  rota('relatorios/producao', 'Relatórios', ADMIN, <PaginaDeRelatorios visao="producao" />),
+  rota('relatorios/assinaturas', 'Relatórios', ADMIN, <PaginaDeRelatorios visao="assinaturas" />),
   rota('planos', 'Planos', ADMIN, <PaginaDePlanos />),
   { path: 'cadastros', element: <Navigate to="/cadastros/unidades" replace /> },
   rota('cadastros/unidades', 'Cadastros', ADMIN, <PaginaDeUnidades />),

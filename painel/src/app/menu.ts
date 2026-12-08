@@ -50,7 +50,7 @@ export const itensDoMenu: readonly ItemDeMenu[] = [
   },
   {
     rotulo: 'Relatórios',
-    caminho: '/relatorios/caixa',
+    caminho: '/relatorios',
     icone: ChartColumn,
     perfis: RECEPCAO,
     secao: 'principal',
