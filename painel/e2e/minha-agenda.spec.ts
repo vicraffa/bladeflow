@@ -1,8 +1,8 @@
 // E2E da Minha agenda (rodada 4): o barbeiro vê só o próprio dia, com atendimento, bloqueio e
 // livres, e abre o detalhe só leitura, sem telefone e sem ações. Preparo pela API como ADMIN.
 import { expect, test } from '@playwright/test'
-import { agoraEmSaoPaulo, api } from './apoio'
-import { SESSAO, usuarios } from './ambiente'
+import { agoraEmSaoPaulo, api, barbeiroDaSessao } from './apoio'
+import { SESSAO } from './ambiente'
 
 test.describe.configure({ mode: 'serial' })
 
@@ -36,13 +36,7 @@ test.describe('preparo', () => {
         precoReferencia: '40.00',
       })
     ).id
-    const barbeiro = (
-      await api<{ id: number }>(page, 'POST', '/v1/barbeiros', {
-        nome: usuarios.barbeiro.nome,
-        telefone: usuarios.barbeiro.telefone,
-        unidadeId: unidade,
-      })
-    ).id
+    const barbeiro = await barbeiroDaSessao(page, unidade)
     await api(page, 'PUT', `/v1/barbeiros/${barbeiro}/servicos`, [
       { servicoId: servico, preco: '40.00' },
     ])
