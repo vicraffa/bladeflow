@@ -9,6 +9,7 @@ import { PaginaDeAssinaturas } from '@/features/assinaturas/paginas/PaginaDeAssi
 import { PaginaDaFicha } from '@/features/clientes/paginas/PaginaDaFicha'
 import { PaginaDeClientes } from '@/features/clientes/paginas/PaginaDeClientes'
 import { PaginaDePendencias } from '@/features/pendencias/paginas/PaginaDePendencias'
+import { PaginaDePlanos } from '@/features/planos/paginas/PaginaDePlanos'
 import { PaginaDeLogin, PaginaDeRecuperacao } from '@/features/sessao/paginas'
 import type { Perfil } from '@/features/sessao/model/perfis'
 import { LayoutProtegido, SoPara, TelaInicial } from './layout/Layout'
@@ -39,7 +40,7 @@ const rotasDoPainel: RouteObject[] = [
   rota('relatorios/caixa', 'Relatórios', RECEPCAO),
   rota('relatorios/producao', 'Relatórios', ADMIN),
   rota('relatorios/assinaturas', 'Relatórios', ADMIN),
-  rota('planos', 'Planos', ADMIN),
+  rota('planos', 'Planos', ADMIN, <PaginaDePlanos />),
   { path: 'cadastros', element: <Navigate to="/cadastros/unidades" replace /> },
   rota('cadastros/unidades', 'Cadastros', ADMIN, <PaginaDeUnidades />),
   rota('cadastros/servicos', 'Cadastros', ADMIN, <PaginaDeServicos />),
