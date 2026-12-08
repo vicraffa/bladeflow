@@ -23,8 +23,10 @@ import org.springframework.security.oauth2.jwt.JwtIssuerValidator;
 import org.springframework.security.oauth2.jwt.JwtTimestampValidator;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.session.NullAuthenticatedSessionStrategy;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.security.web.util.matcher.RequestMatcher;
@@ -35,7 +37,8 @@ import tools.jackson.databind.json.JsonMapper;
  *
  * <ul>
  *   <li>Token de acesso JWT EdDSA, validado como resource server, vindo do cabeçalho Bearer (app)
- *       ou do cookie {@code bf_acesso} (painel).
+ *       ou do cookie {@code bf_acesso} (painel), que um filtro põe no cabeçalho depois do CSRF
+ *       (ADR-0029).
  *   <li>CSRF só para requisições que mudam estado e se apoiam em cookie (painel); o app, com
  *       Bearer, não usa CSRF.
  *   <li>Sem sessão HTTP; perfis do token viram {@code ROLE_*} para o {@code @PreAuthorize}.
@@ -69,7 +72,13 @@ class SegurancaConfig {
                 .csrf(csrf ->
                         csrf.csrfTokenRepository(repositorioCsrf)
                                 .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
-                                .requireCsrfProtectionMatcher(precisaDeCsrf()))
+                                .requireCsrfProtectionMatcher(precisaDeCsrf())
+                                // Sem sessão HTTP: não troca nem apaga o XSRF-TOKEN a cada
+                                // requisição autenticada (ADR-0029).
+                                .sessionAuthenticationStrategy(
+                                        new NullAuthenticatedSessionStrategy()))
+                .addFilterBefore(
+                        new CookieDeAcessoComoBearer(), BearerTokenAuthenticationFilter.class)
                 .exceptionHandling(erros ->
                         erros.authenticationEntryPoint(respostas).accessDeniedHandler(respostas))
                 .oauth2ResourceServer(rs ->

@@ -22,10 +22,6 @@ test('login e logout', async ({ page, context }) => {
 })
 
 test('o acesso vence e a renovação acontece sem a pessoa perceber', async ({ page, context }) => {
-  test.fail(
-    true,
-    'Bug da API: as respostas autenticadas apagam o XSRF-TOKEN, e a renovação (que exige o cabeçalho) responde 403.',
-  )
   await entrar(page)
   // Simula o fim dos 15 minutos do cookie de acesso.
   await context.clearCookies({ name: 'bf_acesso' })
@@ -46,7 +42,6 @@ test.describe('CSRF', () => {
     page,
     context,
   }) => {
-    test.fail(true, 'Bug da API: respostas autenticadas apagam o XSRF-TOKEN (Set-Cookie vencido).')
     await page.goto('/agenda')
     await expect(page.getByRole('heading', { name: 'Agenda' })).toBeVisible()
     expect((await context.cookies()).some((c) => c.name === 'XSRF-TOKEN' && c.value !== '')).toBe(
@@ -55,7 +50,6 @@ test.describe('CSRF', () => {
   })
 
   test('POST sem X-XSRF-TOKEN é recusado; com o cabeçalho passa', async ({ page, context }) => {
-    test.fail(true, 'Bug da API: POST com cookie de sessão e sem X-XSRF-TOKEN é aceito (201).')
     await page.goto('/agenda')
     const corpo = { nome: 'Serviço CSRF', duracaoMinutos: 15, precoReferencia: '10.00' }
     const sem = await page.request.post('/v1/servicos', { data: corpo })
