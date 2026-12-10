@@ -36,6 +36,7 @@ Cada ADR registra uma decisão técnica: o contexto, o que foi decidido, as alte
 | [0027](0027-lista-e-ficha-do-cliente.md) | Lista e ficha do cliente: leitura no `relatorio`, histórico na `agenda`, ciclos e pagamento no `assinatura` | Aceito |
 | [0028](0028-relatorios-e-csv.md) | Relatórios de caixa, produção e assinaturas, com CSV gerado pela API | Aceito |
 | [0029](0029-csrf-do-painel.md) | CSRF do painel: o cookie de acesso vira Bearer depois do filtro de CSRF (substitui em parte o 0015) | Aceito |
+| [0030](0030-equipe.md) | Equipe: perfis por SQL condicional e trava dos ADMIN | Aceito |
 
 ## Modelo
 

@@ -32,7 +32,7 @@ Cada arquivo é uma decisão. Todas foram decididas entre 28 e 29/11/2026; novas
 | P24 | Plano de virada | Não | Decidido |
 | P25 | Critérios de aceite | Não | Decidido |
 | P26 | Campos e tabelas novos do modelo | Sim | Decidido |
-| P27 | Permissões do painel: relatórios da atendente e equipe | Não | Decidido |
+| P27 | Permissões do painel: relatórios da atendente e equipe (detalhes da Equipe em 08/12) | Não | Decidido |
 | P28 | Motivo obrigatório na correção de pagamento e autor na auditoria | Sim | Decidido |
 | P29 | Pagamento na contratação e na renovação; limite de renovação antecipada | Não | Decidido |
 | P30 | Campos e restrições definidos ao escrever o esquema (V2) | Sim | Decidido |

@@ -10,6 +10,85 @@
     "description" : "Generated server url"
   } ],
   "paths" : {
+    "/v1/usuarios/{id}/perfis" : {
+      "put" : {
+        "tags" : [ "Equipe" ],
+        "summary" : "Marcar ADMIN e ATENDENTE (ADMIN)",
+        "description" : "BARBEIRO e CLIENTE não mudam aqui. Se mudar algo, as sessões da pessoa são encerradas.",
+        "operationId" : "perfis",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PerfisRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "VALIDACAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "ULTIMO_ADMIN",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "PROPRIO_ACESSO, SEM_PERFIL_DA_EQUIPE",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Sucesso",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UsuarioDaEquipe"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/unidades/{id}" : {
       "get" : {
         "tags" : [ "Cadastro" ],
@@ -583,11 +662,187 @@
         }
       }
     },
+    "/v1/usuarios" : {
+      "get" : {
+        "tags" : [ "Equipe" ],
+        "summary" : "Usuários da equipe (ADMIN): ativos primeiro, por nome",
+        "operationId" : "listar",
+        "responses" : {
+          "403" : {
+            "description" : "SEM_PERMISSAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Sucesso",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/UsuarioDaEquipe"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Equipe" ],
+        "summary" : "Criar usuário da equipe (ADMIN)",
+        "description" : "Sem senha: o primeiro acesso é pela recuperação de senha. Se o telefone já tem conta fora da equipe (cliente), ela ganha os perfis.",
+        "operationId" : "criar",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NovoUsuarioRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "VALIDACAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "JA_NA_EQUIPE, CONTA_DESATIVADA",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UsuarioDaEquipe"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/usuarios/{id}/reativacao" : {
+      "post" : {
+        "tags" : [ "Equipe" ],
+        "summary" : "Reativar (ADMIN)",
+        "operationId" : "reativar",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Sucesso",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UsuarioDaEquipe"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/usuarios/{id}/desativacao" : {
+      "post" : {
+        "tags" : [ "Equipe" ],
+        "summary" : "Desativar (ADMIN): a pessoa não entra mais e as sessões terminam",
+        "operationId" : "desativar",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "NAO_ENCONTRADO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "ULTIMO_ADMIN",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "PROPRIO_ACESSO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Sucesso",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UsuarioDaEquipe"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/unidades" : {
       "get" : {
         "tags" : [ "Cadastro" ],
         "summary" : "Listar unidades (inativas só para o ADMIN, com incluirInativos)",
-        "operationId" : "listar",
+        "operationId" : "listar_1",
         "parameters" : [ {
           "name" : "incluirInativos",
           "in" : "query",
@@ -616,7 +871,7 @@
       "post" : {
         "tags" : [ "Cadastro" ],
         "summary" : "Criar unidade (ADMIN)",
-        "operationId" : "criar",
+        "operationId" : "criar_1",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -665,7 +920,7 @@
       "post" : {
         "tags" : [ "Cadastro" ],
         "summary" : "Reativar unidade (ADMIN); repetir não tem efeito",
-        "operationId" : "reativar",
+        "operationId" : "reativar_1",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -731,7 +986,7 @@
       "get" : {
         "tags" : [ "Cadastro" ],
         "summary" : "Listar serviços (inativos só para o ADMIN, com incluirInativos)",
-        "operationId" : "listar_1",
+        "operationId" : "listar_2",
         "parameters" : [ {
           "name" : "incluirInativos",
           "in" : "query",
@@ -760,7 +1015,7 @@
       "post" : {
         "tags" : [ "Cadastro" ],
         "summary" : "Criar serviço (ADMIN)",
-        "operationId" : "criar_1",
+        "operationId" : "criar_2",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -809,7 +1064,7 @@
       "post" : {
         "tags" : [ "Cadastro" ],
         "summary" : "Reativar serviço (ADMIN); repetir não tem efeito",
-        "operationId" : "reativar_1",
+        "operationId" : "reativar_2",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -865,7 +1120,7 @@
       "get" : {
         "tags" : [ "Assinatura" ],
         "summary" : "Planos (inativos só para o ADMIN, com incluirInativos)",
-        "operationId" : "listar_2",
+        "operationId" : "listar_3",
         "parameters" : [ {
           "name" : "incluirInativos",
           "in" : "query",
@@ -894,7 +1149,7 @@
       "post" : {
         "tags" : [ "Assinatura" ],
         "summary" : "Criar plano (ADMIN)",
-        "operationId" : "criar_2",
+        "operationId" : "criar_3",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -953,7 +1208,7 @@
       "post" : {
         "tags" : [ "Assinatura" ],
         "summary" : "Reativar plano (ADMIN)",
-        "operationId" : "reativar_2",
+        "operationId" : "reativar_3",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -1247,7 +1502,7 @@
       "get" : {
         "tags" : [ "Cadastro" ],
         "summary" : "Barbeiros com serviços e preços (inativos só para o ADMIN)",
-        "operationId" : "listar_3",
+        "operationId" : "listar_4",
         "parameters" : [ {
           "name" : "unidadeId",
           "in" : "query",
@@ -1285,7 +1540,7 @@
         "tags" : [ "Cadastro" ],
         "summary" : "Criar barbeiro (ADMIN)",
         "description" : "Telefone com conta: a conta ganha o perfil BARBEIRO (contaExistente). Sem conta: nasce uma sem senha, com primeiro acesso pela recuperação.",
-        "operationId" : "criar_3",
+        "operationId" : "criar_4",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1334,7 +1589,7 @@
       "post" : {
         "tags" : [ "Cadastro" ],
         "summary" : "Reativar barbeiro (ADMIN); repetir não tem efeito",
-        "operationId" : "reativar_3",
+        "operationId" : "reativar_4",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -2309,7 +2564,7 @@
         "tags" : [ "Agenda" ],
         "summary" : "Criar agendamento avulso",
         "description" : "App (CLIENTE): o cliente é sempre o da conta. Painel (ATENDENTE, ADMIN): informe clienteId. Sem barbeiroId = qualquer um. A origem vem do canal do token. Encaixe (painel): encaixe=true, barbeiroId e, fora da jornada ou em bloqueio, confirmoEncaixe=true.",
-        "operationId" : "criar_4",
+        "operationId" : "criar_5",
         "parameters" : [ {
           "name" : "Idempotency-Key",
           "in" : "header",
@@ -4400,6 +4655,48 @@
   },
   "components" : {
     "schemas" : {
+      "PerfisRequest" : {
+        "type" : "object",
+        "properties" : {
+          "perfis" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "ADMIN", "ATENDENTE", "BARBEIRO", "CLIENTE" ]
+            },
+            "uniqueItems" : true
+          }
+        }
+      },
+      "UsuarioDaEquipe" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "telefone" : {
+            "type" : "string"
+          },
+          "perfis" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "ADMIN", "ATENDENTE", "BARBEIRO", "CLIENTE" ]
+            }
+          },
+          "situacao" : {
+            "type" : "string",
+            "enum" : [ "ATIVO", "AGUARDANDO_PRIMEIRO_ACESSO", "DESATIVADO" ]
+          },
+          "voce" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "UnidadeRequest" : {
         "type" : "object",
         "properties" : {
@@ -4705,6 +5002,25 @@
           },
           "motivoDesconto" : {
             "type" : "string"
+          }
+        }
+      },
+      "NovoUsuarioRequest" : {
+        "type" : "object",
+        "properties" : {
+          "nome" : {
+            "type" : "string"
+          },
+          "telefone" : {
+            "type" : "string"
+          },
+          "perfis" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "ADMIN", "ATENDENTE", "BARBEIRO", "CLIENTE" ]
+            },
+            "uniqueItems" : true
           }
         }
       },

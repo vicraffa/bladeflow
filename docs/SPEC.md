@@ -1,9 +1,10 @@
 # Spec do MVP: Sistema de gestão e agendamento para barbearia
 
-Versão: 1.30
-Data: 07/12/2026
+Versão: 1.31
+Data: 08/12/2026
 
 Histórico:
+- 1.31: detalhes da Equipe (P27, ADR-0030): a Equipe marca ADMIN e ATENDENTE (BARBEIRO só pelo cadastro de barbeiro); reativação; sempre resta um ADMIN ativo; o ADMIN não desativa a si nem tira o próprio ADMIN; mudança de perfil encerra as sessões da pessoa; para tirar alguém da equipe, desativa-se a conta; telefone de cliente ganha os perfis.
 - 1.30: detalhes dos relatórios (P16, ADR-0028): produção conta só atendimentos concluídos, com a assinatura pelo preço gravado na reserva e o avulso já com o desconto; período de até 366 dias em datas de São Paulo; créditos usados (concluídos) e reservados (agendados) por serviço contra o total dos ciclos em vigor; CSV gerado pela API.
 - 1.29: rotas da rodada 3 do painel: lista de clientes com assinatura, último atendimento, próximo agendamento e filtro; ficha, correção de nome e observações, histórico do cliente e histórico de ciclos com o pagamento (ADR-0027). Sem regra nova.
 - 1.28: rotas das pendências para o painel: lista "não atualizado" paginada e contagem das três abas (o contador do menu é a soma). Sem regra nova.
@@ -56,7 +57,7 @@ Não existe gestor por unidade.
 ### 3.1 Painel de gestão (web, responsivo)
 
 - Login com perfis (ADMIN, ATENDENTE, BARBEIRO), com perfis N:N por usuário
-- Equipe (somente ADMIN): criar usuário da equipe (nome e telefone; primeiro acesso pela recuperação de senha), marcar perfis e desativar (revoga as sessões). O usuário do barbeiro nasce no cadastro de barbeiro (P27)
+- Equipe (somente ADMIN): criar usuário da equipe (nome e telefone; primeiro acesso pela recuperação de senha), marcar os perfis ADMIN e ATENDENTE (a mudança encerra as sessões da pessoa), desativar (revoga as sessões) e reativar. Sempre resta um ADMIN ativo, e o ADMIN não desativa a si nem tira o próprio ADMIN. O usuário do barbeiro nasce no cadastro de barbeiro e o perfil BARBEIRO só muda lá (P27)
 - Cadastro de unidades (nome, endereço, telefone, antecedência de cancelamento em horas)
 - Cadastro de barbeiros e dos serviços que cada um faz, com preço por barbeiro. O telefone de uma conta existente (ex.: o dono, que também corta) reaproveita a conta, que ganha o perfil Barbeiro; sem conta, o barbeiro faz o primeiro acesso pela recuperação de senha (P33)
 - Catálogo de serviços (nome, duração, preço de referência)
@@ -277,7 +278,7 @@ Restrições:
 - `GET|POST|PUT /v1/planos` (escrita ADMIN), `POST /v1/planos/{id}/inativacao|reativacao`
 - `POST /v1/assinaturas`, `POST /v1/assinaturas/{id}/renovacao`, `POST /v1/assinaturas/{id}/cancelamento` (ADMIN), `DELETE /v1/assinaturas/{id}/cancelamento` (desfazer, ADMIN); `GET /v1/assinaturas?filtro=ATIVAS|VENCENDO`, `GET /v1/assinaturas/{id}`, `GET /v1/assinaturas/{id}/ciclos` (com o pagamento de cada ciclo), `GET /v1/clientes/{id}/assinatura` (recepção, P37)
 - `GET /v1/relatorios/caixa`, `GET /v1/relatorios/producao`, `GET /v1/relatorios/assinaturas`, com `?de=&ate=&unidadeId=` (período de até 366 dias), e as mesmas com `.csv` (a atendente só acessa o caixa e o barbeiro só a produção dele, P27; ADR-0028)
-- `GET|POST /v1/usuarios`, `PUT /v1/usuarios/{id}/perfis`, `POST /v1/usuarios/{id}/desativacao` (Equipe, ADMIN)
+- `GET|POST /v1/usuarios`, `PUT /v1/usuarios/{id}/perfis`, `POST /v1/usuarios/{id}/desativacao`, `POST /v1/usuarios/{id}/reativacao` (Equipe, ADMIN; ADR-0030)
 - `GET /v1/config/versao-minima`
 - Página web pública de pedido de exclusão de conta (grava em `pedido_exclusao`)
 

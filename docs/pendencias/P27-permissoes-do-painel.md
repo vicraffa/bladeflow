@@ -25,3 +25,14 @@ Proposta aceita.
    - toda alteração gera registro em `auditoria`.
 
 Refletido na SPEC 2, 3.1 e 6.1 (v1.14).
+
+## Detalhes da implementação (08/12/2026)
+Aprovados com as recomendações do plano da tela Equipe (SPEC 1.31, ADR-0030):
+- A Equipe marca só ADMIN e ATENDENTE. O BARBEIRO aparece, mas nasce e sai no cadastro de barbeiro.
+- Há reativação (`POST /v1/usuarios/{id}/reativacao`).
+- Sempre resta ao menos um ADMIN ativo (409 `ULTIMO_ADMIN`), e o ADMIN não desativa a própria conta nem tira o próprio ADMIN (422 `PROPRIO_ACESSO`).
+- Mudar os perfis encerra as sessões da pessoa: o token de acesso carrega os perfis.
+- A conta não fica sem perfil da equipe (422 `SEM_PERFIL_DA_EQUIPE`); para tirar alguém, desativa-se a conta.
+- Situação na lista: Ativo, Aguardando primeiro acesso (sem senha) ou Desativado.
+- O telefone de uma conta de cliente ganha os perfis (P33); de alguém da equipe, 409 `JA_NA_EQUIPE`.
+- Auditoria só com perfis e ativação, sem nome nem telefone.
