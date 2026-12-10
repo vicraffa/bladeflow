@@ -53,7 +53,17 @@ class FichaDoClienteIT {
         assinatura = new AssinaturaDoCenario(cenario);
         atendente = cenario.equipe("ATENDENTE");
         recepcao = cenario.painel("ATENDENTE");
-        marca = "Fx" + UUID.randomUUID().toString().replaceAll("[^a-f]", "").substring(0, 6);
+        // Seis letras derivadas do UUID: filtrar só a-f às vezes deixava menos de seis.
+        marca =
+                "Fx"
+                        + UUID.randomUUID()
+                                .toString()
+                                .replace("-", "")
+                                .chars()
+                                .limit(6)
+                                .mapToObj(
+                                        c -> String.valueOf((char) ('a' + Character.digit(c, 16))))
+                                .collect(java.util.stream.Collectors.joining());
     }
 
     @Test
