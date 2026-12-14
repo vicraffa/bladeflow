@@ -11,6 +11,7 @@ import { PaginaDeClientes } from '@/features/clientes/paginas/PaginaDeClientes'
 import { PaginaDePendencias } from '@/features/pendencias/paginas/PaginaDePendencias'
 import { PaginaDaMinhaAgenda } from '@/features/minha-agenda/paginas/PaginaDaMinhaAgenda'
 import { IrParaOCaixa, PaginaDeRelatorios } from '@/features/relatorios/paginas/PaginaDeRelatorios'
+import { PaginaDaConta } from '@/features/conta/paginas/PaginaDaConta'
 import { PaginaDaEquipe } from '@/features/equipe/paginas/PaginaDaEquipe'
 import { PaginaDoMeuFaturamento } from '@/features/meu-faturamento/paginas/PaginaDoMeuFaturamento'
 import { PaginaDePlanos } from '@/features/planos/paginas/PaginaDePlanos'
@@ -59,7 +60,7 @@ const rotasDoPainel: RouteObject[] = [
   rota('equipe', 'Equipe', ADMIN, <PaginaDaEquipe />, { semUnidade: true }),
   rota('minha-agenda', 'Minha agenda', BARBEIRO, <PaginaDaMinhaAgenda />),
   rota('meu-faturamento', 'Meu faturamento', BARBEIRO, <PaginaDoMeuFaturamento />),
-  rota('conta', 'Conta', TODOS),
+  rota('conta', 'Conta', TODOS, <PaginaDaConta />, { semUnidade: true }),
 ]
 
 export function criarRotas(extras: RouteObject[] = []): RouteObject[] {

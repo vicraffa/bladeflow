@@ -28,7 +28,7 @@ Mapa de telas, rotas e menus do painel web (`painel/`). Regras de negócio na [S
 | `/equipe` | Usuários, perfis e desativação (P27) | ✓ | — | — |
 | `/minha-agenda` | Agenda do dia do barbeiro, só leitura, sem telefone de cliente | — | — | ✓ |
 | `/meu-faturamento` | Produção filtrada no barbeiro | — | — | ✓ |
-| `/conta` | Trocar senha, sair | ✓ | ✓ | ✓ |
+| `/conta` | Dados só leitura, trocar senha (encerra as outras sessões, P40) e sair | ✓ | ✓ | ✓ |
 
 Tela inicial após o login: `/agenda` (ADMIN, ATENDENTE) ou `/minha-agenda` (só BARBEIRO).
 
