@@ -11,6 +11,7 @@ import { PaginaDeClientes } from '@/features/clientes/paginas/PaginaDeClientes'
 import { PaginaDePendencias } from '@/features/pendencias/paginas/PaginaDePendencias'
 import { PaginaDaMinhaAgenda } from '@/features/minha-agenda/paginas/PaginaDaMinhaAgenda'
 import { IrParaOCaixa, PaginaDeRelatorios } from '@/features/relatorios/paginas/PaginaDeRelatorios'
+import { PaginaDaEquipe } from '@/features/equipe/paginas/PaginaDaEquipe'
 import { PaginaDoMeuFaturamento } from '@/features/meu-faturamento/paginas/PaginaDoMeuFaturamento'
 import { PaginaDePlanos } from '@/features/planos/paginas/PaginaDePlanos'
 import { PaginaDeLogin, PaginaDeRecuperacao } from '@/features/sessao/paginas'
@@ -28,8 +29,13 @@ function rota(
   titulo: string,
   perfis: readonly Perfil[],
   elemento: React.ReactNode = <EmBreve />,
+  { semUnidade = false }: { semUnidade?: boolean } = {},
 ): RouteObject {
-  return { path, handle: { titulo }, element: <SoPara perfis={perfis}>{elemento}</SoPara> }
+  return {
+    path,
+    handle: { titulo, semUnidade },
+    element: <SoPara perfis={perfis}>{elemento}</SoPara>,
+  }
 }
 
 const rotasDoPainel: RouteObject[] = [
@@ -50,7 +56,7 @@ const rotasDoPainel: RouteObject[] = [
   rota('cadastros/servicos', 'Cadastros', ADMIN, <PaginaDeServicos />),
   rota('cadastros/barbeiros', 'Cadastros', ADMIN, <PaginaDeBarbeiros />),
   rota('cadastros/barbeiros/:id', 'Cadastros', ADMIN, <PaginaDoBarbeiro />),
-  rota('equipe', 'Equipe', ADMIN),
+  rota('equipe', 'Equipe', ADMIN, <PaginaDaEquipe />, { semUnidade: true }),
   rota('minha-agenda', 'Minha agenda', BARBEIRO, <PaginaDaMinhaAgenda />),
   rota('meu-faturamento', 'Meu faturamento', BARBEIRO, <PaginaDoMeuFaturamento />),
   rota('conta', 'Conta', TODOS),

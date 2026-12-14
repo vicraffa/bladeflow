@@ -12,6 +12,8 @@ export const PARAMETRO_UNIDADE = 'unidade'
 
 interface HandleComTitulo {
   titulo?: string
+  /** Tela que não depende da unidade (ex.: Equipe): sem o seletor no topo. */
+  semUnidade?: boolean
 }
 
 export function useLayoutVM() {
@@ -58,6 +60,8 @@ export function useLayoutVM() {
     }
   }, [unidadeId, unidades.data, listaDeUnidades, setParametros])
 
+  const semUnidade = matches.some((m) => (m.handle as HandleComTitulo | undefined)?.semUnidade)
+
   const titulo =
     [...matches]
       .reverse()
@@ -73,8 +77,8 @@ export function useLayoutVM() {
     itens,
     titulo,
     unidades: listaDeUnidades,
-    /** Só a recepção filtra por unidade; o barbeiro vê a própria agenda. */
-    mostraUnidade: vePendencias,
+    /** Só a recepção filtra por unidade; o barbeiro vê a própria agenda; a Equipe não tem unidade. */
+    mostraUnidade: vePendencias && !semUnidade,
     unidadeId: unidadeId ?? '',
     selecionarUnidade: (id: string) => {
       lembrarUnidade(id || null)
