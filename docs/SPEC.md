@@ -1,9 +1,10 @@
 # Spec do MVP: Sistema de gestão e agendamento para barbearia
 
-Versão: 1.31
-Data: 08/12/2026
+Versão: 1.32
+Data: 14/12/2026
 
 Histórico:
+- 1.32: decidida P40 (troca de senha de quem está logado, no app e no painel: confere a senha atual, encerra as outras sessões e mantém a atual; 5 senhas atuais erradas em 15 min bloqueiam a troca, com contador por usuário separado do login; senha nova igual à atual é aceita; `GET /v1/me` traz o telefone; auditoria `SENHA_TROCADA`).
 - 1.31: detalhes da Equipe (P27, ADR-0030): a Equipe marca ADMIN e ATENDENTE (BARBEIRO só pelo cadastro de barbeiro); reativação; sempre resta um ADMIN ativo; o ADMIN não desativa a si nem tira o próprio ADMIN; mudança de perfil encerra as sessões da pessoa; para tirar alguém da equipe, desativa-se a conta; telefone de cliente ganha os perfis.
 - 1.30: detalhes dos relatórios (P16, ADR-0028): produção conta só atendimentos concluídos, com a assinatura pelo preço gravado na reserva e o avulso já com o desconto; período de até 366 dias em datas de São Paulo; créditos usados (concluídos) e reservados (agendados) por serviço contra o total dos ciclos em vigor; CSV gerado pela API.
 - 1.29: rotas da rodada 3 do painel: lista de clientes com assinatura, último atendimento, próximo agendamento e filtro; ficha, correção de nome e observações, histórico do cliente e histórico de ciclos com o pagamento (ADR-0027). Sem regra nova.
@@ -79,6 +80,7 @@ Não existe gestor por unidade.
 
 - Cadastro com telefone e senha, com verificação por código SMS e aceite da versão atual dos termos. A resposta é sempre a mesma; se o número já tem conta, o SMS orienta a usar "Esqueci minha senha" (P32). Sem o código confirmado, o cadastro expira em 1 hora
 - Recuperação de senha por código SMS, também pelo painel. Cliente cadastrado pela recepção acessa o app usando esse fluxo no telefone já registrado. Definir a senha nova encerra todas as outras sessões
+- Troca de senha de quem está logado, também pelo painel (`/conta`): pede a senha atual e a nova (8 a 128 caracteres); a sessão atual continua e todas as outras são encerradas. Senha nova igual à atual é aceita (P40)
 - Escolha de unidade, serviço, barbeiro (ou "qualquer um", ver 4.1) e horário
 - Saldo da assinatura com "usado" e "reservado" separados
 - Agendamento usando assinatura quando coberto e com saldo; caso contrário, avulso pago presencialmente
@@ -268,6 +270,7 @@ Restrições:
 
 ### 6.1 Endpoints principais (exemplos)
 
+- Conta de quem está logado (app e painel): `GET /v1/me` (nome, telefone e perfis), `PUT /v1/me/senha` (P40)
 - App (rotas do próprio usuário): `GET /v1/me/agendamentos`, `GET /v1/me/assinatura`, `GET /v1/me/notificacoes`, `DELETE /v1/me`
 - `GET /v1/unidades/{id}/disponibilidade?data=&servicoIds=&barbeiroId=` (sem barbeiroId = qualquer um)
 - `POST /v1/agendamentos` (com `encaixe` pelo painel), `POST /v1/agendamentos/{id}/cancelamento`, `PATCH /v1/agendamentos/{id}/status`, `POST /v1/me/agendamentos/{id}/cancelamento` (P35)
@@ -303,7 +306,7 @@ Restrições:
 - **Consistência de saldo:** consumo e devolução em transação.
 - **Autorização:** por perfil e por objeto, no backend. Cliente só acessa os próprios dados.
 - **LGPD:** controladora: a barbearia; operadores: o dev e os fornecedores (Hostinger, servidor; AWS, só backups cifrados; SMS; Expo). Base legal de execução de contrato para o serviço; consentimento só para marketing, fora do MVP. Aceite de termos versionado; exclusão com anonimização. Canal dos titulares: e-mail da barbearia, respondido por ela e executado pelo dev. Política e termos escritos pela barbearia a partir de rascunho técnico do dev. Dados em São Paulo: servidor no datacenter da Hostinger em São Paulo e backups na AWS sa-east-1.
-- **Segurança:** senhas com hash forte. **Login (P31):** 20 tentativas por minuto por IP; 5 falhas em 15 minutos bloqueiam o telefone por até 15 minutos (vale também para telefone inexistente; login certo não conta); no máximo 4 verificações de senha ao mesmo tempo; resposta 429 com "Muitas tentativas. Tente de novo em alguns minutos." e um limite adicional por IP na borda. SMS só para +55; código de 6 dígitos guardado em hash, válido por 5 minutos, com 5 tentativas; por número, 1 envio a cada 60 s e 5 por dia; por IP, 10 por hora; teto de 300 SMS por dia, que suspende os envios até o dia seguinte e avisa cada ADMIN por notificação no painel (P32); resposta neutra ("se o número estiver cadastrado, enviaremos o código"). Confirmação do código: 20 por minuto por IP e 5 falhas em 15 minutos por telefone, iguais com e sem conta (P32). Troca de número: código no número novo; sem acesso ao antigo e sem senha, só a atendente troca, presencialmente.
+- **Segurança:** senhas com hash forte. **Login (P31):** 20 tentativas por minuto por IP; 5 falhas em 15 minutos bloqueiam o telefone por até 15 minutos (vale também para telefone inexistente; login certo não conta); no máximo 4 verificações de senha ao mesmo tempo; resposta 429 com "Muitas tentativas. Tente de novo em alguns minutos." e um limite adicional por IP na borda. SMS só para +55; código de 6 dígitos guardado em hash, válido por 5 minutos, com 5 tentativas; por número, 1 envio a cada 60 s e 5 por dia; por IP, 10 por hora; teto de 300 SMS por dia, que suspende os envios até o dia seguinte e avisa cada ADMIN por notificação no painel (P32); resposta neutra ("se o número estiver cadastrado, enviaremos o código"). Confirmação do código: 20 por minuto por IP e 5 falhas em 15 minutos por telefone, iguais com e sem conta (P32). **Troca de senha (P40):** 5 senhas atuais erradas em 15 minutos bloqueiam a troca por até 15 minutos (429), com contador por usuário, separado do login. Troca de número: código no número novo; sem acesso ao antigo e sem senha, só a atendente troca, presencialmente.
 - **Responsividade:** o painel funciona no celular.
 - **Backup e logs:** backup contínuo do banco com pgBackRest fora do servidor (perda máxima de 5 minutos, retenção de 7 dias, restauração testada), volta em algumas horas, logs por 30 dias, auditoria por cerca de 5 anos. Disponibilidade de 99%, sem plantão.
 - **Disponibilidade:** mensagem clara ao usuário se o SMS estiver indisponível.

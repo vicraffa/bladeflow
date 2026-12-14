@@ -463,6 +463,69 @@
         }
       }
     },
+    "/v1/me/senha" : {
+      "put" : {
+        "tags" : [ "Minha conta" ],
+        "summary" : "Trocar a senha: a sessão atual continua e as outras são encerradas (P40)",
+        "description" : "Repetir o pedido depois de uma troca certa é recusado com SENHA_ATUAL_INCORRETA, sem efeito.",
+        "operationId" : "senha",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TrocaDeSenhaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Senha trocada"
+          },
+          "400" : {
+            "description" : "VALIDACAO",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "NAO_AUTENTICADO ou SESSAO_INVALIDA",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "SENHA_ATUAL_INCORRETA",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "LIMITE_TENTATIVAS: 5 senhas atuais erradas em 15 min (Retry-After)",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/barbeiros/{id}/servicos" : {
       "put" : {
         "tags" : [ "Cadastro" ],
@@ -3890,7 +3953,7 @@
     "/v1/me" : {
       "get" : {
         "tags" : [ "Minha conta" ],
-        "summary" : "Minha conta: nome e perfis",
+        "summary" : "Minha conta: nome, telefone e perfis",
         "operationId" : "me",
         "responses" : {
           "200" : {
@@ -4937,6 +5000,22 @@
             }
           }
         }
+      },
+      "TrocaDeSenhaRequest" : {
+        "type" : "object",
+        "properties" : {
+          "senhaAtual" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          },
+          "novaSenha" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 8
+          }
+        },
+        "required" : [ "novaSenha", "senhaAtual" ]
       },
       "PrecoRequest" : {
         "type" : "object",
@@ -6365,6 +6444,9 @@
             "format" : "int64"
           },
           "nome" : {
+            "type" : "string"
+          },
+          "telefone" : {
             "type" : "string"
           },
           "perfis" : {

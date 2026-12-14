@@ -32,4 +32,10 @@ public class SairDaConta {
     public void encerrarTodas(long usuarioId) {
         tokens.revogarTodasDoUsuario(usuarioId, Instant.now(relogio));
     }
+
+    /** Encerra as sessões do usuário menos a atual; usado na troca de senha (P40). */
+    @Transactional
+    public void encerrarOutras(long usuarioId, UUID sessaoAtual) {
+        tokens.revogarOutrasDoUsuario(usuarioId, sessaoAtual, Instant.now(relogio));
+    }
 }

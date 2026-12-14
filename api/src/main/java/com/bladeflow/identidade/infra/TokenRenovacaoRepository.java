@@ -44,6 +44,19 @@ public interface TokenRenovacaoRepository extends JpaRepository<TokenRenovacao, 
             nativeQuery = true)
     int revogarTodasDoUsuario(@Param("usuario") long usuario, @Param("agora") Instant agora);
 
+    /** Troca de senha (P40): revoga as sessões do usuário, menos a família da sessão atual. */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query(
+            value =
+                    "UPDATE token_renovacao SET revogado_em = :agora"
+                            + " WHERE usuario_id = :usuario AND familia_id <> :atual"
+                            + " AND revogado_em IS NULL",
+            nativeQuery = true)
+    int revogarOutrasDoUsuario(
+            @Param("usuario") long usuario,
+            @Param("atual") UUID familiaAtual,
+            @Param("agora") Instant agora);
+
     /** Mantém tokens usados enquanto valem: são eles que revelam a reutilização (roubo). */
     @Modifying
     @Query(
