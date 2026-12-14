@@ -72,6 +72,20 @@ class LimitesDeLogin {
     }
 
     /**
+     * Troca de senha (P40): 429 se o usuário já errou a senha atual 5 vezes em 15 minutos. Balde
+     * por usuário, separado do login: quem tem uma sessão roubada não bloqueia o login do dono.
+     */
+    void conferirTrocaDeSenha(long usuarioId) {
+        limitador
+                .bloqueio("troca-senha", Long.toString(usuarioId), FALHAS_POR_TELEFONE)
+                .ifPresent(LimitesDeLogin::recusar);
+    }
+
+    void registrarFalhaNaTrocaDeSenha(long usuarioId) {
+        limitador.registrar("troca-senha", Long.toString(usuarioId), FALHAS_POR_TELEFONE);
+    }
+
+    /**
      * Executa o trabalho de Argon2 (conferir ou gerar hash de senha) dentro do teto de execuções
      * simultâneas; também usado no cadastro e na redefinição de senha.
      */

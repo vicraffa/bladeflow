@@ -45,3 +45,4 @@ Cada arquivo é uma decisão. Todas foram decididas entre 28 e 29/11/2026; novas
 | P37 | Assinaturas: 2 PRs, recusa sem crédito, validações do plano, renovação, cancelamento e leitura pelas datas | Não | Decidido |
 | P38 | Crédito na agenda: cobertura, avulso pela recepção, limite, devolução e leituras | Não | Decidido |
 | P39 | Pagamento do atendimento: quando registrar, atendimento pago, gorjeta sem valor e pagamento do ciclo | Não | Decidido |
+| P40 | Troca de senha de quem está logado: sessões, tentativas e dados da conta | Não | Decidido |

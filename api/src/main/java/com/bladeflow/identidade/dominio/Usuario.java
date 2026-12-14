@@ -118,6 +118,11 @@ public class Usuario {
         this.telefoneVerificado = true;
     }
 
+    /** Senha nova escolhida por quem já está logado (P40); o telefone já está confirmado. */
+    public void trocarSenha(String senhaHash) {
+        this.senhaHash = senhaHash;
+    }
+
     /** Pode receber código de recuperação: conta ativa e não anonimizada. */
     public boolean podeRecuperar() {
         return ativo && anonimizadoEm == null;
@@ -134,6 +139,10 @@ public class Usuario {
 
     public String getNome() {
         return nome;
+    }
+
+    public String getTelefone() {
+        return telefone;
     }
 
     public String getSenhaHash() {

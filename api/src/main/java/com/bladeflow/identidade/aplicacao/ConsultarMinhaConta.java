@@ -26,8 +26,9 @@ public class ConsultarMinhaConta {
                         .orElseThrow(() ->
                                 new NaoAutenticadoException(
                                         "SESSAO_INVALIDA", "Sua sessão terminou. Entre de novo."));
-        return new MinhaConta(usuario.getId(), usuario.getNome(), usuario.getPerfis());
+        return new MinhaConta(
+                usuario.getId(), usuario.getNome(), usuario.getTelefone(), usuario.getPerfis());
     }
 
-    public record MinhaConta(long id, String nome, Set<Perfil> perfis) {}
+    public record MinhaConta(long id, String nome, String telefone, Set<Perfil> perfis) {}
 }
