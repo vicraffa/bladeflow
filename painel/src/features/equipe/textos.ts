@@ -1,0 +1,75 @@
+import type { MapaDeErros } from '@/lib/erros'
+
+export const textos = {
+  titulo: 'Equipe',
+  novo: 'Novo usuário',
+  mostrarDesativados: 'Mostrar desativados',
+  vazio: 'Ninguém na equipe com esse filtro.',
+  colunas: { nome: 'Nome', telefone: 'Telefone', perfis: 'Perfis', situacao: 'Situação' },
+  voce: 'você',
+  perfis: { ADMIN: 'Admin', ATENDENTE: 'Atendente', BARBEIRO: 'Barbeiro', CLIENTE: 'Cliente' },
+  descricaoDoPerfil: {
+    ADMIN: 'Tudo, inclusive planos, cadastros, relatórios e a equipe.',
+    ATENDENTE: 'Agenda, clientes, assinaturas, pagamentos e o relatório de caixa.',
+  },
+  situacao: {
+    ATIVO: 'Ativo',
+    AGUARDANDO_PRIMEIRO_ACESSO: 'Aguardando primeiro acesso',
+    DESATIVADO: 'Desativado',
+  },
+  tituloNovo: 'Novo usuário',
+  subtituloNovo:
+    'Sem senha: no primeiro acesso, a pessoa usa "Esqueci a senha" com este telefone e recebe um código por SMS.',
+  tituloEdicao: 'Editar usuário',
+  secaoDados: 'Dados',
+  nome: 'Nome',
+  telefone: 'Telefone',
+  telefoneAjuda: 'Se o telefone já for de um cliente, a conta dele ganha os perfis.',
+  secaoPerfis: 'Perfis',
+  perfisAjuda: 'Ao mudar os perfis, a pessoa precisa entrar de novo.',
+  barbeiroNosCadastros: 'O perfil Barbeiro muda em Cadastros > Barbeiros.',
+  proprioAdmin: 'Você não pode tirar o seu próprio perfil de Admin.',
+  aguardandoAjuda:
+    'Ainda não entrou. No primeiro acesso, a pessoa usa "Esqueci a senha" com este telefone.',
+  secaoSituacao: 'Situação',
+  desativarAjuda: 'Desativado não entra mais e as sessões abertas terminam. Dá para reativar.',
+  propriaConta: 'Você não pode desativar a sua própria conta.',
+  desativar: 'Desativar',
+  confirmarDesativacao: 'Confirmar desativação',
+  reativar: 'Reativar',
+  criado: 'Usuário criado',
+  salvo: 'Perfis salvos',
+  desativado: 'Usuário desativado',
+  reativado: 'Usuário reativado',
+  salvar: 'Salvar',
+  salvando: 'Salvando…',
+  cancelar: 'Cancelar',
+  editar: 'Editar',
+  erroAoCarregar: 'Não foi possível carregar. Tente de novo.',
+  validacao: {
+    nome: 'Informe o nome (até 120 caracteres).',
+    telefone: 'Informe um telefone com DDD, ex.: (11) 98765-4321.',
+    perfis: 'Marque ao menos um perfil.',
+  },
+  erros: {
+    JA_NA_EQUIPE: {
+      titulo: 'Telefone já está na equipe',
+      mensagem: 'Procure a pessoa na lista para mudar os perfis.',
+    },
+    CONTA_DESATIVADA: {
+      titulo: 'Conta desativada',
+      mensagem: 'Este telefone é de uma conta desativada. Reative-a na lista.',
+    },
+    ULTIMO_ADMIN: {
+      titulo: 'Último admin',
+      mensagem: 'A barbearia precisa de ao menos um admin ativo.',
+    },
+    PROPRIO_ACESSO: { titulo: 'Não dá para mexer no próprio acesso' },
+    SEM_PERFIL_DA_EQUIPE: {
+      titulo: 'Marque ao menos um perfil',
+      mensagem: 'Para tirar a pessoa da equipe, desative a conta.',
+    },
+    NAO_ENCONTRADO: { titulo: 'Usuário não encontrado' },
+    VALIDACAO: { titulo: 'Confira os dados' },
+  } satisfies MapaDeErros,
+}
