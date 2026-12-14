@@ -49,13 +49,14 @@ public class TrocarSenha {
     @Transactional(noRollbackFor = RegraNegocioException.class)
     public void executar(UsuarioAutenticado quem, String senhaAtual, String novaSenha) {
         long id = quem.usuarioId();
-        limites.conferirTrocaDeSenha(id);
         Usuario usuario =
                 usuarios.travar(id)
                         .filter(Usuario::podeEntrar)
                         .orElseThrow(() ->
                                 new NaoAutenticadoException(
                                         "SESSAO_INVALIDA", "Sua sessão terminou. Entre de novo."));
+        // Só depois da trava: pedidos na fila veem as falhas de quem passou antes (revisão do #34).
+        limites.conferirTrocaDeSenha(id);
 
         String hashAtual = usuario.getSenhaHash();
         if (!limites.noTetoDeArgon2(() -> senhas.matches(senhaAtual, hashAtual))) {

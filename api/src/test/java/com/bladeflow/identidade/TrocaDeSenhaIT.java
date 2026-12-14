@@ -5,8 +5,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.bladeflow.PostgresTestcontainer;
 import com.bladeflow.RelogioDeTeste;
 import com.bladeflow.cadastro.ApoioDoCadastro;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -140,6 +143,41 @@ class TrocaDeSenhaIT {
         assertThat(bloqueada.getStatus()).isEqualTo(429);
         assertThat(apoio.codigo(bloqueada)).isEqualTo("LIMITE_TENTATIVAS");
         assertThat(sessoes.login(telefone, SENHA).getStatus()).isEqualTo(200);
+    }
+
+    /**
+     * Regressão (revisão do PR #34): o limite era conferido antes da trava da conta. Pedidos
+     * simultâneos com a senha errada passavam todos pela conferência, entravam na fila da trava e
+     * testavam a senha mesmo depois de as 5 falhas esgotarem o limite.
+     */
+    @Test
+    void errosSimultaneosNaoPassamDoLimite() throws Exception {
+        String telefone = apoio.telefone();
+        apoio.usuario(telefone, "CLIENTE");
+        String token = acesso(entrar(telefone, SENHA));
+        int pedidos = 7;
+
+        ExecutorService executor = Executors.newFixedThreadPool(pedidos);
+        CountDownLatch largada = new CountDownLatch(1);
+        try {
+            List<Future<Integer>> respostas = new ArrayList<>();
+            for (int i = 0; i < pedidos; i++) {
+                respostas.add(
+                        executor.submit(() -> {
+                            largada.await();
+                            return trocar(token, "errada-123", NOVA).getStatus();
+                        }));
+            }
+            largada.countDown();
+            List<Integer> status = new ArrayList<>();
+            for (Future<Integer> resposta : respostas) {
+                status.add(resposta.get());
+            }
+            assertThat(status).filteredOn(s -> s == 422).hasSize(5);
+            assertThat(status).filteredOn(s -> s == 429).hasSize(pedidos - 5);
+        } finally {
+            executor.shutdownNow();
+        }
     }
 
     @Test
