@@ -1,10 +1,11 @@
 name: revisao
 
-# Revisão automática do Claude em todo PR aberto, atualizado, reaberto ou marcado como pronto.
+# Revisão geral do Claude em todo PR aberto, atualizado, reaberto ou marcado como pronto.
+# O Codex já comenta problemas pontuais na linha; esta revisão olha o PR como um todo e deixa um
+# único comentário de resumo, em português, atualizado a cada push.
 # Usa a assinatura do Claude do dono do projeto (segredo CLAUDE_CODE_OAUTH_TOKEN), sem cobrança
 # por uso da API. Não é check obrigatório do ruleset: a revisão comenta, não bloqueia o merge.
-# O Claude lê o CLAUDE.md da raiz, então as regras que não podem ser quebradas entram na revisão.
-# PRs de fork não recebem o segredo e ficam sem revisão (docs/adr/0031-revisao-automatica.md).
+# PRs de fork e rascunhos são pulados (docs/adr/0031-revisao-automatica.md).
 on:
   pull_request:
     types: [opened, synchronize, ready_for_review, reopened]
@@ -21,6 +22,8 @@ concurrency:
 
 jobs:
   revisao:
+    # Fork não recebe o segredo, e rascunho ainda não está pronto para revisão.
+    if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -31,9 +34,31 @@ jobs:
       - uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          plugin_marketplaces: 'https://github.com/anthropics/claude-plugins-official.git'
-          plugins: 'code-review@claude-plugins-official'
-          prompt: '/code-review:code-review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}'
+          track_progress: true
+          prompt: |
+            REPOSITÓRIO: ${{ github.repository }}
+            PR: ${{ github.event.pull_request.number }}
+
+            Faça uma revisão geral deste PR, em português do Brasil, olhando o PR como um todo.
+            O Codex já comenta problemas pontuais linha a linha neste repositório, então não
+            repita apontamentos de linha: cite um problema de código só se ele mudar o veredito.
+
+            Leia a descrição do PR e o diff (gh pr diff), o CLAUDE.md e, conforme a área tocada,
+            docs/SPEC.md, docs/ARQUITETURA.md, docs/padroes/ e os ADRs citados.
+
+            Escreva no comentário, com estas seções curtas:
+            1. Resumo: o que o PR faz e por quê, em 2 ou 3 frases.
+            2. Alinhamento: se respeita as regras que não podem ser quebradas do CLAUDE.md, a SPEC
+               e os ADRs; aponte qualquer desvio.
+            3. Impacto e riscos: módulos afetados, contrato da API, migrations, concorrência,
+               segurança e o que pode quebrar.
+            4. Testes: se os testes obrigatórios da área (docs/padroes/testes.md) estão presentes
+               e se todo bug corrigido ganhou teste de regressão.
+            5. Checklist do PR (docs/padroes/git-e-ci.md): migration nova e nunca editada,
+               openapi.json atualizado se o contrato mudou, SPEC/ADR atualizadas se uma decisão
+               mudou, PR pequeno e com um objetivo.
+            6. Veredito: pronto para merge, ou o que falta, em poucas linhas.
+
+            Seja direto e não elogie à toa. Não altere arquivos.
           claude_args: |
-            --allowedTools "mcp__github_inline_comment__create_inline_comment"
-            --append-system-prompt "Escreva todos os comentários da revisão em português do Brasil."
+            --allowedTools "Bash(gh pr diff:*),Bash(gh pr view:*)"
