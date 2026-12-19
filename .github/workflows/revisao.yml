@@ -1,0 +1,39 @@
+name: revisao
+
+# Revisão automática do Claude em todo PR aberto, atualizado, reaberto ou marcado como pronto.
+# Usa a assinatura do Claude do dono do projeto (segredo CLAUDE_CODE_OAUTH_TOKEN), sem cobrança
+# por uso da API. Não é check obrigatório do ruleset: a revisão comenta, não bloqueia o merge.
+# O Claude lê o CLAUDE.md da raiz, então as regras que não podem ser quebradas entram na revisão.
+# PRs de fork não recebem o segredo e ficam sem revisão (docs/adr/0031-revisao-automatica.md).
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+  id-token: write
+
+concurrency:
+  group: revisao-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  revisao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          plugin_marketplaces: 'https://github.com/anthropics/claude-plugins-official.git'
+          plugins: 'code-review@claude-plugins-official'
+          prompt: '/code-review:code-review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}'
+          claude_args: |
+            --allowedTools "mcp__github_inline_comment__create_inline_comment"
+            --append-system-prompt "Escreva todos os comentários da revisão em português do Brasil."

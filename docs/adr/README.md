@@ -37,6 +37,7 @@ Cada ADR registra uma decisão técnica: o contexto, o que foi decidido, as alte
 | [0028](0028-relatorios-e-csv.md) | Relatórios de caixa, produção e assinaturas, com CSV gerado pela API | Aceito |
 | [0029](0029-csrf-do-painel.md) | CSRF do painel: o cookie de acesso vira Bearer depois do filtro de CSRF (substitui em parte o 0015) | Aceito |
 | [0030](0030-equipe.md) | Equipe: perfis por SQL condicional e trava dos ADMIN | Aceito |
+| [0031](0031-revisao-automatica.md) | Revisão automática dos PRs com o Claude Code Action e a assinatura do Claude | Aceito |
 
 ## Modelo
 
