@@ -42,6 +42,21 @@ export const textos = {
   barbeiros: 'Barbeiros',
   agendamentosDe: (n: number, nome: string) =>
     `${n} ${n === 1 ? 'agendamento' : 'agendamentos'} de ${nome}`,
+  visoes: { dia: 'Dia', semana: 'Semana', mes: 'Mês' },
+  visao: 'Visão da agenda',
+  anterior: { dia: 'Dia anterior', semana: 'Semana anterior', mes: 'Mês anterior' },
+  proximo: { dia: 'Próximo dia', semana: 'Próxima semana', mes: 'Próximo mês' },
+  periodo: {
+    agendamentos: (n: number) => `${n} ${n === 1 ? 'agendamento' : 'agendamentos'}`,
+    barbeiro: 'Barbeiro',
+    total: 'Total',
+    nenhum: '—',
+    mais: (n: number) => `+${n}`,
+    abrirDia: (dia: string, resumo: string) => `Abrir ${dia}: ${resumo}`,
+    abrirDoBarbeiro: (nome: string, dia: string, resumo: string) =>
+      `Abrir ${dia} de ${nome}: ${resumo}`,
+    legenda: 'Agendamentos não cancelados por dia. Clique para abrir o dia.',
+  },
   detalhe: {
     atendimento: 'Atendimento',
     concluir: 'Concluir',

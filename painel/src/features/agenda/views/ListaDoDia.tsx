@@ -1,11 +1,12 @@
 // Agenda no celular (tela 03): um barbeiro por vez (chips), lista do dia com a linha da hora
 // atual, intervalos livres, fora da jornada e o botão flutuante "Novo". Na Minha agenda do barbeiro
 // (só leitura) vai sem chips, sem "Agendar" e sem botões flutuantes.
-import { ChevronLeft, ChevronRight, Clock, Plus, Zap } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Clock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { textos } from '../textos'
 import type { ItemDaListaDoDia } from '../tipos'
+import { BotoesFlutuantes } from './BotoesFlutuantes'
 import { CartaoDeAgendamento } from './CartaoDeAgendamento'
 
 interface ListaDoDiaProps {
@@ -137,24 +138,7 @@ export function ListaDoDia(props: ListaDoDiaProps) {
         })}
       </ul>
 
-      <div className="fixed right-4 bottom-4 flex gap-2">
-        {props.aoEncaixe && (
-          <Button
-            variant="outline"
-            className="h-11 rounded-lg bg-background shadow-flutuante"
-            onClick={props.aoEncaixe}
-          >
-            <Zap aria-hidden />
-            {textos.encaixe}
-          </Button>
-        )}
-        {props.aoNovo && (
-          <Button className="h-11 rounded-lg shadow-flutuante" onClick={props.aoNovo}>
-            <Plus aria-hidden />
-            {textos.novo}
-          </Button>
-        )}
-      </div>
+      <BotoesFlutuantes aoEncaixe={props.aoEncaixe} aoNovo={props.aoNovo} />
     </div>
   )
 }

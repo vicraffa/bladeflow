@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { formatarDataPorExtenso, hojeEmSaoPaulo, minutosDoDiaEmSaoPaulo } from '@bladeflow/dominio'
-import { useUnidades } from '@/features/cadastros/model/cadastros'
 import { paraHora } from '../grade'
 import { useAgendaDoDia, useGradeDoDia } from '../model/agenda'
 import {
@@ -13,6 +12,7 @@ import {
   somarDias,
 } from '../model/montagem'
 import { textos } from '../textos'
+import { useUnidadeDaAgenda } from './useUnidadeDaAgenda'
 
 const DATA = /^\d{4}-\d{2}-\d{2}$/
 
@@ -35,19 +35,13 @@ export interface PedidoDeNovo {
 export function useAgendaDoDiaVM() {
   const [parametros, setParametros] = useSearchParams()
   const navegar = useNavigate()
-  const unidades = useUnidades()
+  const daAgenda = useUnidadeDaAgenda()
   const agora = useAgora()
   const hoje = hojeEmSaoPaulo(agora)
 
   const daUrl = parametros.get('data')
   const data = daUrl && DATA.test(daUrl) ? daUrl : hoje
-  const unidadeDaUrl = Number(parametros.get('unidade'))
-  // Sem unidade na URL ("Todas as unidades"): com uma unidade só, usa ela; com mais, pede a escolha
-  // (a grade é de uma unidade; mostrar a primeira esconderia as outras).
-  const lista = unidades.data ?? []
-  const unidade =
-    lista.find((u) => u.id === unidadeDaUrl) ?? (lista.length === 1 ? lista[0] : null) ?? null
-  const unidadeId = unidade?.id ?? null
+  const { unidadeId } = daAgenda
 
   const grade = useGradeDoDia(unidadeId, data)
   const dia = useAgendaDoDia(unidadeId, data)
@@ -91,11 +85,12 @@ export function useAgendaDoDiaVM() {
     data,
     titulo: formatarDataPorExtenso(data),
     ehHoje,
-    nomeDaUnidade: unidade?.nome ?? '',
+    nomeDaUnidade: daAgenda.nomeDaUnidade,
     unidadeId,
-    semUnidade: unidades.isSuccess && lista.length === 0,
-    escolhaAUnidade: unidades.isSuccess && lista.length > 1 && unidadeId == null,
-    carregando: unidades.isPending || (unidadeId != null && (grade.isPending || dia.isPending)),
+    semUnidade: daAgenda.semUnidade,
+    escolhaAUnidade: daAgenda.escolhaAUnidade,
+    carregando:
+      daAgenda.carregandoUnidades || (unidadeId != null && (grade.isPending || dia.isPending)),
     erro: grade.isError || dia.isError,
     vazio: (dia.data ?? []).length === 0,
     resumo: textos.resumoDoDia(ehHoje, totalDoDia),
