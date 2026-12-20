@@ -1,9 +1,10 @@
 # Spec do MVP: Sistema de gestão e agendamento para barbearia
 
-Versão: 1.32
-Data: 14/12/2026
+Versão: 1.33
+Data: 20/12/2026
 
 Histórico:
+- 1.33: decidida P41 (a barbearia pode ter múltiplas unidades, não só duas; o sistema já não tinha limite, e só os textos mudam).
 - 1.32: decidida P40 (troca de senha de quem está logado, no app e no painel: confere a senha atual, encerra as outras sessões e mantém a atual; 5 senhas atuais erradas em 15 min bloqueiam a troca, com contador por usuário separado do login; senha nova igual à atual é aceita; `GET /v1/me` traz o telefone; auditoria `SENHA_TROCADA`).
 - 1.31: detalhes da Equipe (P27, ADR-0030): a Equipe marca ADMIN e ATENDENTE (BARBEIRO só pelo cadastro de barbeiro); reativação; sempre resta um ADMIN ativo; o ADMIN não desativa a si nem tira o próprio ADMIN; mudança de perfil encerra as sessões da pessoa; para tirar alguém da equipe, desativa-se a conta; telefone de cliente ganha os perfis.
 - 1.30: detalhes dos relatórios (P16, ADR-0028): produção conta só atendimentos concluídos, com a assinatura pelo preço gravado na reserva e o avulso já com o desconto; período de até 366 dias em datas de São Paulo; créditos usados (concluídos) e reservados (agendados) por serviço contra o total dos ciclos em vigor; CSV gerado pela API.
@@ -40,7 +41,7 @@ Histórico:
 
 ## 1. Objetivo
 
-Organizar a operação de uma barbearia com duas unidades. A gestão (agenda, barbeiros, serviços, planos e assinaturas) acontece em um painel web; os clientes agendam pelo aplicativo móvel. Todos os pagamentos são presenciais: o sistema registra pagamentos, mas não processa cobranças.
+Organizar a operação de uma barbearia com múltiplas unidades (P41). A gestão (agenda, barbeiros, serviços, planos e assinaturas) acontece em um painel web; os clientes agendam pelo aplicativo móvel. Todos os pagamentos são presenciais: o sistema registra pagamentos, mas não processa cobranças.
 
 Projeto sob medida para um cliente. Não há multi-tenancy. Esta spec poderá servir de base para projetos parecidos no futuro.
 
@@ -110,7 +111,7 @@ Não existe gestor por unidade.
 
 - Um agendamento pode conter um ou mais serviços (ex.: corte + barba) com o mesmo barbeiro, em sequência. A duração é a soma das durações.
 - Um horário só pode ser reservado se estiver dentro da jornada do barbeiro, não bloqueado e sem sobreposição (inclusive parcial) com outro agendamento ativo dele.
-- **Alocação (P14):** o barbeiro trabalha em uma única unidade por vez (`barbeiro.unidade_id`); nunca nas duas. Não há transferência programada: o admin aloca ou realoca, e a mudança vale na hora.
+- **Alocação (P14):** o barbeiro trabalha em uma única unidade por vez (`barbeiro.unidade_id`); nunca em mais de uma. Não há transferência programada: o admin aloca ou realoca, e a mudança vale na hora.
   - A jornada é do barbeiro, sem unidade: vale na unidade em que ele está alocado.
   - Ao criar um agendamento, `agendamento.unidade_id` precisa ser a unidade atual do barbeiro.
   - **Realocação:** antes de confirmar, o painel mostra ao admin os agendamentos pendentes do barbeiro (status `AGENDADO`, início no futuro), com data, cliente e unidade. Sem pendentes, a realocação é direta.
@@ -326,7 +327,7 @@ Lista em `docs/pendencias/P25-criterios-de-aceite.md`: os 20 critérios originai
 
 ## 10. Implantação
 
-- **Plano de virada (P24):** piloto em uma unidade por 2 a 3 semanas (unidade definida com o cliente), ajustes, depois a outra. Na semana da virada, a atendente recadastra pelo painel os agendamentos futuros marcados no método atual.
+- **Plano de virada (P24):** piloto em uma unidade por 2 a 3 semanas (unidade definida com o cliente), ajustes, depois as demais. Na semana da virada, a atendente recadastra pelo painel os agendamentos futuros marcados no método atual.
 - **Assinantes existentes (P09):** entram no sistema na próxima renovação, como contratação normal. Até lá, seguem no controle antigo; agendamento feito no sistema nesse período é tratado como avulso, e a atendente resolve no balcão.
 
 ## 11. Próximos passos

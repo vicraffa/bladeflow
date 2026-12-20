@@ -1,6 +1,6 @@
 # BladeFlow: sistema da barbearia
 
-Painel web de gestão + app do cliente + API, para uma barbearia com duas unidades. Pagamentos só presenciais. Fase atual: projeto pessoal, sem cliente (P08).
+Painel web de gestão + app do cliente + API, para uma barbearia com múltiplas unidades. Pagamentos só presenciais. Fase atual: projeto pessoal, sem cliente (P08).
 
 ## Estrutura do repositório
 

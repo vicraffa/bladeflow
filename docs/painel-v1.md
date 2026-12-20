@@ -51,7 +51,7 @@ Tela inicial após o login: `/agenda` (ADMIN, ATENDENTE) ou `/minha-agenda` (só
 - Visões **Semana** e **Mês**: contagem de agendamentos não cancelados por dia e barbeiro, montada de `GET /v1/agenda` com o período inteiro (até 31 dias) e a lista de barbeiros da unidade; linhas na mesma ordem do Dia (ativos da unidade, quem saiu e "Sem barbeiro"). Feitas direto no código e aprovadas por capturas (47 a 50).
   - Semana no desktop: tabela barbeiros × dias (segunda a domingo), com total por dia e por barbeiro, hoje destacado e "—" no zero. A célula abre o Dia com o barbeiro selecionado; o cabeçalho do dia abre o Dia inteiro.
   - Mês no desktop: calendário com o total do dia e até 3 barbeiros (quem tem mais primeiro), "+N" para os demais; dias de outros meses em branco. O clique abre o Dia.
-  - No celular: a Semana é uma lista dos 7 dias com o total e os barbeiros; o Mês, um calendário compacto só com os totais. O toque abre o Dia.
+  - No celular: a Semana é uma lista dos 7 dias com o total e os barbeiros; o Mês, um calendário compacto só com os totais. O toque abre o Dia. Os botões flutuantes "Encaixe" e "Novo" ficam também nessas visões, como no Dia.
   - Não marcam dia fechado (pediria a grade de cada dia) nem filtram por barbeiro.
 - No celular: um barbeiro por vez (seletor em chips) em lista do dia, com a linha da hora atual, os intervalos livres ("Livre · 11:30–12:00 · Agendar", só a partir de 1 h depois de agora), o fora da jornada e os botões flutuantes "Encaixe" e "Novo". Os toasts sobem para não cobrir esses botões.
 - Botões **Novo agendamento** e **Encaixe**.
