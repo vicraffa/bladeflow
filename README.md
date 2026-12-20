@@ -1,6 +1,6 @@
 # BladeFlow
 
-Sistema de gestão e agendamento para uma barbearia com duas unidades.
+Sistema de gestão e agendamento para uma barbearia com múltiplas unidades.
 
 - **Painel web** (React + Vite): agenda, barbeiros, serviços, planos, assinaturas, pagamentos e relatórios.
 - **App do cliente** (Expo / React Native): cadastro por SMS, agendamento, saldo da assinatura e notificações.
@@ -25,4 +25,6 @@ Os pagamentos são sempre presenciais; o sistema só os registra.
 
 ## Estado
 
-API com sessão, cadastro pelo app, cadastro da barbearia e reserva na agenda. Painel com login, layout por perfil, Cadastros e os componentes da agenda; a ligação da agenda com a API vem a seguir.
+- **API:** sessão do painel e do app, cadastro pelo app com SMS, cadastro da barbearia (unidades, serviços, barbeiros e clientes), agenda completa (reserva, encaixe, cancelamento, status e redistribuição nas mudanças de barbeiro), assinaturas com ciclos e crédito na agenda, pagamento do atendimento, relatórios com CSV, equipe e troca de senha.
+- **Painel v1:** concluído. Agenda por dia, semana e mês, pendências, clientes e ficha, assinaturas, planos, cadastros, relatórios, equipe, minha agenda e meu faturamento do barbeiro, e conta.
+- **A fazer:** app do cliente (`app/`), notificações e lembretes (módulo `notificacao`), pedidos de privacidade (módulo `privacidade`), infraestrutura e deploy (`infra/`) e o E2E do painel no CI.
