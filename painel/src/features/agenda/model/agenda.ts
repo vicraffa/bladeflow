@@ -22,6 +22,8 @@ export interface FiltroDaDisponibilidade {
 export const agendaKeys = {
   tudo: ['agenda'] as const,
   dia: (unidadeId: number, data: string) => ['agenda', 'dia', unidadeId, data] as const,
+  periodo: (unidadeId: number, inicio: string, fim: string) =>
+    ['agenda', 'periodo', unidadeId, inicio, fim] as const,
   grade: (unidadeId: number, data: string) => ['agenda', 'grade', unidadeId, data] as const,
   agendamento: (id: number) => ['agenda', 'agendamento', id] as const,
   disponibilidade: (filtro: FiltroDaDisponibilidade) =>
@@ -37,6 +39,20 @@ export function useAgendaDoDia(unidadeId: number | null, data: string) {
       exigir(
         api.GET('/v1/agenda', {
           params: { query: { inicio: data, fim: data, unidadeId: unidadeId ?? undefined } },
+        }),
+      ),
+  })
+}
+
+/** Agendamentos de um período (Semana e Mês; a API aceita até 31 dias). */
+export function useAgendaDoPeriodo(unidadeId: number | null, inicio: string, fim: string) {
+  return useQuery({
+    queryKey: agendaKeys.periodo(unidadeId ?? 0, inicio, fim),
+    enabled: unidadeId != null,
+    queryFn: () =>
+      exigir(
+        api.GET('/v1/agenda', {
+          params: { query: { inicio, fim, unidadeId: unidadeId ?? undefined } },
         }),
       ),
   })

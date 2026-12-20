@@ -47,7 +47,12 @@ Tela inicial após o login: `/agenda` (ADMIN, ATENDENTE) ou `/minha-agenda` (só
   - cartão com cliente, serviços, horário e status. A altura do cartão é proporcional à duração (15 min = 24 px);
   - etiquetas "Encaixe", "Qualquer um" e "Assinatura" quando couberem: cartões de 45 min ou mais. No cartão de 45 min com etiqueta, a linha de serviços sai para dar lugar às etiquetas; no de 30 min, aparecem só horário e cliente (decisão da revisão da rodada 1). Tudo aparece completo no detalhe.
   - status diferente de Agendado também aparece em texto no cartão (✓ Concluído, ✕ Não compareceu, ⚠ Não atualizado, ✕ Cancelado com o nome riscado).
-- Visões **Semana** e **Mês**: contagem por dia e barbeiro; um clique abre o dia. Ainda não desenhadas.
+- Seletor **Dia | Semana | Mês** no cabeçalho (no celular, acima da agenda), com a visão em `visao=` na URL; as setas andam um dia, uma semana ou um mês, e "Hoje" volta ao período de hoje.
+- Visões **Semana** e **Mês**: contagem de agendamentos não cancelados por dia e barbeiro, montada de `GET /v1/agenda` com o período inteiro (até 31 dias) e a lista de barbeiros da unidade; linhas na mesma ordem do Dia (ativos da unidade, quem saiu e "Sem barbeiro"). Feitas direto no código e aprovadas por capturas (47 a 50).
+  - Semana no desktop: tabela barbeiros × dias (segunda a domingo), com total por dia e por barbeiro, hoje destacado e "—" no zero. A célula abre o Dia com o barbeiro selecionado; o cabeçalho do dia abre o Dia inteiro.
+  - Mês no desktop: calendário com o total do dia e até 3 barbeiros (quem tem mais primeiro), "+N" para os demais; dias de outros meses em branco. O clique abre o Dia.
+  - No celular: a Semana é uma lista dos 7 dias com o total e os barbeiros; o Mês, um calendário compacto só com os totais. O toque abre o Dia.
+  - Não marcam dia fechado (pediria a grade de cada dia) nem filtram por barbeiro.
 - No celular: um barbeiro por vez (seletor em chips) em lista do dia, com a linha da hora atual, os intervalos livres ("Livre · 11:30–12:00 · Agendar", só a partir de 1 h depois de agora), o fora da jornada e os botões flutuantes "Encaixe" e "Novo". Os toasts sobem para não cobrir esses botões.
 - Botões **Novo agendamento** e **Encaixe**.
 - Montagem (painel PR 1): a moldura vem de `GET /v1/agenda/grade` (expediente e bloqueios do dia; a atendente não lê o cadastro do barbeiro) e os cartões de `GET /v1/agenda`. Ordem das colunas: barbeiros ativos da unidade, depois quem tem agendamento no dia mas saiu da unidade e, por último, "Sem barbeiro" quando houver. Um cancelado só aparece se o horário não foi reaproveitado por outro agendamento.
