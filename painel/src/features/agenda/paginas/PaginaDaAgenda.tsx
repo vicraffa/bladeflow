@@ -18,6 +18,7 @@ import {
   SemanaDaAgenda,
   SemanaNoCelular,
 } from '../views/AgendaDoPeriodo'
+import { BotoesFlutuantes } from '../views/BotoesFlutuantes'
 import { CabecalhoDaAgenda, SeletorDeVisao } from '../views/CabecalhoDaAgenda'
 import { AgendaCarregando, AgendaVazia } from '../views/EstadosDaAgenda'
 import { GradeDaAgenda } from '../views/GradeDaAgenda'
@@ -193,9 +194,13 @@ function ConteudoDoPeriodo({ vm }: { vm: AgendaDoPeriodoVM }) {
       <div className="hidden md:block">
         {vm.visao === 'semana' ? <SemanaDaAgenda vm={vm} /> : <MesDaAgenda vm={vm} />}
       </div>
-      <div className="flex flex-col gap-4 md:hidden">
+      <div className="flex flex-col gap-4 pb-20 md:hidden">
         <CabecalhoDoPeriodoNoCelular vm={vm} />
         {vm.visao === 'semana' ? <SemanaNoCelular vm={vm} /> : <MesNoCelular vm={vm} />}
+        <BotoesFlutuantes
+          aoEncaixe={() => vm.abrirNovo({ encaixe: true })}
+          aoNovo={() => vm.abrirNovo()}
+        />
       </div>
     </>
   )

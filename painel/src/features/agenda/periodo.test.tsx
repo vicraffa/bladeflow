@@ -77,6 +77,21 @@ describe('Agenda: Semana', () => {
     })
   })
 
+  // Regressão (Codex no #37): no celular, Semana e Mês ficavam sem Encaixe e Novo, que só
+  // existiam no cabeçalho do desktop. Os botões flutuantes ("Novo" e "Encaixe") são os do celular.
+  it.each(['semana', 'mes'])(
+    'no celular, %s tem os botões flutuantes Novo e Encaixe',
+    async (visao) => {
+      comAgenda([])
+      const { usuario } = renderizarApp(`/agenda?visao=${visao}&data=2026-12-16&unidade=10`)
+      const novo = await screen.findByRole('button', { name: 'Novo' })
+      // "Encaixe" aparece no cabeçalho do desktop e no flutuante do celular.
+      expect(screen.getAllByRole('button', { name: 'Encaixe' })).toHaveLength(2)
+      await usuario.click(novo)
+      expect(await screen.findByRole('dialog', { name: 'Novo agendamento' })).toBeInTheDocument()
+    },
+  )
+
   it('as setas andam uma semana', async () => {
     comAgenda([])
     const { usuario, roteador } = renderizarApp('/agenda?visao=semana&data=2026-12-16&unidade=10')
