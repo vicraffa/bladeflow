@@ -48,17 +48,18 @@
 - Checklist: testes obrigatórios da área ([testes.md](testes.md)), migration nova (nunca editada), `openapi.json` atualizado se o contrato mudou, SPEC/ADR atualizadas se uma decisão mudou.
 
 ## CI (GitHub Actions)
-Workflows por pasta, disparados só quando a pasta muda (`paths`):
+Um workflow por área. Os que são check obrigatório rodam em todo PR e decidem dentro do job se os passos pesados rodam (ver "Check obrigatório sempre presente"); os demais podem filtrar por `paths` no gatilho:
 
 | Workflow | Quando | Passos |
 |---|---|---|
 | `api.yml` | todo PR e push na `main` (o `verify` só roda se mudar `api/**`, `compose.yaml`, `pacotes/api-client/**` ou o próprio workflow) | `./mvnw verify` (Spotless, testes com Testcontainers, Modulith/ArchUnit); exporta o OpenAPI e falha se diferir de `pacotes/api-client/openapi.json` |
 | `fronts.yml` | todo PR e push na `main` (os passos só rodam se mudar `painel/**`, `app/**`, `pacotes/**`, os arquivos do pnpm, `.nvmrc`, `.prettierignore` ou o próprio workflow) | `pnpm install --frozen-lockfile`, `format:check`, `lint`, `typecheck`, `test`, `build`. O E2E do painel entra num PR seguinte |
-| `revisao.yml` | todo PR aberto, atualizado, reaberto ou marcado como pronto | Revisão geral do Claude (`claude-code-action`) num único comentário em português, que complementa os apontamentos de linha do Codex; pula fork e rascunho; não é check obrigatório ([ADR-0031](../adr/0031-revisao-automatica.md)) |
+| `revisao.yml` | todo PR aberto, atualizado, reaberto ou marcado como pronto | Revisão geral do Claude (`claude-code-action`) num comentário em português a cada execução, que complementa os apontamentos de linha do Codex; pula fork e rascunho; não é check obrigatório ([ADR-0031](../adr/0031-revisao-automatica.md)) |
 | `infra.yml` | `infra/**` | `tofu fmt -check`, `tofu validate`, `tflint`; `tofu plan` comentado no PR |
 | `deploy.yml` | push na `main` | Imagem da API → GHCR (tag = SHA); SSH na VPS como `deploy` → `docker compose pull api && docker compose up -d`, espera o readiness e volta para a imagem anterior se falhar; painel construído e copiado (`rsync`) para o volume do Caddy; `tofu apply` só manual (`workflow_dispatch`) |
 
 - Segredos do GitHub: chave SSH do usuário `deploy` (só para deploy, com `known_hosts` fixado), token da API da Hostinger e chave AWS do OpenTofu, estes dois usados só no `infra.yml`/`tofu apply`. Nenhum segredo da aplicação passa pelo CI: eles ficam no `.env` da VPS ([ADR-0014](../adr/0014-infra-vps-hostinger.md)).
+- `CLAUDE_CODE_OAUTH_TOKEN`: usado só no `revisao.yml` ([ADR-0031](../adr/0031-revisao-automatica.md)). Gerado pelo dono do projeto com `claude setup-token` e salvo em Settings → Secrets and variables → Actions. Dá acesso à assinatura do Claude: nunca vai para o código, um `.env`, um comentário ou um log. Expira: quando a revisão começar a falhar por autenticação, gerar outro e substituir o segredo. Se vazar, revogar o token e gerar um novo.
 - Dependências atualizadas pelo Renovate (agrupadas por ecossistema, semanalmente).
 - Builds do app (EAS) disparados manualmente; OTA só pelo dev (P22).
 

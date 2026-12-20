@@ -2,7 +2,7 @@ name: revisao
 
 # Revisão geral do Claude em todo PR aberto, atualizado, reaberto ou marcado como pronto.
 # O Codex já comenta problemas pontuais na linha; esta revisão olha o PR como um todo e deixa um
-# único comentário de resumo, em português, atualizado a cada push.
+# comentário de resumo em português a cada execução (cada push gera uma revisão nova).
 # Usa a assinatura do Claude do dono do projeto (segredo CLAUDE_CODE_OAUTH_TOKEN), sem cobrança
 # por uso da API. Não é check obrigatório do ruleset: a revisão comenta, não bloqueia o merge.
 # PRs de fork e rascunhos são pulados (docs/adr/0031-revisao-automatica.md).
@@ -12,7 +12,8 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read
+  # write: a revisão é publicada como comentário no PR (gh pr comment).
+  pull-requests: write
   issues: read
   id-token: write
 
@@ -46,7 +47,10 @@ jobs:
             Leia a descrição do PR e o diff (gh pr diff), o CLAUDE.md e, conforme a área tocada,
             docs/SPEC.md, docs/ARQUITETURA.md, docs/padroes/ e os ADRs citados.
 
-            Escreva no comentário, com estas seções curtas:
+            Publique a revisão num único comentário do PR com `gh pr comment`. Só comentários
+            no GitHub contam: não entregue a revisão apenas como mensagem.
+
+            O comentário tem estas seções curtas:
             1. Resumo: o que o PR faz e por quê, em 2 ou 3 frases.
             2. Alinhamento: se respeita as regras que não podem ser quebradas do CLAUDE.md, a SPEC
                e os ADRs; aponte qualquer desvio.
@@ -61,4 +65,4 @@ jobs:
 
             Seja direto e não elogie à toa. Não altere arquivos.
           claude_args: |
-            --allowedTools "Bash(gh pr diff:*),Bash(gh pr view:*)"
+            --allowedTools "Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
