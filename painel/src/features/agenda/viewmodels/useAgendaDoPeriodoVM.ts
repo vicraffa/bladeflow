@@ -65,7 +65,7 @@ export function useAgendaDoPeriodoVM(visao: Exclude<Visao, 'dia'>) {
   const daUrl = parametros.get('data')
   const data = daUrl && DATA.test(daUrl) ? daUrl : hoje
 
-  const dias = diasDaVisao(visao, data)
+  const dias = useMemo(() => diasDaVisao(visao, data), [visao, data])
   const inicio = dias[0] ?? data
   const fim = dias[dias.length - 1] ?? data
   const periodo = useAgendaDoPeriodo(unidadeId, inicio, fim)
@@ -74,9 +74,7 @@ export function useAgendaDoPeriodoVM(visao: Exclude<Visao, 'dia'>) {
 
   const contagem = useMemo(
     () => contarPorDia(periodo.data ?? [], barbeiros.data ?? [], dias, textos.status.SEM_BARBEIRO),
-    // `dias` muda junto com início e fim.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [periodo.data, barbeiros.data, inicio, fim],
+    [periodo.data, barbeiros.data, dias],
   )
 
   const mudar = (muda: (p: URLSearchParams) => void) =>
