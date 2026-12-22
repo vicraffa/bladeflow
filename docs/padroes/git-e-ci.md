@@ -25,8 +25,8 @@
   - ativo, sem bypass, alvo na `main`;
   - restringe exclusão, exige histórico linear e PR (0 aprovações enquanto houver um único desenvolvedor, conversas resolvidas, só squash) e bloqueia force push;
   - sem assinatura obrigatória de commits por enquanto;
-  - **status checks obrigatórios (ativo desde 28/11/2026):** o job `api`, com origem GitHub Actions e "Require branches to be up to date before merging". Quando a `main` anda, o PR precisa de "Update branch" e de um CI verde de novo antes do merge;
-  - workflow novo com check obrigatório (`fronts`, `infra`): segue o padrão abaixo e só entra no ruleset depois de rodar uma vez num PR.
+  - **status checks obrigatórios (ativo desde 28/11/2026):** os jobs `api` e `fronts`, com origem GitHub Actions e "Require branches to be up to date before merging". Quando a `main` anda, o PR precisa de "Update branch" e de um CI verde de novo antes do merge;
+  - workflow novo com check obrigatório (`e2e`, `infra`): segue o padrão abaixo e só entra no ruleset depois de rodar uma vez num PR.
 - **Repositório:** só squash merge, com o título do PR como mensagem (Conventional Commits); branches apagadas depois do merge.
 - **Check obrigatório sempre presente:** um workflow cujo job é check obrigatório **não usa `paths` no gatilho**. Se usasse, um PR que não toca a pasta nunca receberia o status e ficaria bloqueado. A detecção de mudança acontece dentro do job (`git diff` contra a base), e os passos pesados só rodam quando a pasta mudou. Exemplo: `.github/workflows/api.yml`.
 - **Versionados de propósito:**
@@ -53,7 +53,8 @@ Um workflow por área. Os que são check obrigatório rodam em todo PR e decidem
 | Workflow | Quando | Passos |
 |---|---|---|
 | `api.yml` | todo PR e push na `main` (o `verify` só roda se mudar `api/**`, `compose.yaml`, `pacotes/api-client/**` ou o próprio workflow) | `./mvnw verify` (Spotless, testes com Testcontainers, Modulith/ArchUnit); exporta o OpenAPI e falha se diferir de `pacotes/api-client/openapi.json` |
-| `fronts.yml` | todo PR e push na `main` (os passos só rodam se mudar `painel/**`, `app/**`, `pacotes/**`, os arquivos do pnpm, `.nvmrc`, `.prettierignore` ou o próprio workflow) | `pnpm install --frozen-lockfile`, `format:check`, `lint`, `typecheck`, `test`, `build`. O E2E do painel entra num PR seguinte |
+| `fronts.yml` | todo PR e push na `main` (os passos só rodam se mudar `painel/**`, `app/**`, `pacotes/**`, os arquivos do pnpm, `.nvmrc`, `.prettierignore` ou o próprio workflow) | `pnpm install --frozen-lockfile`, `format:check`, `lint`, `typecheck`, `test`, `build`. O E2E do painel fica no `e2e.yml` |
+| `e2e.yml` | todo PR e push na `main` (os passos só rodam se mudar `painel/**`, `pacotes/**`, `api/**`, `compose.yaml`, os arquivos do pnpm, `.nvmrc` ou o próprio workflow) | Compila a API, instala as dependências e o Chromium e roda `pnpm --filter painel e2e` (PostgreSQL próprio na 5433, API na 8082, painel na 5180; ADR-0019). Na falha, guarda `painel/test-results/` como artefato por 7 dias. Vira check obrigatório depois do primeiro verde |
 | `revisao.yml` | todo PR aberto, atualizado, reaberto ou marcado como pronto | Revisão geral do Claude (`claude-code-action`) num comentário em português a cada execução, que complementa os apontamentos de linha do Codex; pula fork e rascunho; não é check obrigatório ([ADR-0031](../adr/0031-revisao-automatica.md)) |
 | `infra.yml` | `infra/**` | `tofu fmt -check`, `tofu validate`, `tflint`; `tofu plan` comentado no PR |
 | `deploy.yml` | push na `main` | Imagem da API → GHCR (tag = SHA); SSH na VPS como `deploy` → `docker compose pull api && docker compose up -d`, espera o readiness e volta para a imagem anterior se falhar; painel construído e copiado (`rsync`) para o volume do Caddy; `tofu apply` só manual (`workflow_dispatch`) |
