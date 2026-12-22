@@ -154,7 +154,7 @@ Detalhes em [`padroes/api.md`](padroes/api.md).
 
 | Job | Frequência | Seleção (recupera o que foi perdido) |
 |---|---|---|
-| `NAO_ATUALIZADO` | a cada 15 min | `status = 'AGENDADO' AND fim < agora - 1 h` |
+| `NAO_ATUALIZADO` | a cada 5 min | `status = 'AGENDADO' AND fim < agora - 1 h` |
 | Expiração de assinatura | a cada hora | `ATIVA` sem ciclo que cubra hoje (com cancelamento agendado → `CANCELADA`; sem → `EXPIRADA`) |
 | Avisos de vencimento (7 dias antes e no dia) | a cada hora, das 08:00 às 20:00 | ciclos cuja data de aviso já chegou, que ainda não venceram e não têm a notificação (`vencimento-7d:<cicloId>`, `vencimento-0d:<cicloId>`) |
 | Lembrete de 24 h | a cada 15 min | agendamentos `AGENDADO` com início entre agora e agora + 24 h, sem a notificação `lembrete:<agendamentoId>:<inicio>` |
