@@ -38,6 +38,7 @@ public class MarcarNaoAtualizados {
 
     @Scheduled(cron = "0 */5 * * * *", zone = "America/Sao_Paulo")
     @SchedulerLock(name = "agenda-marcar-nao-atualizados", lockAtMostFor = "PT4M")
+    @Transactional
     public void agendado() {
         executar();
     }

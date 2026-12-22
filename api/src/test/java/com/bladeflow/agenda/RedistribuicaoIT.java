@@ -53,7 +53,7 @@ class RedistribuicaoIT {
     @BeforeEach
     void preparar() throws Exception {
         relogio.reiniciar();
-        cenario = new CenarioDaAgenda(mvc, json, jdbc, senhas, 21);
+        cenario = new CenarioDaAgenda(mvc, json, jdbc, senhas, 23);
         admin = cenario.admin;
         outraUnidade = cenario.apoio.unidade(admin, "Outra unidade");
     }

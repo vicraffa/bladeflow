@@ -52,7 +52,7 @@ class RelatoriosIT {
     @BeforeEach
     void preparar() throws Exception {
         relogio.reiniciar();
-        cenario = new CenarioDaAgenda(mvc, json, jdbc, senhas, 41);
+        cenario = new CenarioDaAgenda(mvc, json, jdbc, senhas, 43);
         atendente = cenario.equipe("ATENDENTE");
         CenarioDaAgenda.Cliente semAssinatura = cenario.cliente();
         CenarioDaAgenda.Cliente assinante = cenario.cliente();

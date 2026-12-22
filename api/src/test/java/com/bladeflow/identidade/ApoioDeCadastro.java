@@ -16,6 +16,10 @@ import tools.jackson.databind.json.JsonMapper;
 class ApoioDeCadastro {
 
     static final String VERSAO_TERMOS = "2026-12";
+    // Cada gerador de telefone tem o seu contador: o DDD de uma classe não pode se repetir em outro
+    // gerador (ApoioDoCadastro, ApoioDeCadastro e os próprios de AutenticacaoIT, LimitesDeLoginIT,
+    // RestricoesDoBancoIT e ExpirarCadastrosPendentesIT), senão os números colidem conforme a ordem
+    // dos testes.
     private static final AtomicInteger SEQUENCIA = new AtomicInteger();
 
     private final MockMvc mvc;
