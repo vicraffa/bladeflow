@@ -34,6 +34,7 @@ public class ExpirarAssinaturas {
 
     @Scheduled(cron = "0 5 * * * *", zone = "America/Sao_Paulo")
     @SchedulerLock(name = "assinatura-expirar", lockAtMostFor = "PT30M")
+    @Transactional
     public void agendado() {
         executar();
     }
