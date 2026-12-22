@@ -8,8 +8,8 @@ import {
   hojeEmSaoPaulo,
   instanteEmSaoPaulo,
 } from '@bladeflow/dominio'
-import { useBarbeiros, useServicos } from '@/features/cadastros/model/cadastros'
 import { ErroDaApi, textoDoErro } from '@/lib/erros'
+import { useBarbeiros, useServicos } from '@/shared/model/catalogo'
 import { emMinutos, paraHora } from '../grade'
 import {
   useAgendaDoDia,

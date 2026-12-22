@@ -40,6 +40,24 @@ Painel (`painel/`) e app (`app/`) compartilham TypeScript, o cliente de API e as
 - **View:** só apresentação, por props. O ESLint (`@bladeflow/config-eslint/mvvm`) barra a API, o TanStack Query e o model dentro de `views/`.
 - Tela trivial (lista sem ação) pode ligar a View direto na query.
 
+### Reuso entre telas ([ADR-0032](../adr/0032-pasta-shared-e-index-das-telas.md))
+- **Antes de criar** um componente, um hook ou uma função, procure em `src/shared/`, nos `index.ts` das telas e em `pacotes/dominio`. Só crie se nada servir.
+- **Genérico usado por 2 ou mais telas** vai para `src/shared/`:
+  - `views/`: `BarraDaLista`, `ListaCarregando`, `ListaVazia`, `Paginacao`, `Secao`, `Situacao`;
+  - `model/`: `sessao`, `catalogo`, `agendamento`;
+  - `textos.ts`.
+
+  `shared/` não importa de `features/`.
+- **Bloco de negócio** (pagamento, correção de status, ações da assinatura, dia da agenda, visões de relatório) fica na tela de origem e sai pelo **`index.ts` público** dela. Outra tela importa só de `@/features/<tela>`. Se faltar algo, acrescente o export no `index.ts`.
+- **Sem ciclos entre telas.** Confira a direção das dependências no ADR-0032 antes de importar de outra tela.
+- O ESLint barra em `features/**`, exceto `previa`:
+  - `@/features/<tela>/<arquivo>`;
+  - o import relativo que sai da pasta da tela (`../../` numa camada, `../` na raiz da tela);
+  - em `views/`, hooks `use*` vindos de outra tela;
+  - o `import()` dinâmico que quebra qualquer uma dessas regras.
+
+  Em `shared/`, o ESLint barra qualquer import de tela.
+
 ## Painel (`painel/`)
 - Rotas, menus por perfil, telas e decisões de design: [`painel-v1.md`](../painel-v1.md). Tokens, ícones e componentes: [`design.md`](design.md).
 - React + Vite + React Router em modo biblioteca (`createBrowserRouter`). Em desenvolvimento, o proxy do Vite manda `/v1` para a API, na mesma origem, como o Caddy em produção ([ADR-0019](../adr/0019-painel-implementacao.md)). Componentes **shadcn/ui** em `src/components/ui` (gerados pela CLI e então nossos); Tailwind para estilo, sem CSS solto.
@@ -49,9 +67,10 @@ Painel (`painel/`) e app (`app/`) compartilham TypeScript, o cliente de API e as
   ├── app/            rotas, layout, providers (QueryClient, auth)
   ├── components/ui/  shadcn/ui
   ├── features/
-  │   ├── agenda/     model/, viewmodels/, views/, paginas/, textos.ts
+  │   ├── agenda/     model/, viewmodels/, views/, paginas/, textos.ts, index.ts (público)
   │   ├── assinaturas/
   │   └── ...
+  ├── shared/         views/, model/, textos.ts: o genérico de 2 ou mais telas (ADR-0032)
   └── lib/            api (instância do cliente), auth, utilitários
   ```
 - Responsivo de verdade (SPEC 3.1): a tela de controle de agendamentos funciona em 360 px de largura.

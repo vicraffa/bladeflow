@@ -26,7 +26,10 @@ import {
 } from '@/components/ui/table'
 import { textos } from '../textos'
 import type { BarbeirosVM, DetalheDoBarbeiroVM, NovoBarbeiroVM } from '../viewmodels/barbeiros'
-import { BarraDaLista, EditorDeSemana, ListaCarregando, ListaVazia, Secao, Situacao } from './comum'
+import { BarraDaLista, ListaCarregando, ListaVazia } from '@/shared/views/Listas'
+import { Secao } from '@/shared/views/Secao'
+import { Situacao } from '@/shared/views/Situacao'
+import { EditorDeSemana } from './comum'
 
 const t = textos.barbeiros
 

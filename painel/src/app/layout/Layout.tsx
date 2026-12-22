@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { temAlgum, telaInicial, type Perfil } from '@/features/sessao/model/perfis'
-import { useMe } from '@/features/sessao/model/sessao'
+import { useMe } from '@/shared/model/sessao'
 import { useLayoutVM } from './useLayoutVM'
 import { CarregandoPainel } from './views/Carregando'
 import { LayoutDoPainel } from './views/LayoutDoPainel'

@@ -1,6 +1,6 @@
 // ViewModels das três visões dos Relatórios: totais em cartões e linhas já formatadas.
 import { formatarData, formatarDinheiro } from '@bladeflow/dominio'
-import { useMe } from '@/features/sessao/model/sessao'
+import { useMe } from '@/shared/model/sessao'
 import {
   enderecoDoCsv,
   useCaixa,

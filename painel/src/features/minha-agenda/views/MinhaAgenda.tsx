@@ -9,9 +9,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
-import { textos as textosDaAgenda } from '@/features/agenda/textos'
-import { ListaDoDia } from '@/features/agenda/views/ListaDoDia'
-import { PainelDeDetalhe } from '@/features/agenda/views/Paineis'
+import { ListaDoDia, PainelDeDetalhe, textosDaAgenda } from '@/features/agenda'
 import { textos } from '../textos'
 import type { MinhaAgendaVM, useMeuDetalheVM } from '../viewmodels/useMinhaAgendaVM'
 

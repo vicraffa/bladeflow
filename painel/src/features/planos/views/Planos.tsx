@@ -25,13 +25,9 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import {
-  BarraDaLista,
-  ListaCarregando,
-  ListaVazia,
-  Secao,
-  Situacao,
-} from '@/features/cadastros/views/comum'
+import { BarraDaLista, ListaCarregando, ListaVazia } from '@/shared/views/Listas'
+import { Secao } from '@/shared/views/Secao'
+import { Situacao } from '@/shared/views/Situacao'
 import { textos as t } from '../textos'
 import type { EdicaoDePlanoVM, PlanosVM } from '../viewmodels/planos'
 

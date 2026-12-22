@@ -15,7 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { Paginacao } from '@/features/pendencias/views/Pendencias'
+import { Paginacao } from '@/shared/views/Listas'
 import { textos } from '../textos'
 import type { DadosDoClienteVM, FichaVM } from '../viewmodels/useFichaVM'
 

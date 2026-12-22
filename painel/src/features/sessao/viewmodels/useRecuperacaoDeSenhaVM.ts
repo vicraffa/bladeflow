@@ -5,8 +5,9 @@ import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 import { z } from 'zod'
 import { errosDeCampo, textoDoErro } from '@/lib/erros'
+import { consultaDoMe } from '@/shared/model/sessao'
 import { telaInicial } from '../model/perfis'
-import { consultaDoMe, usePedirCodigo, useRedefinirSenha } from '../model/sessao'
+import { usePedirCodigo, useRedefinirSenha } from '../model/sessao'
 import { errosDaSessao, textos } from '../textos'
 
 const schemaTelefone = z.object({

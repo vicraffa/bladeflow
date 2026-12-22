@@ -10,18 +10,16 @@ import {
   paraTextoDeValor,
   paraValorDaApi,
 } from '@bladeflow/dominio'
+import { useBarbeiros, useServicos, useUnidades } from '@/shared/model/catalogo'
 import {
   useApagarBloqueio,
   useAtivacaoDoBarbeiro,
   useBarbeiro,
-  useBarbeiros,
   useBloquear,
   useCriarBarbeiro,
   useDefinirJornada,
   useDefinirServicosDoBarbeiro,
   useRealocarBarbeiro,
-  useServicos,
-  useUnidades,
 } from '../model/cadastros'
 import { minutos, naGrade } from '../model/semana'
 import { textos } from '../textos'

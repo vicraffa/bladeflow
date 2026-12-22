@@ -1,6 +1,7 @@
 // Montagem da agenda do dia a partir da API: funções puras, sem React, testadas à parte.
 // Horas de parede de São Paulo em `HH:mm` (ADR-0004).
 import { dataCivilEmSaoPaulo, formatarHora } from '@bladeflow/dominio'
+import type { Agendamento } from '@/shared/model/agendamento'
 import { emMinutos, paraHora } from '../grade'
 import type {
   AgendamentoNaAgenda,
@@ -10,7 +11,7 @@ import type {
   StatusDoAgendamento,
   TipoDeEtiqueta,
 } from '../tipos'
-import type { Agendamento, Grade } from './agenda'
+import type { Grade } from './agenda'
 
 /** Coluna com o expediente, usado para achar os intervalos livres. */
 export interface ColunaMontada extends ColunaDeBarbeiro {
@@ -20,13 +21,6 @@ export interface ColunaMontada extends ColunaDeBarbeiro {
 export const SEM_BARBEIRO = 'sem-barbeiro'
 const PADRAO: Faixa = { inicio: '08:00', fim: '20:00' }
 const FIM_DO_DIA = '24:00'
-
-/** Data civil somada de `dias` (`2026-12-04` + 1 → `2026-12-05`). */
-export function somarDias(dataCivil: string, dias: number): string {
-  const [ano, mes, dia] = dataCivil.split('-').map(Number)
-  const d = new Date(Date.UTC(ano ?? 0, (mes ?? 1) - 1, (dia ?? 1) + dias))
-  return d.toISOString().slice(0, 10)
-}
 
 /** Hora de parede de um instante, presa ao dia mostrado (o que passa da meia-noite é cortado). */
 function horaNoDia(iso: string, data: string, lado: 'inicio' | 'fim'): string {

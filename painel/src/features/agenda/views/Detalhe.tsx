@@ -1,11 +1,10 @@
 // Detalhe do agendamento (`/agenda/:id`) ligado ao ViewModel: painel lateral, cancelamento e
 // correção do "Não atualizado".
-import { DialogoDeCorrigirStatus } from '@/features/pendencias/views/Pendencias'
 import {
   DialogoDeAnularPagamento,
   DialogoDeCorrigirPagamento,
-} from '@/features/pagamento/views/DialogosDoPagamento'
-import { RegistrarPagamento } from '@/features/pagamento/views/RegistrarPagamento'
+  RegistrarPagamento,
+} from '@/features/pagamento'
 import {
   Sheet,
   SheetContent,
@@ -18,6 +17,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { textos } from '../textos'
 import type { DetalheVM } from '../viewmodels/useDetalheVM'
 import { DialogoDeCancelamento, PainelDeDetalhe } from './Paineis'
+import { DialogoDeCorrigirStatus } from './DialogoDeCorrigirStatus'
 
 export function DetalheConectado({ vm }: { vm: DetalheVM }) {
   if (!vm.pronto) {

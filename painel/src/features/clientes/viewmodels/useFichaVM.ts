@@ -9,8 +9,8 @@ import {
   formatarHora,
   formatarTelefone,
 } from '@bladeflow/dominio'
-import { textos as textosDaAgenda } from '@/features/agenda/textos'
-import { textos as textosDoPagamento } from '@/features/pagamento/textos'
+import { textosDaAgenda } from '@/features/agenda'
+import { textosDoPagamento } from '@/features/pagamento'
 import { ErroDaApi, textoDoErro } from '@/lib/erros'
 import {
   OBSERVACOES_MAXIMO,

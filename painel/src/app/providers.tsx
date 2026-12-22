@@ -1,8 +1,8 @@
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Toaster } from '@/components/ui/sonner'
-import { sessaoKeys } from '@/features/sessao/model/sessao'
 import { aoEncerrarSessao } from '@/lib/sessao'
+import { sessaoKeys } from '@/shared/model/sessao'
 import { criarQueryClient } from './queryClient'
 
 interface ProvidersProps {

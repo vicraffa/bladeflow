@@ -1,13 +1,13 @@
 // Pendências (`/pendencias`) ligada ao ViewModel: abas, tabelas e as ações das linhas.
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { RegistrarPagamento } from '@/features/pagamento/views/RegistrarPagamento'
+import { DialogoDeCorrigirStatus } from '@/features/agenda'
+import { RegistrarPagamento } from '@/features/pagamento'
+import { Paginacao } from '@/shared/views/Listas'
 import { textos } from '../textos'
 import { usePendenciasVM, type PendenciasVM } from '../viewmodels/usePendenciasVM'
 import {
   AbasDePendencias,
-  DialogoDeCorrigirStatus,
-  Paginacao,
   PainelDeAtribuirBarbeiro,
   TabelaDePendencias,
   TabelaSemPagamento,

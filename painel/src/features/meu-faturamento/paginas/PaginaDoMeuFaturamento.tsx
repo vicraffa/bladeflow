@@ -1,14 +1,14 @@
 // Meu faturamento (`/meu-faturamento`, só BARBEIRO; rodada 4): a produção dele no período, pela
 // mesma rota dos Relatórios (a API prende o barbeiro ao próprio cadastro, ADR-0028).
-import { textos } from '@/features/relatorios/textos'
-import { useFiltroDoRelatorio } from '@/features/relatorios/viewmodels/periodo'
-import { useProducaoVM } from '@/features/relatorios/viewmodels/visoes'
 import {
   BarraDoPeriodo,
   Cartoes,
   EstadoDoRelatorio,
   TabelaDoRelatorio,
-} from '@/features/relatorios/views/comum'
+  textosDosRelatorios as textos,
+  useFiltroDoRelatorio,
+  useProducaoVM,
+} from '@/features/relatorios'
 
 const AJUDA =
   'Seus atendimentos concluídos no período. Assinatura pelo preço do serviço com você na reserva; avulso já com o desconto. Gorjetas à parte.'

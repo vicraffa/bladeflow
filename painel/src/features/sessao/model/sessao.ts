@@ -1,36 +1,11 @@
-// Model da sessão: um hook do TanStack Query por operação.
-import type { Esquemas } from '@bladeflow/api-client'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+// Model da tela de login: entrar e recuperar a senha. A sessão de quem está logado fica em @/shared/model/sessao.
+import { useMutation } from '@tanstack/react-query'
 import { api, exigir } from '@/lib/api'
-
-export type Me = Esquemas['MeResponse']
-
-export const sessaoKeys = {
-  me: ['sessao', 'me'] as const,
-}
-
-export const consultaDoMe = {
-  queryKey: sessaoKeys.me,
-  queryFn: () => exigir(api.GET('/v1/me')),
-  staleTime: 5 * 60_000,
-}
-
-export function useMe() {
-  return useQuery(consultaDoMe)
-}
 
 export function useEntrar() {
   return useMutation({
     mutationFn: (dados: { telefone: string; senha: string }) =>
       exigir(api.POST('/v1/auth/login', { body: { ...dados, canal: 'PAINEL' } })),
-  })
-}
-
-export function useSair() {
-  const cliente = useQueryClient()
-  return useMutation({
-    mutationFn: () => exigir(api.POST('/v1/auth/logout')),
-    onSettled: () => cliente.clear(),
   })
 }
 

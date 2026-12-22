@@ -4,10 +4,9 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { formatarDataHora, formatarDinheiro, formatarHora } from '@bladeflow/dominio'
-import { useCancelarAgendamento, type Agendamento } from '@/features/agenda/model/agenda'
-import { useCorrecaoDeStatus } from '@/features/agenda/viewmodels/useCorrecaoDeStatus'
-import { textos as textosDaAgenda } from '@/features/agenda/textos'
+import { textosDaAgenda, useCancelarAgendamento, useCorrecaoDeStatus } from '@/features/agenda'
 import { textoDoErro } from '@/lib/erros'
+import type { Agendamento } from '@/shared/model/agendamento'
 import {
   TAMANHO_DA_PAGINA,
   useAtribuirBarbeiro,

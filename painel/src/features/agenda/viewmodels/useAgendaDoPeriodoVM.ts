@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { formatarDataPorExtenso, hojeEmSaoPaulo } from '@bladeflow/dominio'
-import { useBarbeiros } from '@/features/cadastros/model/cadastros'
+import { useBarbeiros } from '@/shared/model/catalogo'
 import { useAgendaDoPeriodo } from '../model/agenda'
 import {
   andar,
