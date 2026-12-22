@@ -15,6 +15,9 @@ Thumbs.db
 .claude/settings.local.json
 .claude/worktrees/
 
+# Design local (nunca versionado)
+docs/design/
+
 # Java / Maven
 target/
 

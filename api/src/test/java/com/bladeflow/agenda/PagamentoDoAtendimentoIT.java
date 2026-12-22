@@ -60,7 +60,7 @@ class PagamentoDoAtendimentoIT {
     @BeforeEach
     void preparar() throws Exception {
         relogio.reiniciar();
-        cenario = new CenarioDaAgenda(mvc, json, jdbc, senhas, 31);
+        cenario = new CenarioDaAgenda(mvc, json, jdbc, senhas, 36);
         atendente = cenario.equipe("ATENDENTE");
         cliente = cenario.cliente();
         agendamento = cenario.id(cenario.agendar(cliente.token(), SEGUNDA, "10:00", cenario.ana));

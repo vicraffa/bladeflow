@@ -134,6 +134,22 @@ class StatusDoAgendamentoIT {
     }
 
     @Test
+    void peloAgendadorTambemGravaAAuditoria() throws Exception {
+        avancar(ATE_O_INICIO.plusMinutes(90));
+        job.agendado();
+
+        assertThat(cenario.status(agendamento)).isEqualTo("NAO_ATUALIZADO");
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM auditoria WHERE entidade_id = ?"
+                                        + " AND acao = 'AGENDAMENTO_STATUS_ALTERADO'"
+                                        + " AND usuario_id IS NULL",
+                                Integer.class,
+                                agendamento))
+                .isEqualTo(1);
+    }
+
+    @Test
     void correcaoParaCanceladoPedeOMotivo() throws Exception {
         avancar(ATE_O_INICIO.plusHours(2));
         job.executar();
