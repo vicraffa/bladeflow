@@ -1,13 +1,9 @@
 // Peças de apresentação comuns dos Cadastros (sem design no Figma: montadas com o catálogo do
 // design.md e aprovadas por captura).
-import type { ReactNode } from 'react'
 import { Plus, X } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { textos } from '../textos'
 import type { EdicaoDeSemanaVM } from '../viewmodels/comum'
@@ -38,101 +34,6 @@ export function AbasDosCadastros({ unidade }: { unidade: string | null }) {
         </NavLink>
       ))}
     </nav>
-  )
-}
-
-export function BarraDaLista({
-  filtro,
-  filtroMarcado,
-  aoFiltrar,
-  acao,
-  aoAgir,
-}: {
-  filtro: string
-  filtroMarcado: boolean
-  aoFiltrar: (marcado: boolean) => void
-  acao: string
-  aoAgir: () => void
-}) {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex items-center gap-2">
-        <Checkbox
-          id="filtro-inativos"
-          checked={filtroMarcado}
-          onCheckedChange={(v) => aoFiltrar(v === true)}
-        />
-        <Label htmlFor="filtro-inativos" className="font-normal">
-          {filtro}
-        </Label>
-      </div>
-      <Button onClick={aoAgir}>
-        <Plus aria-hidden />
-        {acao}
-      </Button>
-    </div>
-  )
-}
-
-export function Situacao({ ativo, feminino = false }: { ativo: boolean; feminino?: boolean }) {
-  const texto = ativo
-    ? feminino
-      ? textos.comum.ativa
-      : textos.comum.ativo
-    : feminino
-      ? textos.comum.inativa
-      : textos.comum.inativo
-  return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium',
-        ativo
-          ? 'border-status-concluido-borda bg-status-concluido-bg text-status-concluido-texto'
-          : 'border-status-cancelado-borda bg-status-cancelado-bg text-status-cancelado-texto',
-      )}
-    >
-      {texto}
-    </span>
-  )
-}
-
-export function Secao({
-  titulo,
-  ajuda,
-  children,
-  className,
-}: {
-  titulo: string
-  ajuda?: string
-  children: ReactNode
-  className?: string
-}) {
-  return (
-    <section className={cn('flex flex-col gap-4', className)} aria-label={titulo}>
-      <div className="flex flex-col gap-1">
-        <h2 className="text-base font-semibold">{titulo}</h2>
-        {ajuda && <p className="text-xs text-muted-foreground">{ajuda}</p>}
-      </div>
-      {children}
-    </section>
-  )
-}
-
-export function ListaCarregando() {
-  return (
-    <div className="flex flex-col gap-2" aria-busy="true" aria-label={textos.comum.carregando}>
-      <Skeleton className="h-10 w-full" />
-      <Skeleton className="h-12 w-full" />
-      <Skeleton className="h-12 w-full" />
-    </div>
-  )
-}
-
-export function ListaVazia({ texto }: { texto: string }) {
-  return (
-    <p className="rounded-md border border-border bg-sidebar px-4 py-8 text-center text-sm text-muted-foreground">
-      {texto}
-    </p>
   )
 }
 

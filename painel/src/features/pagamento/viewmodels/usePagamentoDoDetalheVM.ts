@@ -10,9 +10,9 @@ import {
   paraTextoDeValor,
   paraValorDaApi,
 } from '@bladeflow/dominio'
-import type { Agendamento } from '@/features/agenda/model/agenda'
-import { useMe } from '@/features/sessao/model/sessao'
 import { textoDoErro } from '@/lib/erros'
+import type { Agendamento } from '@/shared/model/agendamento'
+import { useMe } from '@/shared/model/sessao'
 import {
   useAnularPagamento,
   useCorrigirPagamento,

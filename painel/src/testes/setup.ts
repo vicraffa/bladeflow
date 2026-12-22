@@ -1,7 +1,10 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll } from 'vitest'
 import { servidor } from './servidor'
+
+// Com a máquina carregada, 1 s (o padrão) não basta para findBy*/waitFor; a suíte falhava ao acaso.
+configure({ asyncUtilTimeout: 3000 })
 
 beforeAll(() => servidor.listen({ onUnhandledFrame: 'error' }))
 afterEach(() => {

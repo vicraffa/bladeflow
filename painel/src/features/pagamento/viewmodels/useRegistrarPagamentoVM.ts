@@ -11,9 +11,9 @@ import {
   paraTextoDeValor,
   paraValorDaApi,
 } from '@bladeflow/dominio'
-import { useAgendamento, type Agendamento } from '@/features/agenda/model/agenda'
-import { useMe } from '@/features/sessao/model/sessao'
 import { textoDoErro } from '@/lib/erros'
+import { useAgendamento, type Agendamento } from '@/shared/model/agendamento'
+import { useMe } from '@/shared/model/sessao'
 import { useAplicarDesconto, useRegistrarPagamento, type Forma } from '../model/pagamento'
 import { textos } from '../textos'
 

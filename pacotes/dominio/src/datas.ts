@@ -63,3 +63,10 @@ function partesDaData(dataCivil: string): [number, number, number] {
   if (!partes) throw new Error('data civil inválida')
   return [Number(partes[1]), Number(partes[2]), Number(partes[3])]
 }
+
+/** Data civil somada de `dias` (`2026-12-04` + 1 → `2026-12-05`). */
+export function somarDias(dataCivil: string, dias: number): string {
+  const [ano, mes, dia] = dataCivil.split('-').map(Number)
+  const d = new Date(Date.UTC(ano ?? 0, (mes ?? 1) - 1, (dia ?? 1) + dias))
+  return d.toISOString().slice(0, 10)
+}

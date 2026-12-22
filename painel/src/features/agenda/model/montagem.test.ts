@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Agendamento, Grade } from './agenda'
+import type { Agendamento } from '@/shared/model/agendamento'
+import type { Grade } from './agenda'
 import { itensDaLista, limitesDaGrade, montarColunas, SEM_BARBEIRO, subtrair } from './montagem'
 import { horariosDoEncaixe } from '../viewmodels/useNovoAgendamentoVM'
 import { avisoDoCredito } from '../viewmodels/useDetalheVM'

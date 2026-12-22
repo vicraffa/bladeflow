@@ -3,30 +3,17 @@
 import type { Esquemas } from '@bladeflow/api-client'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, exigir } from '@/lib/api'
+import { cadastrosKeys } from '@/shared/model/catalogo'
 
-export type Unidade = Esquemas['UnidadeResposta']
 export type Intervalo = Esquemas['IntervaloResposta']
 export type IntervaloEnviado = Esquemas['IntervaloJson']
 export type Excecao = Esquemas['ExcecaoResposta']
-export type Servico = Esquemas['ServicoResposta']
-export type Barbeiro = Esquemas['BarbeiroResposta']
 export type BarbeiroDetalhe = Esquemas['BarbeiroDetalheResposta']
 export type Bloqueio = Esquemas['BloqueioResposta']
 export type DadosDaUnidade = Esquemas['UnidadeRequest']
 export type DadosDoServico = Esquemas['ServicoRequest']
 export type DadosDoBarbeiro = Esquemas['BarbeiroRequest']
 export type PrecoDoBarbeiro = Esquemas['PrecoRequest']
-
-export const cadastrosKeys = {
-  tudo: ['cadastros'] as const,
-  unidades: (incluirInativas: boolean) => ['cadastros', 'unidades', { incluirInativas }] as const,
-  unidade: (id: number) => ['cadastros', 'unidades', id] as const,
-  excecoes: (unidadeId: number) => ['cadastros', 'unidades', unidadeId, 'excecoes'] as const,
-  servicos: (incluirInativos: boolean) => ['cadastros', 'servicos', { incluirInativos }] as const,
-  barbeiros: (unidadeId: number | null, incluirInativos: boolean) =>
-    ['cadastros', 'barbeiros', { unidadeId, incluirInativos }] as const,
-  barbeiro: (id: number) => ['cadastros', 'barbeiros', id] as const,
-}
 
 function useMutacaoDoCadastro<V, R>(executar: (variaveis: V) => Promise<R>) {
   const cliente = useQueryClient()
@@ -37,14 +24,6 @@ function useMutacaoDoCadastro<V, R>(executar: (variaveis: V) => Promise<R>) {
 }
 
 // Unidades
-
-export function useUnidades(incluirInativas = false) {
-  return useQuery({
-    queryKey: cadastrosKeys.unidades(incluirInativas),
-    queryFn: () =>
-      exigir(api.GET('/v1/unidades', { params: { query: { incluirInativos: incluirInativas } } })),
-  })
-}
 
 export function useCriarUnidade() {
   return useMutacaoDoCadastro((dados: DadosDaUnidade) =>
@@ -129,13 +108,6 @@ export function useApagarExcecao() {
 
 // Serviços
 
-export function useServicos(incluirInativos = false) {
-  return useQuery({
-    queryKey: cadastrosKeys.servicos(incluirInativos),
-    queryFn: () => exigir(api.GET('/v1/servicos', { params: { query: { incluirInativos } } })),
-  })
-}
-
 export function useCriarServico() {
   return useMutacaoDoCadastro((dados: DadosDoServico) =>
     exigir(api.POST('/v1/servicos', { body: dados })),
@@ -157,18 +129,6 @@ export function useAtivacaoDoServico() {
 }
 
 // Barbeiros
-
-export function useBarbeiros(unidadeId: number | null, incluirInativos = false) {
-  return useQuery({
-    queryKey: cadastrosKeys.barbeiros(unidadeId, incluirInativos),
-    queryFn: () =>
-      exigir(
-        api.GET('/v1/barbeiros', {
-          params: { query: { unidadeId: unidadeId ?? undefined, incluirInativos } },
-        }),
-      ),
-  })
-}
 
 export function useBarbeiro(id: number) {
   return useQuery({

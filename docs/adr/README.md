@@ -38,6 +38,7 @@ Cada ADR registra uma decisão técnica: o contexto, o que foi decidido, as alte
 | [0029](0029-csrf-do-painel.md) | CSRF do painel: o cookie de acesso vira Bearer depois do filtro de CSRF (substitui em parte o 0015) | Aceito |
 | [0030](0030-equipe.md) | Equipe: perfis por SQL condicional e trava dos ADMIN | Aceito |
 | [0031](0031-revisao-automatica.md) | Revisão geral automática dos PRs com o Claude Code Action e a assinatura do Claude, junto com o Codex | Aceito |
+| [0032](0032-pasta-shared-e-index-das-telas.md) | Painel: pasta `shared/` para o genérico, `index.ts` público por tela e barreira no ESLint entre telas | Aceito |
 
 ## Modelo
 

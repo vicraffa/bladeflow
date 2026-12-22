@@ -3,14 +3,14 @@
 import { useParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { textos as textosDaAssinatura } from '@/features/assinaturas/textos'
 import {
+  AcoesDaLinha,
   acoesPossiveis,
+  DialogosDaAssinatura,
+  textosDaAssinatura,
   useAcoesDaAssinatura,
   type AcoesDaAssinaturaVM,
-} from '@/features/assinaturas/viewmodels/useAcoesDaAssinatura'
-import { AcoesDaLinha } from '@/features/assinaturas/views/Assinaturas'
-import { DialogosDaAssinatura } from '@/features/assinaturas/views/Dialogos'
+} from '@/features/assinaturas'
 import type { FichaDoCliente } from '../model/clientes'
 import { textos } from '../textos'
 import { useDadosDoClienteVM, useFichaVM, type FichaVM } from '../viewmodels/useFichaVM'

@@ -1,8 +1,7 @@
 // Filtro dos Relatórios na URL (`?periodo=&de=&ate=&unidade=`): atalhos de período em datas de
 // São Paulo, personalizado validado como na API (até 366 dias) e a unidade do topo.
 import { useSearchParams } from 'react-router'
-import { formatarData, hojeEmSaoPaulo } from '@bladeflow/dominio'
-import { somarDias } from '@/features/agenda/model/montagem'
+import { formatarData, hojeEmSaoPaulo, somarDias } from '@bladeflow/dominio'
 import type { FiltroDoRelatorio } from '../model/relatorios'
 import { textos } from '../textos'
 

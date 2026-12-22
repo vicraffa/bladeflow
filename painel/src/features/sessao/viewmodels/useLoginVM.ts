@@ -5,8 +5,9 @@ import { useForm } from 'react-hook-form'
 import { useLocation, useNavigate } from 'react-router'
 import { z } from 'zod'
 import { textoDoErro } from '@/lib/erros'
+import { consultaDoMe } from '@/shared/model/sessao'
 import { telaInicial } from '../model/perfis'
-import { consultaDoMe, useEntrar } from '../model/sessao'
+import { useEntrar } from '../model/sessao'
 import { errosDaSessao, textos } from '../textos'
 
 const schema = z.object({

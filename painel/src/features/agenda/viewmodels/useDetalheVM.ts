@@ -8,18 +8,16 @@ import {
   formatarTelefone,
   dataCivilEmSaoPaulo,
 } from '@bladeflow/dominio'
-import { useUnidades } from '@/features/cadastros/model/cadastros'
-import { textos as textosDoPagamento, type FormaDePagamento } from '@/features/pagamento/textos'
-import { usePagamentoDoDetalheVM } from '@/features/pagamento/viewmodels/usePagamentoDoDetalheVM'
-import { useMe } from '@/features/sessao/model/sessao'
-import { ErroDaApi, textoDoErro } from '@/lib/erros'
 import {
-  useAgendamento,
-  useCancelarAgendamento,
-  useMudarStatus,
-  type Agendamento,
-  type MudancaDeStatus,
-} from '../model/agenda'
+  textosDoPagamento,
+  usePagamentoDoDetalheVM,
+  type FormaDePagamento,
+} from '@/features/pagamento'
+import { ErroDaApi, textoDoErro } from '@/lib/erros'
+import { useAgendamento, type Agendamento } from '@/shared/model/agendamento'
+import { useUnidades } from '@/shared/model/catalogo'
+import { useMe } from '@/shared/model/sessao'
+import { useCancelarAgendamento, useMudarStatus, type MudancaDeStatus } from '../model/agenda'
 import { etiquetasDe, statusNaAgenda } from '../model/montagem'
 import { useCorrecaoDeStatus } from './useCorrecaoDeStatus'
 import { textos } from '../textos'

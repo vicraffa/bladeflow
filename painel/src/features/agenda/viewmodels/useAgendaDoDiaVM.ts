@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
-import { formatarDataPorExtenso, hojeEmSaoPaulo, minutosDoDiaEmSaoPaulo } from '@bladeflow/dominio'
+import {
+  formatarDataPorExtenso,
+  hojeEmSaoPaulo,
+  minutosDoDiaEmSaoPaulo,
+  somarDias,
+} from '@bladeflow/dominio'
 import { paraHora } from '../grade'
 import { useAgendaDoDia, useGradeDoDia } from '../model/agenda'
 import {
@@ -9,7 +14,6 @@ import {
   minimoParaAgendar,
   montarColunas,
   paraCartao,
-  somarDias,
 } from '../model/montagem'
 import { textos } from '../textos'
 import { useUnidadeDaAgenda } from './useUnidadeDaAgenda'

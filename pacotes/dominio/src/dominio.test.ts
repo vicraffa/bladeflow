@@ -14,6 +14,7 @@ import {
   minutosDoDiaEmSaoPaulo,
   paraTextoDeValor,
   paraValorDaApi,
+  somarDias,
 } from '.'
 
 const espaco = ' '
@@ -102,5 +103,18 @@ describe('centavos (só exibição)', () => {
     expect(() => emCentavos('40,00')).toThrow()
     expect(() => emCentavos('40.5')).toThrow()
     expect(() => deCentavos(-1)).toThrow()
+  })
+})
+
+describe('somarDias', () => {
+  it('soma e subtrai dias na data civil', () => {
+    expect(somarDias('2026-12-04', 1)).toBe('2026-12-05')
+    expect(somarDias('2026-12-04', -6)).toBe('2026-11-28')
+  })
+
+  it('vira o mês e o ano', () => {
+    expect(somarDias('2026-12-31', 1)).toBe('2027-01-01')
+    expect(somarDias('2026-03-01', -1)).toBe('2026-02-28')
+    expect(somarDias('2028-03-01', -1)).toBe('2028-02-29')
   })
 })

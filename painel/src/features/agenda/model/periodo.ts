@@ -1,8 +1,8 @@
 // Montagem das visões Semana e Mês: contagem de agendamentos por dia e barbeiro (painel-v1.md).
 // Funções puras sobre datas civis (`2026-12-14`) de São Paulo, sem React, testadas à parte.
-import { dataCivilEmSaoPaulo } from '@bladeflow/dominio'
-import type { Agendamento } from './agenda'
-import { SEM_BARBEIRO, somarDias } from './montagem'
+import { dataCivilEmSaoPaulo, somarDias } from '@bladeflow/dominio'
+import type { Agendamento } from '@/shared/model/agendamento'
+import { SEM_BARBEIRO } from './montagem'
 
 export type Visao = 'dia' | 'semana' | 'mes'
 

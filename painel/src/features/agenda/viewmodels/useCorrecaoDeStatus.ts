@@ -4,9 +4,10 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { formatarHora } from '@bladeflow/dominio'
-import { useMe } from '@/features/sessao/model/sessao'
 import { textoDoErro } from '@/lib/erros'
-import { useMudarStatus, type Agendamento, type MudancaDeStatus } from '../model/agenda'
+import { useMe } from '@/shared/model/sessao'
+import type { Agendamento } from '@/shared/model/agendamento'
+import { useMudarStatus, type MudancaDeStatus } from '../model/agenda'
 import { textos } from '../textos'
 
 const t = textos.detalheVM

@@ -1,7 +1,7 @@
 // Clientes (`/clientes`) ligada ao ViewModel.
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Paginacao } from '@/features/pendencias/views/Pendencias'
+import { Paginacao } from '@/shared/views/Listas'
 import { textos } from '../textos'
 import { useClientesVM } from '../viewmodels/useClientesVM'
 import { BarraDeClientes, TabelaDeClientes } from '../views/Clientes'

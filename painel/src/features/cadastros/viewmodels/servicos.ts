@@ -4,13 +4,8 @@ import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { formatarDinheiro, paraTextoDeValor, paraValorDaApi } from '@bladeflow/dominio'
-import {
-  useAtivacaoDoServico,
-  useCriarServico,
-  useEditarServico,
-  useServicos,
-  type Servico,
-} from '../model/cadastros'
+import { useServicos, type Servico } from '@/shared/model/catalogo'
+import { useAtivacaoDoServico, useCriarServico, useEditarServico } from '../model/cadastros'
 import { textos } from '../textos'
 import { avisarErro, mostrarErroNoFormulario } from './comum'
 

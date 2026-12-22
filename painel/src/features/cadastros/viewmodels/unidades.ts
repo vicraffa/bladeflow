@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { formatarData, formatarTelefone } from '@bladeflow/dominio'
+import { useUnidades, type Unidade } from '@/shared/model/catalogo'
 import {
   useApagarExcecao,
   useAtivacaoDaUnidade,
@@ -13,8 +14,6 @@ import {
   useExcecoes,
   useUnidade,
   useGravarExcecao,
-  useUnidades,
-  type Unidade,
 } from '../model/cadastros'
 import { naGrade, minutos, resumoDaSemana } from '../model/semana'
 import { textos } from '../textos'

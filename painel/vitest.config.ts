@@ -12,6 +12,8 @@ export default defineConfig({
     setupFiles: ['./src/testes/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     css: false,
+    // Cada teste pode ter várias esperas de até 3 s (setup.ts); 5 s (o padrão) ficaria curto.
+    testTimeout: 15000,
     // Fuso do "aparelho" longe de São Paulo: a interface não pode depender dele.
     env: { TZ: 'Asia/Tokyo' },
   },

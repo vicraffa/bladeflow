@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Agendamento } from './agenda'
+import type { Agendamento } from '@/shared/model/agendamento'
 import { SEM_BARBEIRO } from './montagem'
 import {
   andar,

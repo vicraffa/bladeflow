@@ -10,21 +10,21 @@ import {
   formatarHora,
   hojeEmSaoPaulo,
   minutosDoDiaEmSaoPaulo,
+  somarDias,
 } from '@bladeflow/dominio'
-import { paraHora } from '@/features/agenda/grade'
-import { useAgendamento, type Agendamento } from '@/features/agenda/model/agenda'
 import {
   etiquetasDe,
   itensDaLista,
   limitesDaGrade,
   montarColunas,
   paraCartao,
-  somarDias,
+  paraHora,
   statusNaAgenda,
-} from '@/features/agenda/model/montagem'
-import { textos as textosDaAgenda } from '@/features/agenda/textos'
-import { textos as textosDoPagamento } from '@/features/pagamento/textos'
+  textosDaAgenda,
+} from '@/features/agenda'
+import { textosDoPagamento } from '@/features/pagamento'
 import { ErroDaApi } from '@/lib/erros'
+import { useAgendamento, type Agendamento } from '@/shared/model/agendamento'
 import { useMeuDia, useMinhaGrade } from '../model/minhaAgenda'
 import { textos } from '../textos'
 

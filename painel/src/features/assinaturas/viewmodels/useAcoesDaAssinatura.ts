@@ -11,15 +11,15 @@ import {
   paraTextoDeValor,
   paraValorDaApi,
 } from '@bladeflow/dominio'
-import { useUnidades } from '@/features/cadastros/model/cadastros'
-import { textos as textosDoPagamento } from '@/features/pagamento/textos'
 import {
   MOTIVO_MAXIMO,
   MOTIVO_MINIMO,
   type PagamentoDoDetalheVM,
-} from '@/features/pagamento/viewmodels/usePagamentoDoDetalheVM'
-import { useMe } from '@/features/sessao/model/sessao'
+  textosDoPagamento,
+} from '@/features/pagamento'
 import { textoDoErro } from '@/lib/erros'
+import { useUnidades } from '@/shared/model/catalogo'
+import { useMe } from '@/shared/model/sessao'
 import type { Esquemas } from '@bladeflow/api-client'
 import {
   useCancelar,

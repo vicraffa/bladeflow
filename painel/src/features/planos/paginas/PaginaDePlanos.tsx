@@ -1,6 +1,6 @@
 // Planos (`/planos`, só ADMIN) ligada aos ViewModels. O painel monta depois dos serviços
 // carregados, para o formulário começar com a lista completa.
-import { useServicos } from '@/features/cadastros/model/cadastros'
+import { useServicos } from '@/shared/model/catalogo'
 import { useEdicaoDePlanoVM, usePlanosVM, type PlanosVM } from '../viewmodels/planos'
 import { ListaDePlanos, PainelDePlano } from '../views/Planos'
 

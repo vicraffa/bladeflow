@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router'
-import { useUnidades } from '@/features/cadastros/model/cadastros'
+import { useUnidades } from '@/shared/model/catalogo'
 
 /**
  * Unidade da agenda a partir da URL. Sem unidade ("Todas as unidades"): com uma unidade só, usa

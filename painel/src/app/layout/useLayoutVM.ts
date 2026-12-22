@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useMatches, useNavigate, useSearchParams } from 'react-router'
-import { useUnidades } from '@/features/cadastros/model/cadastros'
 import { rotuloDosPerfis } from '@/features/sessao/model/perfis'
 import { iniciais } from '@/lib/iniciais'
-import { useMe, useSair } from '@/features/sessao/model/sessao'
 import { lembrarUnidade, lerUnidadeLembrada } from '@/lib/unidadeLembrada'
 import { useContagemDePendencias } from '@/features/pendencias/model/pendencias'
+import { useUnidades } from '@/shared/model/catalogo'
+import { useMe, useSair } from '@/shared/model/sessao'
 import { menuDoUsuario } from '../menu'
 
 export const PARAMETRO_UNIDADE = 'unidade'

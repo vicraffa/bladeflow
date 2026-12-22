@@ -25,8 +25,9 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { BarraDaLista, ListaCarregando, ListaVazia, Secao } from '@/features/cadastros/views/comum'
 import { cn } from '@/lib/utils'
+import { BarraDaLista, ListaCarregando, ListaVazia } from '@/shared/views/Listas'
+import { Secao } from '@/shared/views/Secao'
 import type { PerfilMarcavel } from '../model/equipe'
 import { textos as t } from '../textos'
 import type { EdicaoDeUsuarioVM, EquipeVM, NovoUsuarioVM, Situacao } from '../viewmodels/equipe'

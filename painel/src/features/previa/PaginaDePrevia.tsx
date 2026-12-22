@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { colunasDeExemplo, listaDoDiaDeExemplo } from '@/features/agenda/exemplos'
 import { CartaoDeAgendamento } from '@/features/agenda/views/CartaoDeAgendamento'
+import { DialogoDeCorrigirStatus } from '@/features/agenda/views/DialogoDeCorrigirStatus'
 import { Etiqueta } from '@/features/agenda/views/Etiqueta'
 import { AgendaCarregando, AgendaVazia } from '@/features/agenda/views/EstadosDaAgenda'
 import { GradeDaAgenda } from '@/features/agenda/views/GradeDaAgenda'
@@ -20,7 +21,6 @@ import type { FormaDePagamento } from '@/features/pagamento/textos'
 import { DialogoDeRegistrarPagamento } from '@/features/pagamento/views/DialogoDeRegistrarPagamento'
 import {
   AbasDePendencias,
-  DialogoDeCorrigirStatus,
   PainelDeAtribuirBarbeiro,
   TabelaSemPagamento,
 } from '@/features/pendencias/views/Pendencias'
