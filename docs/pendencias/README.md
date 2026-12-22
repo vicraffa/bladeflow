@@ -1,6 +1,6 @@
 # Pendências
 
-Cada arquivo é uma decisão. Todas foram decididas entre 28 e 29/11/2026; novas dúvidas viram novos arquivos (P39 em diante). Ao decidir: preencha "Decisão", mude o status para **Decidido**, atualize esta tabela e `docs/SPEC.md`.
+Cada arquivo é uma decisão. Todas foram decididas entre 28 e 29/11/2026; novas dúvidas viram novos arquivos (P42 em diante). Ao decidir: preencha "Decisão", mude o status para **Decidido**, atualize esta tabela e `docs/SPEC.md`.
 
 **Bloqueia o banco** = precisa ser resolvida antes das migrations.
 

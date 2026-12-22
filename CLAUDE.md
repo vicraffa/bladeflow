@@ -16,9 +16,9 @@ bladeflow/
 │   ├── adr/                decisões técnicas (por quê)
 │   └── pendencias/         histórico das decisões de negócio (Pxx)
 ├── api/                    Java 21 + Spring Boot 4.2 + Maven (ver api/README.md)
-├── painel/                 React + Vite + shadcn/ui (a criar)
+├── painel/                 React + Vite + shadcn/ui
 ├── app/                    Expo + Expo Router (a criar)
-├── pacotes/                api-client (openapi.json já exportado; cliente TS a criar), dominio, config-eslint (a criar)
+├── pacotes/                api-client (openapi.json exportado e cliente TS gerado), dominio, config-eslint
 ├── compose.yaml            PostgreSQL 18 para desenvolvimento local
 └── infra/                  OpenTofu + Docker Compose, VPS Hostinger São Paulo (a criar)
 ```
