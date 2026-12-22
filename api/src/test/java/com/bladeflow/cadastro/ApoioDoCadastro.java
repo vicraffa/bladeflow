@@ -16,6 +16,10 @@ import tools.jackson.databind.json.JsonMapper;
 public class ApoioDoCadastro {
 
     public static final String SENHA = "senha-segura-1";
+    // Cada gerador de telefone tem o seu contador: o DDD de uma classe não pode se repetir em outro
+    // gerador (ApoioDoCadastro, ApoioDeCadastro e os próprios de AutenticacaoIT, LimitesDeLoginIT,
+    // RestricoesDoBancoIT e ExpirarCadastrosPendentesIT), senão os números colidem conforme a ordem
+    // dos testes.
     private static final AtomicInteger SEQUENCIA = new AtomicInteger();
     private static volatile String hashDaSenha;
 

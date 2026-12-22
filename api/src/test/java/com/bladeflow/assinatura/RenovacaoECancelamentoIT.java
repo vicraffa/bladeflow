@@ -126,6 +126,17 @@ class RenovacaoECancelamentoIT {
     }
 
     @Test
+    void peloAgendadorTambemExpira() throws Exception {
+        CenarioDaAssinatura.Cliente outro = cenario.cliente();
+        long id = cenario.id(cenario.contratar(cenario.admin, outro.id(), null));
+
+        relogio.avancar(Duration.ofDays(31));
+        job.agendado();
+
+        assertThat(cenario.status(id)).isEqualTo("EXPIRADA");
+    }
+
+    @Test
     void jobCancelaOAgendadoExpiraOResto() throws Exception {
         CenarioDaAssinatura.Cliente outro = cenario.cliente();
         long semCancelamento = cenario.id(cenario.contratar(cenario.admin, outro.id(), null));
