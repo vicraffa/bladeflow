@@ -113,10 +113,8 @@ export function useDetalheVM() {
             setComecou(true)
             setConfirmando(false)
           }
-          if (e instanceof ErroDaApi && e.codigo === 'STATUS_INVALIDO') {
-            setConfirmando(false)
-            void consulta.refetch()
-          }
+          // O agendamento é relido pelo model (invalidação no fim do cancelamento).
+          if (e instanceof ErroDaApi && e.codigo === 'STATUS_INVALIDO') setConfirmando(false)
         },
       })
     },

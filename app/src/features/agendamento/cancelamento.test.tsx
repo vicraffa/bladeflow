@@ -118,6 +118,7 @@ describe('detalhe e cancelamento', () => {
     expect(await screen.findByRole('header', { name: 'Agendamento cancelado' })).toBeOnTheScreen()
     expect(screen.getByText('O crédito da assinatura voltou para você.')).toBeOnTheScreen()
     expect(screen.queryByText('A pagar na barbearia')).not.toBeOnTheScreen()
+    expect(screen.getByText(/^Cancelado por você em /)).toBeOnTheScreen()
     expect(api.cancelamentos).toEqual([99])
 
     await tocar('Voltar para o início')
@@ -191,6 +192,31 @@ describe('detalhe e cancelamento', () => {
     ).toBeOnTheScreen()
     expect(screen.queryByRole('button', { name: 'Cancelar agendamento' })).not.toBeOnTheScreen()
     expect(screen.queryByText('Cancelar este agendamento?')).not.toBeOnTheScreen()
+  })
+
+  it('se o agendamento já foi finalizado por outro caminho, explica e mostra a situação nova', async () => {
+    let atual = agendamento()
+    servidor.use(
+      http.get(rota('/v1/me'), () => json(exemplos.cliente)),
+      http.get(rota('/v1/me/agendamentos'), () => pagina([agendamento()])),
+      http.get(rota('/v1/me/agendamentos/:id'), () => json(atual)),
+      http.get(rota('/v1/unidades'), () => json([centro])),
+      http.post(rota('/v1/me/agendamentos/:id/cancelamento'), () => {
+        atual = { ...atual, status: 'NAO_COMPARECEU' }
+        return problema(422, 'STATUS_INVALIDO')
+      }),
+    )
+    await iniciarSessao(sessao(1))
+    await renderRouter('app', { initialUrl: '/' })
+    await abrirODetalhe()
+    await tocar('Cancelar agendamento')
+    await tocar('Sim, cancelar')
+
+    expect(
+      await screen.findByText('Este agendamento já foi finalizado e não pode mais ser cancelado.'),
+    ).toBeOnTheScreen()
+    expect(await screen.findByText('Não compareceu')).toBeOnTheScreen()
+    expect(screen.queryByRole('button', { name: 'Cancelar agendamento' })).not.toBeOnTheScreen()
   })
 
   it('depois do início, não oferece cancelar', async () => {

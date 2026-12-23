@@ -93,6 +93,7 @@ export function TelaDoAgendamento({ vm }: { vm: DetalheVM }) {
           </Text>
         </View>
         {vm.cancelado.credito ? <Aviso tipo="sucesso" texto={vm.cancelado.credito} /> : null}
+        {vm.cancelamento ? <Linha rotulo={t.status} valor={vm.cancelamento} /> : null}
         <Dados vm={vm} />
       </Tela>
     )
