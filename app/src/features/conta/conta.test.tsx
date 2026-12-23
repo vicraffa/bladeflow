@@ -27,6 +27,7 @@ function contaLogada(token = 'acesso-1') {
         ? json(exemplos.cliente)
         : problema(401, 'NAO_AUTENTICADO'),
     ),
+    http.get(rota('/v1/me/agendamentos'), () => json(exemplos.semAgendamentos)),
   )
 }
 
@@ -48,7 +49,6 @@ describe('entrar', () => {
     await tocar('Entrar')
 
     expect(await screen.findByText('Olá, Carlos Lima')).toBeOnTheScreen()
-    expect(screen.getByText('(11) 98765-4321')).toBeOnTheScreen()
     expect(corpo).toEqual({ telefone: '(11) 98765-4321', senha: 'senha-segura', canal: 'APP' })
     expect(tokenDeAcesso()).toBe('acesso-1')
   })
@@ -279,6 +279,7 @@ describe('sair', () => {
       }),
       http.post(rota('/v1/auth/logout'), () => new HttpResponse(null, { status: 204 })),
       http.post(rota('/v1/auth/login'), () => json(sessao(2))),
+      http.get(rota('/v1/me/agendamentos'), () => json(exemplos.semAgendamentos)),
     )
     await iniciarSessao(sessao(1))
     await abrir('/')
@@ -292,7 +293,6 @@ describe('sair', () => {
 
     expect(await screen.findByText('Olá, Ana Souza')).toBeOnTheScreen()
     expect(screen.queryByText('Olá, Carlos Lima')).not.toBeOnTheScreen()
-    expect(screen.queryByText('(11) 98765-4321')).not.toBeOnTheScreen()
   })
 
   it('sai do aparelho mesmo sem resposta da API', async () => {

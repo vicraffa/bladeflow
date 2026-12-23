@@ -22,14 +22,23 @@ App da barbearia para o cliente: Expo + Expo Router + NativeWind. Padrões em [`
 ```
 app/                rotas (Expo Router): _layout (sessão), (auth)/, (cliente)/
 src/
-├── features/conta/ entrar, criar conta, recuperar a senha, início e sair (model, viewmodels, views)
-├── components/     Tela, Cabecalho, Campo, Botao, CaixaDeSelecao, Aviso
+├── features/
+│   ├── conta/       entrar, criar conta, recuperar a senha e sair
+│   └── agendamento/ início com os próximos agendamentos e o fluxo de agendar
+├── components/     Tela, Cabecalho, Campo, Botao, CaixaDeSelecao, Aviso, Opcao, Pilula, Carregando
 ├── lib/            api, sessão (SecureStore e renovação), config
 └── testes/         MSW e utilitários de teste
 ```
 
-## Telas desta etapa
+## Telas
 - **Entrar:** telefone e senha (canal `APP`), com "Esqueci minha senha" e "Criar conta".
 - **Criar conta:** nome, telefone, senha e o aceite da versão atual dos termos (`GET /v1/config/termos`); depois, o código SMS de 6 números, com "Enviar outro código".
 - **Recuperar senha:** telefone, depois o código com a senha nova. Também é o primeiro acesso de quem foi cadastrado pela recepção.
-- **Início:** nome e telefone da conta, e "Sair".
+- **Início:** saudação, "Agendar horário", os próximos agendamentos (`GET /v1/me/agendamentos`, com "Aguardando confirmação da barbearia" no `NAO_ATUALIZADO`) e "Sair".
+- **Agendar** (`/agendar`, SPEC 4.1, P04, P34, P38), em 5 passos:
+  1. unidade (as ativas);
+  2. serviços (os que algum barbeiro da unidade faz, com duração e "a partir de"), um ou mais;
+  3. barbeiro: "Qualquer um" ou um dos que fazem todos os serviços, com o preço dele;
+  4. dia (de hoje até hoje + 1 mês) e horário livre (`GET /v1/unidades/{id}/disponibilidade`);
+  5. resumo com a cobertura da assinatura no dia e o valor a pagar na barbearia ("a partir de" em "Qualquer um"). No limite de agendamentos futuros do plano ou sem crédito de um serviço coberto, o resumo explica e não deixa confirmar, porque o avulso só é marcado pela recepção.
+- Ao confirmar, o `POST /v1/agendamentos` vai com `Idempotency-Key` (UUID do `expo-crypto`): a mesma chave nas novas tentativas do mesmo pedido, outra se o pedido muda. Horário ocupado ou sobreposto volta para os horários. A tela de confirmado mostra o barbeiro e o valor que a API definiu.

@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
+  formatarDiaCurto,
+  menorValor,
+  somaDaParteAvulsa,
+  somarMeses,
   deCentavos,
   emCentavos,
   dataCivilEmSaoPaulo,
@@ -116,5 +120,49 @@ describe('somarDias', () => {
     expect(somarDias('2026-12-31', 1)).toBe('2027-01-01')
     expect(somarDias('2026-03-01', -1)).toBe('2026-02-28')
     expect(somarDias('2028-03-01', -1)).toBe('2028-02-29')
+  })
+})
+
+describe('parte avulsa e menor valor (só exibição)', () => {
+  const precos = [
+    { servicoId: 1, preco: '40.00' },
+    { servicoId: 2, preco: '20.50' },
+  ]
+  it('soma só os serviços pagos, em centavos', () => {
+    expect(somaDaParteAvulsa([2], precos)).toBe('20.50')
+    expect(somaDaParteAvulsa([1, 2], precos)).toBe('60.50')
+    expect(somaDaParteAvulsa([], precos)).toBe('0.00')
+    expect(
+      somaDaParteAvulsa(
+        [1, 2],
+        [
+          { servicoId: 1, preco: '0.10' },
+          { servicoId: 2, preco: '0.20' },
+        ],
+      ),
+    ).toBe('0.30')
+  })
+  it('sem preço para algum serviço pago, não há soma', () => {
+    expect(somaDaParteAvulsa([3], precos)).toBeUndefined()
+    expect(somaDaParteAvulsa([1], undefined)).toBeUndefined()
+  })
+  it('menorValor ignora os ausentes', () => {
+    expect(menorValor(['45.00', undefined, '38.50'])).toBe('38.50')
+    expect(menorValor([undefined])).toBeUndefined()
+  })
+})
+
+describe('somarMeses', () => {
+  it('soma meses como o plusMonths da API, com o último dia no mês mais curto', () => {
+    expect(somarMeses('2026-12-23', 1)).toBe('2027-01-23')
+    expect(somarMeses('2027-01-31', 1)).toBe('2027-02-28')
+    expect(somarMeses('2028-01-31', 1)).toBe('2028-02-29')
+  })
+})
+
+describe('formatarDiaCurto', () => {
+  it('mostra o dia da semana abreviado e a data, em São Paulo', () => {
+    expect(formatarDiaCurto('2026-12-23')).toBe('qua, 23/12')
+    expect(formatarDiaCurto('2027-01-03')).toBe('dom, 03/01')
   })
 })

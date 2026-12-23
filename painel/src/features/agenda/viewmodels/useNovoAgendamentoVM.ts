@@ -7,6 +7,7 @@ import {
   formatarTelefone,
   hojeEmSaoPaulo,
   instanteEmSaoPaulo,
+  somaDaParteAvulsa,
 } from '@bladeflow/dominio'
 import { ErroDaApi, textoDoErro } from '@/lib/erros'
 import { useBarbeiros, useServicos } from '@/shared/model/catalogo'
@@ -39,26 +40,12 @@ export interface ParametrosDoNovo {
   aoCriar: () => void
 }
 
+// Reexportado daqui para os testes da tela; a função mora em @bladeflow/dominio.
+export { somaDaParteAvulsa }
+
 function somar(valores: string[]): string {
   const centavos = valores.reduce((s, v) => s + Math.round(Number(v) * 100), 0)
   return (centavos / 100).toFixed(2)
-}
-
-/**
- * Quanto o cliente paga num barbeiro pelos serviços que não são cobertos pela assinatura.
- * Undefined se algum desses serviços não tem preço nesse barbeiro.
- */
-export function somaDaParteAvulsa(
-  servicoIdsPagos: number[],
-  precosDoBarbeiro: { servicoId?: number; preco?: string }[] | undefined,
-): string | undefined {
-  const valores: string[] = []
-  for (const id of servicoIdsPagos) {
-    const preco = precosDoBarbeiro?.find((s) => s.servicoId === id)?.preco
-    if (preco == null) return undefined
-    valores.push(preco)
-  }
-  return somar(valores)
 }
 
 /**

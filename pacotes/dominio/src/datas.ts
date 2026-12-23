@@ -70,3 +70,23 @@ export function somarDias(dataCivil: string, dias: number): string {
   const d = new Date(Date.UTC(ano ?? 0, (mes ?? 1) - 1, (dia ?? 1) + dias))
   return d.toISOString().slice(0, 10)
 }
+
+/**
+ * Data civil somada de `meses`, como o `plusMonths` da API: no mês sem o dia, fica o último dia
+ * (`2026-01-31` + 1 → `2026-02-28`). O horizonte da reserva vai até hoje + 1 mês (SPEC 4.1).
+ */
+export function somarMeses(dataCivil: string, meses: number): string {
+  const [ano, mes, dia] = partesDaData(dataCivil)
+  const alvo = new Date(Date.UTC(ano, mes - 1 + meses, 1))
+  const ultimoDia = new Date(
+    Date.UTC(alvo.getUTCFullYear(), alvo.getUTCMonth() + 1, 0),
+  ).getUTCDate()
+  alvo.setUTCDate(Math.min(dia, ultimoDia))
+  return alvo.toISOString().slice(0, 10)
+}
+
+/** Data civil → rótulo curto do dia (`2026-12-23` → `qua, 23/12`), para a lista de dias. */
+export function formatarDiaCurto(dataCivil: string): string {
+  const [ano, mes, dia] = partesDaData(dataCivil)
+  return format(new TZDate(ano, mes - 1, dia, 12, FUSO), 'EEEEEE, dd/MM', emSaoPaulo)
+}

@@ -24,6 +24,9 @@ Object.defineProperty(globalThis, 'fetch', {
   value: (globalThis as unknown as { __fetchDoNode: typeof fetch }).__fetchDoNode,
 })
 
+// O expo-crypto é nativo: nos testes, o UUID vem do crypto do Node.
+jest.mock('expo-crypto', () => ({ randomUUID: () => globalThis.crypto.randomUUID() }))
+
 configure({ asyncUtilTimeout: 3000 })
 
 beforeAll(() => servidor.listen({ onUnhandledFrame: 'error' }))
