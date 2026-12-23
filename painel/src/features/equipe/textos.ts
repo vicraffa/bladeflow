@@ -2,6 +2,7 @@ import type { MapaDeErros } from '@/lib/erros'
 
 export const textos = {
   titulo: 'Equipe',
+  abas: { usuarios: 'Usuários', barbeiros: 'Barbeiros' },
   novo: 'Novo usuário',
   mostrarDesativados: 'Mostrar desativados',
   vazio: 'Ninguém na equipe com esse filtro.',
@@ -27,7 +28,7 @@ export const textos = {
   telefoneAjuda: 'Se o telefone já for de um cliente, a conta dele ganha os perfis.',
   secaoPerfis: 'Perfis',
   perfisAjuda: 'Ao mudar os perfis, a pessoa precisa entrar de novo.',
-  barbeiroNosCadastros: 'O perfil Barbeiro muda em Cadastros > Barbeiros.',
+  barbeiroNaEquipe: 'O perfil Barbeiro muda em Equipe > Barbeiros.',
   proprioAdmin: 'Você não pode tirar o seu próprio perfil de Admin.',
   aguardandoAjuda:
     'Ainda não entrou. No primeiro acesso, a pessoa usa "Esqueci a senha" com este telefone.',

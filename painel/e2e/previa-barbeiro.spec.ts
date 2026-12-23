@@ -67,7 +67,7 @@ test('inativar barbeiro com agendamento futuro mostra a prévia e redistribui', 
     })
   ).id
 
-  await page.goto(`/cadastros/barbeiros/${barbeiro}`)
+  await page.goto(`/equipe/barbeiros/${barbeiro}`)
   await page.getByRole('button', { name: 'Inativar barbeiro' }).click()
   const dialogo = page.getByRole('dialog')
   await expect(dialogo.getByText('1 agendamento futuro será afetado.')).toBeVisible()
@@ -95,7 +95,7 @@ test('bloqueio sem agendamentos no período aplica direto', async ({ page }) => 
   ).id
   const emDezDias = agoraEmSaoPaulo(10).data
 
-  await page.goto(`/cadastros/barbeiros/${barbeiro}`)
+  await page.goto(`/equipe/barbeiros/${barbeiro}`)
   await page.getByLabel('Data de início').fill(emDezDias)
   await page.getByLabel('Hora de início').fill('09:00')
   await page.getByLabel('Data de fim').fill(emDezDias)

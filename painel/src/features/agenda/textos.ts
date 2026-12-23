@@ -125,6 +125,13 @@ export const textos = {
     coberto: 'Coberto pela assinatura · usa 1 crédito',
     avulso: 'Avulso',
     aPartirDe: (valor: string) => `a partir de ${valor}`,
+    cobertoPelaAssinatura: 'Coberto pela assinatura',
+    servicosCobertos: (nomes: string[]) => {
+      const ultimo = nomes[nomes.length - 1] ?? ''
+      if (nomes.length === 0) return ''
+      if (nomes.length === 1) return `${ultimo} coberto`
+      return `${nomes.slice(0, -1).join(', ')} e ${ultimo} cobertos`
+    },
     criado: 'Agendamento criado',
   },
   erros: {

@@ -61,7 +61,7 @@ function Conteudo({ vm }: { vm: AgendaDoDiaVM }) {
   if (vm.semUnidade || vm.escolhaAUnidade || vm.carregando || vm.erro) return <Estados vm={vm} />
   return (
     <>
-      <div className="hidden md:block">
+      <div className="hidden min-h-0 flex-1 md:flex md:flex-col">
         {vm.vazio && vm.colunas.length === 0 ? (
           <AgendaVazia data={vm.titulo} unidade={vm.nomeDaUnidade} aoCriar={() => vm.abrirNovo()} />
         ) : (
@@ -74,7 +74,7 @@ function Conteudo({ vm }: { vm: AgendaDoDiaVM }) {
           />
         )}
       </div>
-      <div className="md:hidden">
+      <div className="min-h-0 flex-1 overflow-y-auto md:hidden">
         <ListaDoDia
           data={vm.titulo}
           resumo={vm.resumoDoBarbeiro || vm.resumo}
@@ -99,7 +99,7 @@ export function PaginaDaAgenda() {
   const { id } = useParams()
   const idDoDetalhe = id && /^\d+$/.test(id) ? Number(id) : null
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex min-h-0 flex-1 flex-col gap-6">
       <SeletorDeVisao visao={visao} aoMudar={mudarVisao} className="flex md:hidden" />
       {visao === 'dia' ? (
         <AgendaDoDia aoMudarVisao={mudarVisao} />
@@ -191,10 +191,10 @@ function ConteudoDoPeriodo({ vm }: { vm: AgendaDoPeriodoVM }) {
   if (vm.semUnidade || vm.escolhaAUnidade || vm.carregando || vm.erro) return <Estados vm={vm} />
   return (
     <>
-      <div className="hidden md:block">
+      <div className="hidden min-h-0 flex-1 overflow-y-auto md:block">
         {vm.visao === 'semana' ? <SemanaDaAgenda vm={vm} /> : <MesDaAgenda vm={vm} />}
       </div>
-      <div className="flex flex-col gap-4 pb-20 md:hidden">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pb-20 md:hidden">
         <CabecalhoDoPeriodoNoCelular vm={vm} />
         {vm.visao === 'semana' ? <SemanaNoCelular vm={vm} /> : <MesNoCelular vm={vm} />}
         <BotoesFlutuantes

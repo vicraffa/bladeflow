@@ -1,4 +1,5 @@
 // Equipe (`/equipe`, só ADMIN) ligada aos ViewModels. Cada painel monta com `key` para recomeçar.
+import { useSearchParams } from 'react-router'
 import {
   useEdicaoDeUsuarioVM,
   useEquipeVM,
@@ -6,6 +7,7 @@ import {
   type EquipeVM,
 } from '../viewmodels/equipe'
 import type { UsuarioDaEquipe } from '../model/equipe'
+import { AbasDaEquipe } from '../views/AbasDaEquipe'
 import { ListaDaEquipe, PainelDeNovoUsuario, PainelDeUsuario } from '../views/Equipe'
 
 function NovoConectado({ lista }: { lista: EquipeVM }) {
@@ -31,11 +33,13 @@ function EdicaoConectada({ lista, usuario }: { lista: EquipeVM; usuario: Usuario
 }
 
 export function PaginaDaEquipe() {
+  const [parametros] = useSearchParams()
   const lista = useEquipeVM()
   const usuario = lista.usuarioEmEdicao
   const chave = lista.painelAberto ? `aberto-${usuario?.id ?? 'novo'}` : 'fechado'
   return (
     <div className="flex flex-col gap-4">
+      <AbasDaEquipe unidade={parametros.get('unidade')} />
       <ListaDaEquipe vm={lista} />
       {usuario ? (
         <EdicaoConectada key={chave} lista={lista} usuario={usuario} />

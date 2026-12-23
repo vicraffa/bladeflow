@@ -1,5 +1,5 @@
 // Equipe (`/equipe`, só ADMIN; P27, ADR-0030): lista com filtro de desativados e painel de criar
-// ou editar. A Equipe marca Admin e Atendente; Barbeiro aparece, mas muda nos Cadastros.
+// ou editar. A Equipe marca Admin e Atendente; Barbeiro aparece, mas muda na aba Barbeiros.
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'

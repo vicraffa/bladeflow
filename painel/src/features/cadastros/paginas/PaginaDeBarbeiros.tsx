@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router'
 import { useBarbeirosVM, useNovoBarbeiroVM, type BarbeirosVM } from '../viewmodels/barbeiros'
-import { AbasDosCadastros } from '../views/comum'
+import { AbasDaEquipe } from '@/features/equipe'
 import { ListaDeBarbeiros, PainelDeNovoBarbeiro } from '../views/Barbeiros'
 
 function PainelConectado({ lista }: { lista: BarbeirosVM }) {
@@ -10,7 +10,7 @@ function PainelConectado({ lista }: { lista: BarbeirosVM }) {
     <PainelDeNovoBarbeiro
       aberto={lista.novoAberto}
       aoMudarAbertura={(aberto) => (aberto ? undefined : lista.fecharNovo())}
-      linkDoCriado={vm.criado ? `/cadastros/barbeiros/${vm.criado.id}${sufixo}` : null}
+      linkDoCriado={vm.criado ? `/equipe/barbeiros/${vm.criado.id}${sufixo}` : null}
       vm={vm}
     />
   )
@@ -21,7 +21,7 @@ export function PaginaDeBarbeiros() {
   const lista = useBarbeirosVM()
   return (
     <div className="flex flex-col gap-4">
-      <AbasDosCadastros unidade={parametros.get('unidade')} />
+      <AbasDaEquipe unidade={parametros.get('unidade')} />
       <ListaDeBarbeiros vm={lista} />
       <PainelConectado key={lista.novoAberto ? 'aberto' : 'fechado'} lista={lista} />
     </div>

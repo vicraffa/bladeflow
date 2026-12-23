@@ -28,7 +28,7 @@ test.describe('com sessão', () => {
     '/agenda',
     '/cadastros/unidades',
     '/cadastros/servicos',
-    '/cadastros/barbeiros',
+    '/equipe/barbeiros',
   ]) {
     test(`sem rolagem horizontal em ${rota}`, async ({ page }) => {
       await page.goto(rota)
@@ -57,7 +57,7 @@ test.describe('com sessão', () => {
   })
 
   test('detalhe do barbeiro', async ({ page }) => {
-    await page.goto('/cadastros/barbeiros')
+    await page.goto('/equipe/barbeiros')
     await page
       .getByRole('link', { name: /Abrir Barbeiro Novo E2E/ })
       .first()

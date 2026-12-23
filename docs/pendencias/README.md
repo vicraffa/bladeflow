@@ -47,3 +47,4 @@ Cada arquivo é uma decisão. Todas foram decididas entre 28 e 29/11/2026; novas
 | P39 | Pagamento do atendimento: quando registrar, atendimento pago, gorjeta sem valor e pagamento do ciclo | Não | Decidido |
 | P40 | Troca de senha de quem está logado: sessões, tentativas e dados da conta | Não | Decidido |
 | P41 | Número de unidades: múltiplas, não só duas | Não | Decidido |
+| P42 | Foto de perfil da equipe | Não | Decidido |

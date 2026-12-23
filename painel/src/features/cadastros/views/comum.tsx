@@ -1,39 +1,23 @@
 // Peças de apresentação comuns dos Cadastros (sem design no Figma: montadas com o catálogo do
 // design.md e aprovadas por captura).
 import { Plus, X } from 'lucide-react'
-import { NavLink } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { cn } from '@/lib/utils'
+import { AbasDeNavegacao } from '@/shared/views/AbasDeNavegacao'
 import { textos } from '../textos'
 import type { EdicaoDeSemanaVM } from '../viewmodels/comum'
 
+// Barbeiros saíram do Cadastros e foram para a aba Barbeiros da Equipe (`/equipe/barbeiros`).
 export function AbasDosCadastros({ unidade }: { unidade: string | null }) {
-  const sufixo = unidade ? `?unidade=${unidade}` : ''
-  const abas = [
-    { rotulo: textos.abas.unidades, caminho: '/cadastros/unidades' },
-    { rotulo: textos.abas.servicos, caminho: '/cadastros/servicos' },
-    { rotulo: textos.abas.barbeiros, caminho: '/cadastros/barbeiros' },
-  ]
   return (
-    <nav aria-label="Cadastros" className="flex gap-6 overflow-x-auto border-b border-border">
-      {abas.map((aba) => (
-        <NavLink
-          key={aba.caminho}
-          to={aba.caminho + sufixo}
-          className={({ isActive }) =>
-            cn(
-              '-mb-px border-b-2 py-2.5 text-sm font-medium whitespace-nowrap focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-              isActive
-                ? 'border-primary text-foreground'
-                : 'border-transparent text-muted-foreground hover:text-foreground',
-            )
-          }
-        >
-          {aba.rotulo}
-        </NavLink>
-      ))}
-    </nav>
+    <AbasDeNavegacao
+      rotulo={textos.abas.rotulo}
+      unidade={unidade}
+      abas={[
+        { rotulo: textos.abas.unidades, caminho: '/cadastros/unidades' },
+        { rotulo: textos.abas.servicos, caminho: '/cadastros/servicos' },
+      ]}
+    />
   )
 }
 

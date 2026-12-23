@@ -21,7 +21,7 @@ import {
   BUSCA_MINIMA,
   type ClienteVisto,
 } from '../model/agenda'
-import type { OpcaoDeHorario } from '../views/Paineis'
+import type { OpcaoDeBarbeiro, OpcaoDeHorario } from '../views/Paineis'
 import { textos } from '../textos'
 
 const t = textos.formNovo
@@ -42,6 +42,23 @@ export interface ParametrosDoNovo {
 function somar(valores: string[]): string {
   const centavos = valores.reduce((s, v) => s + Math.round(Number(v) * 100), 0)
   return (centavos / 100).toFixed(2)
+}
+
+/**
+ * Quanto o cliente paga num barbeiro pelos serviços que não são cobertos pela assinatura.
+ * Undefined se algum desses serviços não tem preço nesse barbeiro.
+ */
+export function somaDaParteAvulsa(
+  servicoIdsPagos: number[],
+  precosDoBarbeiro: { servicoId?: number; preco?: string }[] | undefined,
+): string | undefined {
+  const valores: string[] = []
+  for (const id of servicoIdsPagos) {
+    const preco = precosDoBarbeiro?.find((s) => s.servicoId === id)?.preco
+    if (preco == null) return undefined
+    valores.push(preco)
+  }
+  return somar(valores)
 }
 
 /**
@@ -154,8 +171,11 @@ export function useNovoAgendamentoVM(p: ParametrosDoNovo) {
       ?.find((b) => b.id === barbeiroId)
       ?.servicos?.find((s) => s.servicoId === servicoId)?.preco
 
+  // No limite do plano a assinatura não pode ser usada: nenhum serviço conta como coberto.
   const coberto = (servicoId: number) =>
-    !avulso && cobertura?.servicos?.some((s) => s.servicoId === servicoId && s.coberto) === true
+    !avulso &&
+    !limiteAtingido &&
+    cobertura?.servicos?.some((s) => s.servicoId === servicoId && s.coberto) === true
 
   const nomeDoBarbeiro = barbeiroId
     ? (geral.data?.barbeiros?.find((b) => b.id === barbeiroId)?.nome ??
@@ -174,16 +194,58 @@ export function useNovoAgendamentoVM(p: ParametrosDoNovo) {
       precoAvulso: estaCoberto ? '0.00' : preco,
     }
   })
-  const aPartirDe = geral.data?.horarios?.find(
+  // "Cobertos" são os serviços que coberto() aprova; "pagos" são os outros.
+  const idsCobertos = escolhidos.filter((s) => coberto(s.id ?? 0)).map((s) => s.id ?? 0)
+  const nomesCobertos = escolhidos.filter((s) => coberto(s.id ?? 0)).map((s) => s.nome ?? '')
+  const idsPagos = escolhidos.filter((s) => !coberto(s.id ?? 0)).map((s) => s.id ?? 0)
+  const todosCobertos = escolhidos.length > 0 && idsPagos.length === 0
+  const misto = idsCobertos.length > 0 && idsPagos.length > 0
+
+  const precosDoBarbeiro = (id: number) =>
+    barbeirosDaUnidade.data?.find((b) => b.id === id)?.servicos
+  const valorDoBarbeiro = (id: number, precoInteiro: string | undefined) => {
+    if (todosCobertos) return { valor: t.cobertoPelaAssinatura, detalheDoValor: undefined }
+    if (misto) {
+      const soma = somaDaParteAvulsa(idsPagos, precosDoBarbeiro(id))
+      return {
+        valor: soma ? formatarDinheiro(soma) : '',
+        detalheDoValor: t.servicosCobertos(nomesCobertos),
+      }
+    }
+    return { valor: precoInteiro ? formatarDinheiro(precoInteiro) : '', detalheDoValor: undefined }
+  }
+
+  const horarioNaDisponibilidade = geral.data?.horarios?.find(
     (h) => formatarHora(h.inicio ?? '') === hora,
-  )?.aPartirDe
+  )
+  const aPartirDe = horarioNaDisponibilidade?.aPartirDe
+  // Caso misto em "Qualquer um": o menor valor pago entre os barbeiros informados.
+  const menorParteAvulsa = (barbeiroIds: number[]) => {
+    const somas = barbeiroIds
+      .map((id) => somaDaParteAvulsa(idsPagos, precosDoBarbeiro(id)))
+      .filter((v): v is string => v !== undefined)
+      .map(Number)
+    return somas.length ? Math.min(...somas).toFixed(2) : undefined
+  }
+  // No passo do barbeiro ainda não há horário: valem todos os que atendem os serviços.
+  const menorParteDeTodos = menorParteAvulsa((geral.data?.barbeiros ?? []).map((b) => b.id ?? 0))
+  // No resumo, com horário escolhido, só valem os barbeiros livres nele.
+  const menorParteNoHorario = horarioNaDisponibilidade
+    ? menorParteAvulsa(horarioNaDisponibilidade.barbeiroIds ?? [])
+    : menorParteDeTodos
   const total = barbeiroId
     ? itens.every((i) => i.precoAvulso != null)
       ? formatarDinheiro(somar(itens.map((i) => i.precoAvulso ?? '0')))
       : '—'
-    : aPartirDe && !itens.some((i) => i.coberto)
-      ? t.aPartirDe(formatarDinheiro(aPartirDe))
-      : '—'
+    : todosCobertos
+      ? formatarDinheiro('0.00')
+      : misto
+        ? menorParteNoHorario
+          ? t.aPartirDe(formatarDinheiro(menorParteNoHorario))
+          : '—'
+        : aPartirDe
+          ? t.aPartirDe(formatarDinheiro(aPartirDe))
+          : '—'
 
   const pedido =
     cliente && servicoIds.length && hora && (barbeiroId || !p.encaixe)
@@ -253,7 +315,20 @@ export function useNovoAgendamentoVM(p: ParametrosDoNovo) {
   }
 
   const deFora = geral.data?.deFora ?? []
-  const opcoesDeBarbeiro = [
+  const valorQualquerUm = (): { valor: string; detalheDoValor?: string } => {
+    if (todosCobertos) return { valor: t.cobertoPelaAssinatura }
+    if (misto) {
+      return {
+        valor: menorParteDeTodos ? t.aPartirDe(formatarDinheiro(menorParteDeTodos)) : '',
+        detalheDoValor: t.servicosCobertos(nomesCobertos),
+      }
+    }
+    const precos = (geral.data?.barbeiros ?? []).map((b) => Number(b.preco ?? 0))
+    return {
+      valor: precos.length ? t.aPartirDe(formatarDinheiro(Math.min(...precos).toFixed(2))) : '',
+    }
+  }
+  const opcoesDeBarbeiro: OpcaoDeBarbeiro[] = [
     ...(p.encaixe
       ? []
       : [
@@ -261,19 +336,14 @@ export function useNovoAgendamentoVM(p: ParametrosDoNovo) {
             id: QUALQUER_UM,
             nome: textos.novoAg.qualquerUm,
             descricao: t.qualquerUmDescricao,
-            valor: (() => {
-              const precos = (geral.data?.barbeiros ?? []).map((b) => Number(b.preco ?? 0))
-              return precos.length
-                ? t.aPartirDe(formatarDinheiro(Math.min(...precos).toFixed(2)))
-                : ''
-            })(),
+            ...valorQualquerUm(),
           },
         ]),
     ...(geral.data?.barbeiros ?? []).map((b) => ({
       id: String(b.id),
       nome: b.nome ?? '',
       descricao: t.descricaoDoBarbeiro(b.atendimentosNoDia ?? 0),
-      valor: b.preco ? formatarDinheiro(b.preco) : '',
+      ...valorDoBarbeiro(b.id ?? 0, b.preco),
     })),
   ]
 

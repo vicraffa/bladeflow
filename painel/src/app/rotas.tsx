@@ -17,6 +17,7 @@ import { PaginaDoMeuFaturamento } from '@/features/meu-faturamento/paginas/Pagin
 import { PaginaDePlanos } from '@/features/planos/paginas/PaginaDePlanos'
 import { PaginaDeLogin, PaginaDeRecuperacao } from '@/features/sessao/paginas'
 import type { Perfil } from '@/features/sessao/model/perfis'
+import { RedirecionarParaEquipe } from './redirecionamentos'
 import { LayoutProtegido, SoPara, TelaInicial } from './layout/Layout'
 import { EmBreve } from './layout/views/EmBreve'
 
@@ -30,19 +31,19 @@ function rota(
   titulo: string,
   perfis: readonly Perfil[],
   elemento: React.ReactNode = <EmBreve />,
-  { semUnidade = false }: { semUnidade?: boolean } = {},
+  { semUnidade = false, telaCheia = false }: { semUnidade?: boolean; telaCheia?: boolean } = {},
 ): RouteObject {
   return {
     path,
-    handle: { titulo, semUnidade },
+    handle: { titulo, semUnidade, telaCheia },
     element: <SoPara perfis={perfis}>{elemento}</SoPara>,
   }
 }
 
 const rotasDoPainel: RouteObject[] = [
   { index: true, element: <TelaInicial /> },
-  rota('agenda', 'Agenda', RECEPCAO, <PaginaDaAgenda />),
-  rota('agenda/:id', 'Agenda', RECEPCAO, <PaginaDaAgenda />),
+  rota('agenda', 'Agenda', RECEPCAO, <PaginaDaAgenda />, { telaCheia: true }),
+  rota('agenda/:id', 'Agenda', RECEPCAO, <PaginaDaAgenda />, { telaCheia: true }),
   rota('pendencias', 'Pendências', RECEPCAO, <PaginaDePendencias />),
   rota('clientes', 'Clientes', RECEPCAO, <PaginaDeClientes />),
   rota('clientes/:id', 'Clientes', RECEPCAO, <PaginaDaFicha />),
@@ -55,9 +56,11 @@ const rotasDoPainel: RouteObject[] = [
   { path: 'cadastros', element: <Navigate to="/cadastros/unidades" replace /> },
   rota('cadastros/unidades', 'Cadastros', ADMIN, <PaginaDeUnidades />),
   rota('cadastros/servicos', 'Cadastros', ADMIN, <PaginaDeServicos />),
-  rota('cadastros/barbeiros', 'Cadastros', ADMIN, <PaginaDeBarbeiros />),
-  rota('cadastros/barbeiros/:id', 'Cadastros', ADMIN, <PaginaDoBarbeiro />),
+  { path: 'cadastros/barbeiros', element: <RedirecionarParaEquipe /> },
+  { path: 'cadastros/barbeiros/:id', element: <RedirecionarParaEquipe /> },
   rota('equipe', 'Equipe', ADMIN, <PaginaDaEquipe />, { semUnidade: true }),
+  rota('equipe/barbeiros', 'Equipe', ADMIN, <PaginaDeBarbeiros />),
+  rota('equipe/barbeiros/:id', 'Equipe', ADMIN, <PaginaDoBarbeiro />),
   rota('minha-agenda', 'Minha agenda', BARBEIRO, <PaginaDaMinhaAgenda />),
   rota('meu-faturamento', 'Meu faturamento', BARBEIRO, <PaginaDoMeuFaturamento />),
   rota('conta', 'Conta', TODOS, <PaginaDaConta />, { semUnidade: true }),
