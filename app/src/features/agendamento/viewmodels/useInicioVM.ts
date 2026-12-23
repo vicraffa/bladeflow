@@ -1,10 +1,7 @@
-import { formatarDataPorExtenso, formatarHora, dataCivilEmSaoPaulo } from '@bladeflow/dominio'
 import { useRouter } from 'expo-router'
 import { useMe, useSair } from '@/features/conta'
 import { useMeusProximos } from '../model/agendamento'
-import { textos } from '../textos'
-
-const t = textos.inicio
+import { cartaoDoAgendamento } from './formatos'
 
 export function useInicioVM() {
   const roteador = useRouter()
@@ -19,17 +16,10 @@ export function useInicioVM() {
       void me.refetch()
       void proximos.refetch()
     },
-    agendamentos: (proximos.data?.itens ?? []).map((a) => ({
-      id: a.id ?? 0,
-      quando: a.inicio
-        ? `${formatarDataPorExtenso(dataCivilEmSaoPaulo(a.inicio))}, ${formatarHora(a.inicio)}`
-        : '',
-      servicos: (a.itens ?? []).map((i) => i.nome ?? '').join(' e '),
-      ondeEComQuem: [a.unidadeNome, a.barbeiroNome ?? t.semBarbeiro].filter(Boolean).join(' · '),
-      status: t.status[a.status ?? ''] ?? '',
-      aguardando: a.status === 'NAO_ATUALIZADO',
-    })),
+    agendamentos: (proximos.data?.itens ?? []).map(cartaoDoAgendamento),
     agendar: () => roteador.push('/agendar'),
+    abrir: (id: number) => roteador.push(`/agendamento/${id}`),
+    verHistorico: () => roteador.push('/historico'),
     sair: () => sair.mutate(),
     saindo: sair.isPending,
   }

@@ -5,6 +5,7 @@ import { Carregando } from '@/components/Carregando'
 import { Tela } from '@/components/Tela'
 import { textos } from '../textos'
 import type { InicioVM } from '../viewmodels/useInicioVM'
+import { CartaoDeAgendamento } from './CartaoDeAgendamento'
 
 const t = textos.inicio
 
@@ -45,18 +46,10 @@ export function TelaInicial({ vm }: { vm: InicioVM }) {
               <Aviso texto={t.nenhum} />
             ) : (
               vm.agendamentos.map((a) => (
-                <View key={a.id} className="gap-1 rounded-lg border border-border bg-card p-4">
-                  <Text className="text-base font-semibold text-foreground">{a.quando}</Text>
-                  <Text className="text-sm text-foreground">{a.servicos}</Text>
-                  <Text className="text-sm text-muted-foreground">{a.ondeEComQuem}</Text>
-                  <Text
-                    className={`text-xs font-medium ${a.aguardando ? 'text-atencao-texto' : 'text-primary'}`}
-                  >
-                    {a.status}
-                  </Text>
-                </View>
+                <CartaoDeAgendamento key={a.id} a={a} aoTocar={() => vm.abrir(a.id)} />
               ))
             )}
+            <Botao rotulo={t.historico} variante="link" aoTocar={vm.verHistorico} />
           </View>
         </View>
       )}

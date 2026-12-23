@@ -16,7 +16,7 @@ import { randomUUID } from 'expo-crypto'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
 
-import { useHojeEmSaoPaulo } from '@/lib/useHojeEmSaoPaulo'
+import { useHojeEmSaoPaulo } from '@/lib/useAgora'
 import {
   useBarbeiros,
   useCriarAgendamento,

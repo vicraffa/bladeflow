@@ -1,7 +1,7 @@
 import { hojeEmSaoPaulo, somarDias } from '@bladeflow/dominio'
 import { act, renderHook } from '@testing-library/react-native'
 import { AppState, type AppStateStatus } from 'react-native'
-import { INTERVALO_DA_CONFERENCIA_MS, useHojeEmSaoPaulo } from './useHojeEmSaoPaulo'
+import { INTERVALO_DA_CONFERENCIA_MS, useHojeEmSaoPaulo } from './useAgora'
 
 const UM_DIA_MS = 24 * 60 * 60 * 1000
 

@@ -3,6 +3,7 @@ import { Aviso } from '@/components/Aviso'
 import { Avatar } from '@/components/Avatar'
 import { Botao } from '@/components/Botao'
 import { Carregando } from '@/components/Carregando'
+import { Linha } from '@/components/Linha'
 import { Opcao } from '@/components/Opcao'
 import { Pilula } from '@/components/Pilula'
 import { Tela } from '@/components/Tela'
@@ -191,15 +192,6 @@ function Horarios({ vm }: { vm: AgendarVM }) {
         )}
       </View>
     </Tela>
-  )
-}
-
-function Linha({ rotulo, valor }: { rotulo: string; valor: string }) {
-  return (
-    <View className="gap-0.5">
-      <Text className="text-xs font-medium text-muted-foreground">{rotulo}</Text>
-      <Text className="text-base text-foreground">{valor}</Text>
-    </View>
   )
 }
 

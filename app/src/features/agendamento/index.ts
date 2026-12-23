@@ -1,6 +1,10 @@
 // Público da tela de agendamento (ADR-0032): as rotas do Expo Router montam as telas por aqui.
 export { agendamentoKeys } from './model/agendamento'
 export { useAgendarVM } from './viewmodels/useAgendarVM'
+export { useDetalheVM } from './viewmodels/useDetalheVM'
+export { useHistoricoVM } from './viewmodels/useHistoricoVM'
 export { useInicioVM } from './viewmodels/useInicioVM'
 export { TelaDeAgendar } from './views/TelaDeAgendar'
+export { TelaDeHistorico } from './views/TelaDeHistorico'
+export { TelaDoAgendamento } from './views/TelaDoAgendamento'
 export { TelaInicial } from './views/TelaInicial'

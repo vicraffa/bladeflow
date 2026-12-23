@@ -13,6 +13,8 @@ import './app/(auth)/recuperacao'
 import './app/(cliente)/_layout'
 import './app/(cliente)/index'
 import './app/(cliente)/agendar'
+import './app/(cliente)/agendamento/[id]'
+import './app/(cliente)/historico'
 
 // O SecureStore não existe no Jest: um mapa em memória faz o papel dele.
 jest.mock('expo-secure-store', () => {

@@ -86,8 +86,8 @@ Painel (`painel/`) e app (`app/`) compartilham TypeScript, o cliente de API e as
   app/                rotas (Expo Router): (auth)/ (entrar, cadastro, recuperacao), (cliente)/
   src/
   ├── features/       conta, agendamento, assinatura, notificacoes: model/, viewmodels/, views/, textos.ts, index.ts (público)
-  ├── components/     genéricos das telas (Tela, Campo, Botao, Aviso, Opcao, Pilula, Avatar...)
-  ├── lib/            api, sessão (SecureStore e renovação), config
+  ├── components/     genéricos das telas (Tela, Campo, Botao, Aviso, Opcao, Pilula, Avatar, Linha...)
+  ├── lib/            api, sessão (SecureStore e renovação), config, useAgora
   └── testes/         MSW e utilitários de teste
   ```
 - Rotas finas: cada arquivo de `app/` só liga a View ao ViewModel da feature, importando de `@/features/<feature>`.
@@ -95,6 +95,7 @@ Painel (`painel/`) e app (`app/`) compartilham TypeScript, o cliente de API e as
 - Erros da API pelos mesmos utilitários do painel (`textoDoErro`, `errosDeCampo`, `exigir`), que ficam em `@bladeflow/api-client`.
 - `Idempotency-Key` com o `randomUUID` do `expo-crypto` (o React Native não tem `crypto.randomUUID`).
 - Somas de preço só para exibir (`somaDaParteAvulsa`, `menorValor`) o horizonte da reserva (`somarMeses`) e as `iniciais` do avatar ficam em `pacotes/dominio`, usados pelo painel e pelo app.
+- O que a tela decide pela hora (o dia de hoje, o prazo de cancelamento) vem do `useAgora`/`useHojeEmSaoPaulo` de `src/lib/useAgora.ts`, que se atualiza a cada minuto e na volta do app para a frente. Nunca `Date.now()` direto no render (a regra `react-hooks/purity` do lint recusa).
 - Tokens só no `expo-secure-store`; nunca em AsyncStorage. Um 401 dispara uma renovação em voo único com o `tokenRenovacao` no corpo; renovação recusada encerra a sessão, falha de rede não.
 - Push com `expo-notifications`; o token do aparelho é enviado à API após o login e removido no logout.
 - Ao abrir, consulta `GET /v1/config/versao-minima` antes de qualquer outra tela (SPEC 3.2). Ainda não feito: a rota não existe na API.
