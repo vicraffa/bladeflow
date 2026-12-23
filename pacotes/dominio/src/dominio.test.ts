@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   formatarDiaCurto,
+  iniciais,
   menorValor,
   somaDaParteAvulsa,
   somarMeses,
@@ -164,5 +165,13 @@ describe('formatarDiaCurto', () => {
   it('mostra o dia da semana abreviado e a data, em São Paulo', () => {
     expect(formatarDiaCurto('2026-12-23')).toBe('qua, 23/12')
     expect(formatarDiaCurto('2027-01-03')).toBe('dom, 03/01')
+  })
+})
+
+describe('iniciais', () => {
+  it('usa a primeira letra do primeiro e do último nome', () => {
+    expect(iniciais('Ana Paula Souza')).toBe('AS')
+    expect(iniciais('  joão  ')).toBe('J')
+    expect(iniciais('')).toBe('')
   })
 })

@@ -86,7 +86,7 @@ Painel (`painel/`) e app (`app/`) compartilham TypeScript, o cliente de API e as
   app/                rotas (Expo Router): (auth)/ (entrar, cadastro, recuperacao), (cliente)/
   src/
   ├── features/       conta, agendamento, assinatura, notificacoes: model/, viewmodels/, views/, textos.ts, index.ts (público)
-  ├── components/     genéricos das telas (Tela, Campo, Botao, Aviso, Opcao, Pilula...)
+  ├── components/     genéricos das telas (Tela, Campo, Botao, Aviso, Opcao, Pilula, Avatar...)
   ├── lib/            api, sessão (SecureStore e renovação), config
   └── testes/         MSW e utilitários de teste
   ```
@@ -94,7 +94,7 @@ Painel (`painel/`) e app (`app/`) compartilham TypeScript, o cliente de API e as
 - O layout raiz escolhe a área pela sessão com `Stack.Protected`: `(auth)` sem sessão, `(cliente)` com sessão.
 - Erros da API pelos mesmos utilitários do painel (`textoDoErro`, `errosDeCampo`, `exigir`), que ficam em `@bladeflow/api-client`.
 - `Idempotency-Key` com o `randomUUID` do `expo-crypto` (o React Native não tem `crypto.randomUUID`).
-- Somas de preço só para exibir (`somaDaParteAvulsa`, `menorValor`) e o horizonte da reserva (`somarMeses`) ficam em `pacotes/dominio`, usados pelo painel e pelo app.
+- Somas de preço só para exibir (`somaDaParteAvulsa`, `menorValor`) o horizonte da reserva (`somarMeses`) e as `iniciais` do avatar ficam em `pacotes/dominio`, usados pelo painel e pelo app.
 - Tokens só no `expo-secure-store`; nunca em AsyncStorage. Um 401 dispara uma renovação em voo único com o `tokenRenovacao` no corpo; renovação recusada encerra a sessão, falha de rede não.
 - Push com `expo-notifications`; o token do aparelho é enviado à API após o login e removido no logout.
 - Ao abrir, consulta `GET /v1/config/versao-minima` antes de qualquer outra tela (SPEC 3.2). Ainda não feito: a rota não existe na API.

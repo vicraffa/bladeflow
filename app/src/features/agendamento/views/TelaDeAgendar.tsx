@@ -1,5 +1,6 @@
-import { ScrollView, Text, View } from 'react-native'
+import { Pressable, ScrollView, Text, View } from 'react-native'
 import { Aviso } from '@/components/Aviso'
+import { Avatar } from '@/components/Avatar'
 import { Botao } from '@/components/Botao'
 import { Carregando } from '@/components/Carregando'
 import { Opcao } from '@/components/Opcao'
@@ -26,6 +27,15 @@ function Topo({ vm, titulo }: { vm: AgendarVM; titulo: string }) {
   )
 }
 
+function ErroAoCarregar({ aoTentar }: { aoTentar: () => void }) {
+  return (
+    <View className="gap-3">
+      <Aviso tipo="erro" texto={t.erroAoCarregar} />
+      <Botao rotulo={t.tentarDeNovo} variante="secundario" aoTocar={aoTentar} />
+    </View>
+  )
+}
+
 function Unidades({ vm }: { vm: AgendarVM }) {
   return (
     <Tela>
@@ -33,6 +43,8 @@ function Unidades({ vm }: { vm: AgendarVM }) {
       {vm.erro ? <Aviso tipo="erro" texto={vm.erro} /> : null}
       {vm.unidades.carregando ? (
         <Carregando texto={t.carregando} />
+      ) : vm.unidades.erroAoCarregar ? (
+        <ErroAoCarregar aoTentar={vm.unidades.recarregar} />
       ) : vm.unidades.lista.length === 0 ? (
         <Aviso texto={t.unidade.vazio} />
       ) : (
@@ -68,6 +80,8 @@ function Servicos({ vm }: { vm: AgendarVM }) {
       {vm.erro ? <Aviso tipo="erro" texto={vm.erro} /> : null}
       {vm.servicos.carregando ? (
         <Carregando texto={t.carregando} />
+      ) : vm.servicos.erroAoCarregar ? (
+        <ErroAoCarregar aoTentar={vm.servicos.recarregar} />
       ) : vm.servicos.lista.length === 0 ? (
         <Aviso texto={t.servicos.vazio} />
       ) : (
@@ -88,27 +102,46 @@ function Servicos({ vm }: { vm: AgendarVM }) {
   )
 }
 
-function Barbeiros({ vm }: { vm: AgendarVM }) {
+function CarrosselDeBarbeiros({ vm }: { vm: AgendarVM }) {
+  const lista = vm.barbeiros.lista
+  if (lista.length === 0) return <Aviso texto={t.barbeiro.vazio} />
+  const qualquerUmEscolhido = lista.some((b) => b.iniciais === null && b.selecionado)
   return (
-    <Tela>
-      <Topo vm={vm} titulo={t.barbeiro.titulo} />
-      {vm.erro ? <Aviso tipo="erro" texto={vm.erro} /> : null}
-      {vm.barbeiros.lista.length === 0 ? (
-        <Aviso texto={t.barbeiro.vazio} />
-      ) : (
-        <View className="gap-3">
-          {vm.barbeiros.lista.map((b) => (
-            <Opcao
-              key={String(b.id)}
-              titulo={b.nome}
-              detalhe={b.detalhe}
-              selecionada={b.selecionado}
-              aoTocar={() => vm.barbeiros.escolher(b.id)}
-            />
-          ))}
-        </View>
-      )}
-    </Tela>
+    <View className="gap-2">
+      <Text className="text-sm font-medium text-foreground">{t.barbeiro.rotulo}</Text>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerClassName="gap-3"
+      >
+        {lista.map((b) => (
+          <Pressable
+            key={String(b.id)}
+            accessibilityRole="radio"
+            accessibilityLabel={b.nome}
+            accessibilityHint={b.preco}
+            accessibilityState={{ checked: b.selecionado }}
+            onPress={() => vm.barbeiros.escolher(b.id)}
+            className={`w-28 items-center gap-2 rounded-lg border p-3 ${
+              b.selecionado ? 'border-primary bg-primary-subtle' : 'border-border bg-card'
+            }`}
+          >
+            <Avatar iniciais={b.iniciais} selecionado={b.selecionado} />
+            <Text numberOfLines={2} className="text-center text-sm font-medium text-foreground">
+              {b.nome}
+            </Text>
+            {b.preco ? (
+              <Text numberOfLines={2} className="text-center text-xs text-muted-foreground">
+                {b.preco}
+              </Text>
+            ) : null}
+          </Pressable>
+        ))}
+      </ScrollView>
+      {qualquerUmEscolhido ? (
+        <Text className="text-xs text-muted-foreground">{t.barbeiro.qualquerUmAjuda}</Text>
+      ) : null}
+    </View>
   )
 }
 
@@ -118,6 +151,7 @@ function Horarios({ vm }: { vm: AgendarVM }) {
     <Tela>
       <Topo vm={vm} titulo={t.horario.titulo} />
       {vm.erro ? <Aviso tipo="erro" texto={vm.erro} /> : null}
+      <CarrosselDeBarbeiros vm={vm} />
       <View className="gap-2">
         <Text className="text-sm font-medium text-foreground">{t.horario.dia}</Text>
         <ScrollView
@@ -239,8 +273,6 @@ export function TelaDeAgendar({ vm }: { vm: AgendarVM }) {
     case 1:
       return <Servicos vm={vm} />
     case 2:
-      return <Barbeiros vm={vm} />
-    case 3:
       return <Horarios vm={vm} />
     default:
       return <Resumo vm={vm} />

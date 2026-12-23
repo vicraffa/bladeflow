@@ -7,6 +7,7 @@ import {
   formatarDinheiro,
   formatarHora,
   hojeEmSaoPaulo,
+  iniciais,
   menorValor,
   somaDaParteAvulsa,
   somarDias,
@@ -29,14 +30,14 @@ const t = textos.agendar
 export const QUALQUER_UM = 'qualquer' as const
 export const PASSOS = t.passos.length
 
-const PASSO = { unidade: 0, servicos: 1, barbeiro: 2, horario: 3, resumo: 4 } as const
+const PASSO = { unidade: 0, servicos: 1, horario: 2, resumo: 3 } as const
 /** Erros da criação que pedem outra escolha, e o passo em que ela é feita. */
 const VOLTAR_PARA: Record<string, number> = {
   HORARIO_INDISPONIVEL: PASSO.horario,
   AGENDAMENTO_SOBREPOSTO_CONTA: PASSO.horario,
   ANTECEDENCIA_INSUFICIENTE: PASSO.horario,
   FORA_DO_HORIZONTE: PASSO.horario,
-  BARBEIRO_INDISPONIVEL: PASSO.barbeiro,
+  BARBEIRO_INDISPONIVEL: PASSO.horario,
   SERVICO_INATIVO: PASSO.servicos,
 }
 
@@ -138,18 +139,15 @@ export function useAgendarVM() {
           {
             id: QUALQUER_UM,
             nome: t.barbeiro.qualquerUm,
-            detalhe: [
-              t.barbeiro.qualquerUmAjuda,
-              menorDosAptos ? t.resumo.aPartirDe(formatarDinheiro(menorDosAptos)) : null,
-            ]
-              .filter(Boolean)
-              .join(' · '),
+            iniciais: null,
+            preco: menorDosAptos ? t.resumo.aPartirDe(formatarDinheiro(menorDosAptos)) : '',
             selecionado: barbeiro === QUALQUER_UM,
           },
           ...aptos.map((b) => ({
             id: b.id,
             nome: b.nome,
-            detalhe: b.preco ? formatarDinheiro(b.preco) : '',
+            iniciais: iniciais(b.nome),
+            preco: b.preco ? formatarDinheiro(b.preco) : '',
             selecionado: barbeiro === b.id,
           })),
         ]
@@ -263,7 +261,8 @@ export function useAgendarVM() {
       : null,
     unidades: {
       carregando: unidades.isPending,
-      erro: unidades.isError,
+      erroAoCarregar: unidades.isError,
+      recarregar: () => void unidades.refetch(),
       lista: listaDeUnidades.map((u) => ({
         id: u.id ?? 0,
         nome: u.nome ?? '',
@@ -282,6 +281,11 @@ export function useAgendarVM() {
     },
     servicos: {
       carregando: barbeirosDaUnidade.isPending || servicosAtivos.isPending,
+      erroAoCarregar: barbeirosDaUnidade.isError || servicosAtivos.isError,
+      recarregar: () => {
+        void barbeirosDaUnidade.refetch()
+        void servicosAtivos.refetch()
+      },
       lista: servicos,
       alternar: (id: number) => {
         setServicoIds((atuais) =>
@@ -291,7 +295,11 @@ export function useAgendarVM() {
         setInicio(null)
       },
       podeContinuar: servicoIds.length > 0,
-      continuar: () => irPara(PASSO.barbeiro),
+      // "Qualquer um" já vem escolhido, para os horários aparecerem de cara.
+      continuar: () => {
+        if (barbeiro === null) setBarbeiro(QUALQUER_UM)
+        irPara(PASSO.horario)
+      },
     },
     barbeiros: {
       lista: opcoesDeBarbeiro,
@@ -300,7 +308,7 @@ export function useAgendarVM() {
           setBarbeiro(id)
           setInicio(null)
         }
-        irPara(PASSO.horario)
+        setErro(null)
       },
     },
     horario: {

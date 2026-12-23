@@ -24,8 +24,10 @@ export const textos = {
     voltar: 'Voltar',
     fechar: 'Fechar',
     carregando: 'Carregando…',
-    passos: ['Unidade', 'Serviços', 'Barbeiro', 'Horário', 'Resumo'],
+    passos: ['Unidade', 'Serviços', 'Barbeiro e horário', 'Resumo'],
     passo: (n: number, total: number) => `Passo ${n} de ${total}`,
+    erroAoCarregar: 'Não foi possível carregar. Verifique a conexão.',
+    tentarDeNovo: 'Tentar de novo',
     unidade: { titulo: 'Onde você quer ser atendido?', vazio: 'Nenhuma unidade disponível agora.' },
     servicos: {
       titulo: 'Quais serviços?',
@@ -35,13 +37,13 @@ export const textos = {
       duracao: (minutos: number) => `${minutos} min`,
     },
     barbeiro: {
-      titulo: 'Com qual barbeiro?',
+      rotulo: 'Barbeiro',
       qualquerUm: 'Qualquer um',
-      qualquerUmAjuda: 'Quem estiver livre no horário, com menos atendimentos no dia',
+      qualquerUmAjuda: 'Quem estiver livre no horário, com menos atendimentos no dia.',
       vazio: 'Nenhum barbeiro desta unidade faz todos esses serviços juntos.',
     },
     horario: {
-      titulo: 'Qual dia e horário?',
+      titulo: 'Com quem e quando?',
       dia: 'Dia',
       horarios: 'Horários livres',
       nenhum: 'Nenhum horário livre neste dia. Tente outro dia.',

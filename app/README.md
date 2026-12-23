@@ -25,7 +25,7 @@ src/
 ├── features/
 │   ├── conta/       entrar, criar conta, recuperar a senha e sair
 │   └── agendamento/ início com os próximos agendamentos e o fluxo de agendar
-├── components/     Tela, Cabecalho, Campo, Botao, CaixaDeSelecao, Aviso, Opcao, Pilula, Carregando
+├── components/     Tela, Cabecalho, Campo, Botao, CaixaDeSelecao, Aviso, Opcao, Pilula, Avatar, Carregando
 ├── lib/            api, sessão (SecureStore e renovação), config
 └── testes/         MSW e utilitários de teste
 ```
@@ -35,10 +35,9 @@ src/
 - **Criar conta:** nome, telefone, senha e o aceite da versão atual dos termos (`GET /v1/config/termos`); depois, o código SMS de 6 números, com "Enviar outro código".
 - **Recuperar senha:** telefone, depois o código com a senha nova. Também é o primeiro acesso de quem foi cadastrado pela recepção.
 - **Início:** saudação, "Agendar horário", os próximos agendamentos (`GET /v1/me/agendamentos`, com "Aguardando confirmação da barbearia" no `NAO_ATUALIZADO`) e "Sair".
-- **Agendar** (`/agendar`, SPEC 4.1, P04, P34, P38), em 5 passos:
+- **Agendar** (`/agendar`, SPEC 4.1, P04, P34, P38), em 4 passos:
   1. unidade (as ativas);
   2. serviços (os que algum barbeiro da unidade faz, com duração e "a partir de"), um ou mais;
-  3. barbeiro: "Qualquer um" ou um dos que fazem todos os serviços, com o preço dele;
-  4. dia (de hoje até hoje + 1 mês) e horário livre (`GET /v1/unidades/{id}/disponibilidade`);
-  5. resumo com a cobertura da assinatura no dia e o valor a pagar na barbearia ("a partir de" em "Qualquer um"). No limite de agendamentos futuros do plano ou sem crédito de um serviço coberto, o resumo explica e não deixa confirmar, porque o avulso só é marcado pela recepção.
+  3. barbeiro, dia e horário numa tela só: um carrossel de barbeiros acima do dia, com "Qualquer um" já escolhido e cada barbeiro que faz todos os serviços com o preço dele; o dia (de hoje até hoje + 1 mês) e os horários livres (`GET /v1/unidades/{id}/disponibilidade`) mudam com o barbeiro escolhido. O avatar mostra as iniciais; a foto entra quando a API tiver fotos (P42);
+  4. resumo com a cobertura da assinatura no dia e o valor a pagar na barbearia ("a partir de" em "Qualquer um"). No limite de agendamentos futuros do plano ou sem crédito de um serviço coberto, o resumo explica e não deixa confirmar, porque o avulso só é marcado pela recepção.
 - Ao confirmar, o `POST /v1/agendamentos` vai com `Idempotency-Key` (UUID do `expo-crypto`): a mesma chave nas novas tentativas do mesmo pedido, outra se o pedido muda. Horário ocupado ou sobreposto volta para os horários. A tela de confirmado mostra o barbeiro e o valor que a API definiu.

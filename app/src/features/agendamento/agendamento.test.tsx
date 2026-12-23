@@ -142,6 +142,29 @@ describe('início', () => {
 })
 
 describe('agendar', () => {
+  it('se as unidades não carregam, mostra o erro e deixa tentar de novo', async () => {
+    let fora = true
+    await abrirLogado()
+    servidor.use(
+      http.get(rota('/v1/unidades'), () => (fora ? problema(503, 'INDISPONIVEL') : json([centro]))),
+    )
+    await screen.findByText('Olá, Carlos Lima')
+    await tocar('Agendar horário')
+
+    // O TanStack Query repete duas vezes um 5xx antes de mostrar o erro.
+    expect(
+      await screen.findByText(
+        'Não foi possível carregar. Verifique a conexão.',
+        {},
+        { timeout: 10_000 },
+      ),
+    ).toBeOnTheScreen()
+    expect(screen.queryByText('Nenhuma unidade disponível agora.')).not.toBeOnTheScreen()
+    fora = false
+    await tocar('Tentar de novo')
+    expect(await screen.findByRole('radio', { name: 'Centro' })).toBeOnTheScreen()
+  }, 15_000)
+
   it('com "Qualquer um", mostra a cobertura e o "a partir de", envia sem barbeiro e confirma', async () => {
     const pedidos: { corpo: unknown; chave: string | null }[] = []
     const consultas: URL[] = []
@@ -233,7 +256,7 @@ describe('agendar', () => {
     expect(
       await screen.findByText('Esse horário acabou de ser ocupado. Escolha outro horário.'),
     ).toBeOnTheScreen()
-    expect(screen.getByRole('header', { name: 'Qual dia e horário?' })).toBeOnTheScreen()
+    expect(screen.getByRole('header', { name: 'Com quem e quando?' })).toBeOnTheScreen()
 
     await fireEvent.press(screen.getByRole('button', { name: '14:15' }))
     await screen.findByRole('header', { name: 'Confira o agendamento' })
@@ -242,6 +265,68 @@ describe('agendar', () => {
     expect(await screen.findByRole('header', { name: 'Agendamento confirmado' })).toBeOnTheScreen()
     expect(chaves).toHaveLength(2)
     expect(chaves[0]).not.toBe(chaves[1])
+  })
+
+  it.each([
+    {
+      codigo: 'AGENDAMENTO_SOBREPOSTO_CONTA',
+      status: 409,
+      passo: 'Com quem e quando?',
+      texto: /Você já tem um agendamento nesse horário\./,
+    },
+    {
+      codigo: 'ANTECEDENCIA_INSUFICIENTE',
+      status: 422,
+      passo: 'Com quem e quando?',
+      texto: /pelo menos 1 hora de antecedência/,
+    },
+    {
+      codigo: 'FORA_DO_HORIZONTE',
+      status: 422,
+      passo: 'Com quem e quando?',
+      texto: /até um mês à frente/,
+    },
+    {
+      codigo: 'BARBEIRO_INDISPONIVEL',
+      status: 422,
+      passo: 'Com quem e quando?',
+      texto: /Escolha outro barbeiro\./,
+    },
+    {
+      codigo: 'SERVICO_INATIVO',
+      status: 422,
+      passo: 'Quais serviços?',
+      texto: /Escolha os serviços de novo\./,
+    },
+  ])('$codigo na confirmação volta para "$passo"', async ({ codigo, status, passo, texto }) => {
+    servidor.use(
+      http.get(rota('/v1/unidades/10/disponibilidade'), () => json(disponibilidade())),
+      http.post(rota('/v1/agendamentos'), () => problema(status, codigo)),
+    )
+    await abrirLogado()
+    await screen.findByText('Olá, Carlos Lima')
+    await irAteOResumo('João')
+    await tocar('Confirmar agendamento')
+
+    expect(await screen.findByRole('header', { name: passo })).toBeOnTheScreen()
+    expect(screen.getByText(texto)).toBeOnTheScreen()
+  })
+
+  it('mudar os serviços desfaz a escolha do barbeiro e do horário', async () => {
+    servidor.use(http.get(rota('/v1/unidades/10/disponibilidade'), () => json(disponibilidade())))
+    await abrirLogado()
+    await screen.findByText('Olá, Carlos Lima')
+    await irAteOResumo('João')
+
+    await tocar('Voltar')
+    await tocar('Voltar')
+    expect(await screen.findByRole('header', { name: 'Quais serviços?' })).toBeOnTheScreen()
+    await escolher('checkbox', 'Barba')
+    await tocar('Continuar')
+
+    expect(await screen.findByRole('radio', { name: 'Qualquer um' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'João' })).not.toBeChecked()
+    expect(await screen.findByRole('button', { name: '14:00' })).not.toBeSelected()
   })
 
   it('repetir o mesmo pedido depois de uma falha de rede usa a mesma chave', async () => {
@@ -322,6 +407,32 @@ describe('agendar', () => {
 
     expect(screen.getByText(/Os créditos de Corte acabaram neste ciclo\./)).toBeOnTheScreen()
     expect(screen.getByRole('button', { name: 'Confirmar agendamento' })).toBeDisabled()
+  })
+
+  it('os barbeiros ficam no carrossel acima do dia, com "Qualquer um" já escolhido', async () => {
+    const barbeiroIds: (string | null)[] = []
+    servidor.use(
+      http.get(rota('/v1/unidades/10/disponibilidade'), ({ request }) => {
+        barbeiroIds.push(new URL(request.url).searchParams.get('barbeiroId'))
+        return json(disponibilidade())
+      }),
+    )
+    await abrirLogado()
+    await screen.findByText('Olá, Carlos Lima')
+    await tocar('Agendar horário')
+    await escolher('radio', 'Centro')
+    await escolher('checkbox', 'Corte')
+    await tocar('Continuar')
+
+    expect(await screen.findByRole('header', { name: 'Com quem e quando?' })).toBeOnTheScreen()
+    expect(screen.getByRole('radio', { name: 'Qualquer um' })).toBeChecked()
+    expect(screen.getByText('P')).toBeOnTheScreen()
+    await screen.findByRole('button', { name: '14:00' })
+
+    await escolher('radio', 'Pedro')
+    expect(screen.getByRole('radio', { name: 'Pedro' })).toBeChecked()
+    await waitFor(() => expect(barbeiroIds).toContain('2'))
+    expect(barbeiroIds[0]).toBeNull()
   })
 
   it('sem horário livre no dia, avisa', async () => {
