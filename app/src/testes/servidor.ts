@@ -41,4 +41,10 @@ export const exemplos = {
     perfis: ['CLIENTE'],
   } satisfies Esquemas['MeResponse'],
   termos: { versao: '2026-12' } satisfies Esquemas['TermosResponse'],
+  semAgendamentos: {
+    itens: [],
+    pagina: 0,
+    tamanho: 20,
+    total: 0,
+  } satisfies Esquemas['PaginaAgendamentoResposta'],
 }

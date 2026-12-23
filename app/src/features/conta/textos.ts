@@ -57,16 +57,6 @@ export const textos = {
     salvando: 'Salvando…',
     voltar: 'Voltar para o login',
   },
-  inicio: {
-    saudacao: (nome: string) => `Olá, ${nome}`,
-    telefone: 'Telefone da conta',
-    carregando: 'Carregando a sua conta…',
-    erro: 'Não foi possível carregar a sua conta.',
-    tentarDeNovo: 'Tentar de novo',
-    emBreve: 'Em breve você vai agendar e acompanhar a sua assinatura por aqui.',
-    sair: 'Sair',
-    saindo: 'Saindo…',
-  },
   validacao: {
     nome: 'Informe o seu nome.',
     nomeLongo: 'Use até 120 caracteres.',

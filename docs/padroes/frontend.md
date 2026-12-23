@@ -29,7 +29,7 @@ Painel (`painel/`) e app (`app/`) compartilham TypeScript, o cliente de API e as
   - Exceção só de exibição: `emCentavos` e `deCentavos` (`pacotes/dominio`) somam em centavos inteiros, sem ponto flutuante, o "Total recebido" (valor devido + gorjeta) e conferem o desconto antes de enviar. O valor cobrado é sempre o da API, que confere de novo.
 
 ### Testes
-- Vitest (painel) e Jest com `jest-expo` (app) + Testing Library. Testar comportamento visível, não implementação. No app, as telas são testadas pelas rotas reais (`renderRouter` do `expo-router/testing-library`) com o MSW ([ADR-0033](../adr/0033-app-implementacao.md)).
+- Vitest (painel) e Jest com `jest-expo` (app) + Testing Library. Testar comportamento visível, não implementação. No app, as telas são testadas pelas rotas reais (`renderRouter` do `expo-router/testing-library`) com o MSW ([ADR-0033](../adr/0033-app-implementacao.md)). O `jest.setup.ts` do app carrega as telas antes dos testes, para o primeiro teste de cada arquivo não pagar a transformação, e tira a espera entre as novas tentativas do TanStack Query.
 - Mock de rede com MSW, usando os tipos do cliente gerado.
 - ViewModel com `renderHook` e MSW; View só com props ([ADR-0020](../adr/0020-mvvm-nos-fronts.md)).
 - **E2E do painel** com `@playwright/test` em `painel/e2e` (`pnpm --filter painel e2e`): navegador real contra a API local num PostgreSQL só do E2E (porta 5433), nunca no banco do `compose.yaml` ([ADR-0019](../adr/0019-painel-implementacao.md)).
@@ -86,13 +86,15 @@ Painel (`painel/`) e app (`app/`) compartilham TypeScript, o cliente de API e as
   app/                rotas (Expo Router): (auth)/ (entrar, cadastro, recuperacao), (cliente)/
   src/
   ├── features/       conta, agendamento, assinatura, notificacoes: model/, viewmodels/, views/, textos.ts, index.ts (público)
-  ├── components/     genéricos das telas (Tela, Campo, Botao, Aviso...)
+  ├── components/     genéricos das telas (Tela, Campo, Botao, Aviso, Opcao, Pilula, Avatar...)
   ├── lib/            api, sessão (SecureStore e renovação), config
   └── testes/         MSW e utilitários de teste
   ```
 - Rotas finas: cada arquivo de `app/` só liga a View ao ViewModel da feature, importando de `@/features/<feature>`.
 - O layout raiz escolhe a área pela sessão com `Stack.Protected`: `(auth)` sem sessão, `(cliente)` com sessão.
 - Erros da API pelos mesmos utilitários do painel (`textoDoErro`, `errosDeCampo`, `exigir`), que ficam em `@bladeflow/api-client`.
+- `Idempotency-Key` com o `randomUUID` do `expo-crypto` (o React Native não tem `crypto.randomUUID`).
+- Somas de preço só para exibir (`somaDaParteAvulsa`, `menorValor`) o horizonte da reserva (`somarMeses`) e as `iniciais` do avatar ficam em `pacotes/dominio`, usados pelo painel e pelo app.
 - Tokens só no `expo-secure-store`; nunca em AsyncStorage. Um 401 dispara uma renovação em voo único com o `tokenRenovacao` no corpo; renovação recusada encerra a sessão, falha de rede não.
 - Push com `expo-notifications`; o token do aparelho é enviado à API após o login e removido no logout.
 - Ao abrir, consulta `GET /v1/config/versao-minima` antes de qualquer outra tela (SPEC 3.2). Ainda não feito: a rota não existe na API.

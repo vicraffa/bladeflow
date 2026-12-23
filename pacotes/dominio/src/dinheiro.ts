@@ -48,3 +48,28 @@ export function deCentavos(centavos: number): string {
   if (!Number.isSafeInteger(centavos) || centavos < 0) throw new Error('centavos inválidos')
   return `${Math.trunc(centavos / 100)}.${String(centavos % 100).padStart(2, '0')}`
 }
+
+/**
+ * Quanto o cliente paga num barbeiro pelos serviços que não são cobertos pela assinatura, somado
+ * em centavos. `undefined` se algum desses serviços não tem preço nesse barbeiro. Só para exibir:
+ * o valor cobrado é sempre o da API.
+ */
+export function somaDaParteAvulsa(
+  servicoIdsPagos: number[],
+  precosDoBarbeiro: { servicoId?: number; preco?: string }[] | undefined,
+): string | undefined {
+  let centavos = 0
+  for (const id of servicoIdsPagos) {
+    const preco = precosDoBarbeiro?.find((s) => s.servicoId === id)?.preco
+    if (preco == null) return undefined
+    centavos += emCentavos(preco)
+  }
+  return deCentavos(centavos)
+}
+
+/** O menor de vários valores da API (`["45.00", "38.50"]` → `"38.50"`); `undefined` sem valores. */
+export function menorValor(valores: (string | undefined)[]): string | undefined {
+  const presentes = valores.filter((v): v is string => v != null)
+  if (presentes.length === 0) return undefined
+  return deCentavos(Math.min(...presentes.map(emCentavos)))
+}
