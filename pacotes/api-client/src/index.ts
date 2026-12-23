@@ -12,3 +12,5 @@ export type ClienteDaApi = ReturnType<typeof criarCliente>
 export function criarCliente(opcoes: ClientOptions = {}) {
   return createClient<paths>(opcoes)
 }
+
+export * from './erros'

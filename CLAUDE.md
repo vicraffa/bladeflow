@@ -17,8 +17,8 @@ bladeflow/
 │   └── pendencias/         histórico das decisões de negócio (Pxx)
 ├── api/                    Java 21 + Spring Boot 4.2 + Maven (ver api/README.md)
 ├── painel/                 React + Vite + shadcn/ui
-├── app/                    Expo + Expo Router (a criar)
-├── pacotes/                api-client (openapi.json exportado e cliente TS gerado), dominio, config-eslint
+├── app/                    Expo + Expo Router + NativeWind (ver app/README.md)
+├── pacotes/                api-client (openapi.json exportado, cliente TS gerado e erros da API), dominio, config-eslint
 ├── compose.yaml            PostgreSQL 18 para desenvolvimento local
 └── infra/                  OpenTofu + Docker Compose, VPS Hostinger São Paulo (a criar)
 ```

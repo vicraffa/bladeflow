@@ -22,9 +22,11 @@ Os pagamentos são sempre presenciais; o sistema só os registra.
 
 - **API:** [`api/README.md`](api/README.md) (Java 21 e Docker).
 - **Painel e pacotes:** Node 24 com `corepack enable`, depois `pnpm install` na raiz e `pnpm --filter painel dev`. Detalhes em [`painel/README.md`](painel/README.md).
+- **App do cliente:** depois do `pnpm install`, `pnpm --filter app start` (Expo). Detalhes em [`app/README.md`](app/README.md).
 
 ## Estado
 
 - **API:** sessão do painel e do app, cadastro pelo app com SMS, cadastro da barbearia (unidades, serviços, barbeiros e clientes), agenda completa (reserva, encaixe, cancelamento, status e redistribuição nas mudanças de barbeiro), assinaturas com ciclos e crédito na agenda, pagamento do atendimento, relatórios com CSV, equipe e troca de senha.
 - **Painel v1:** quase todo pronto. Agenda por dia, semana e mês, pendências, clientes e ficha, assinaturas, planos, cadastros, relatórios, equipe, minha agenda e meu faturamento do barbeiro, e conta. As mudanças de barbeiro com agenda futura (realocação, inativação, jornada e bloqueios) mostram antes os agendamentos afetados e pedem confirmação (P12/P14/P36).
-- **A fazer:** o app do cliente (`app/`), notificações e lembretes (módulo `notificacao`), pedidos de privacidade (módulo `privacidade`), infraestrutura e deploy (`infra/`).
+- **App do cliente:** base em Expo e a conta do cliente (entrar, criar conta com código SMS e aceite dos termos, recuperar a senha e sair).
+- **A fazer:** no app, agendamento, saldo da assinatura, notificações, exclusão de conta e versão mínima; notificações e lembretes (módulo `notificacao`), pedidos de privacidade (módulo `privacidade`), infraestrutura e deploy (`infra/`).

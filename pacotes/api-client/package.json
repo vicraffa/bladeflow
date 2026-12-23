@@ -16,7 +16,8 @@
     "test": "node scripts/gerar.mjs && vitest run"
   },
   "dependencies": {
-    "openapi-fetch": "0.17.0"
+    "openapi-fetch": "0.17.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@bladeflow/config-eslint": "workspace:*",
