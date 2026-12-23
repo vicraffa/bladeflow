@@ -28,6 +28,7 @@ test.describe('ADMIN', () => {
     await expect(linha).toContainText('Atendente')
     await expect(linha).toContainText('Aguardando primeiro acesso')
 
+    await expect(page.locator('[data-sonner-toast]')).toHaveCount(0, { timeout: 10_000 })
     await linha.getByRole('button', { name: `Editar ${NOME}` }).click()
     const edicao = page.getByRole('dialog', { name: NOME })
     await edicao.getByLabel('Admin').check()
@@ -35,6 +36,7 @@ test.describe('ADMIN', () => {
     await expect(edicao).toBeHidden()
     await expect(linha).toContainText('Admin')
 
+    await expect(page.locator('[data-sonner-toast]')).toHaveCount(0, { timeout: 10_000 })
     await linha.getByRole('button', { name: `Editar ${NOME}` }).click()
     await edicao.getByRole('button', { name: 'Desativar' }).click()
     await edicao.getByRole('button', { name: 'Confirmar desativação' }).click()
@@ -44,6 +46,7 @@ test.describe('ADMIN', () => {
 
     await page.getByLabel('Mostrar desativados').check()
     await expect(linha).toContainText('Desativado')
+    await expect(page.locator('[data-sonner-toast]')).toHaveCount(0, { timeout: 10_000 })
     await linha.getByRole('button', { name: `Editar ${NOME}` }).click()
     await edicao.getByRole('button', { name: 'Reativar' }).click()
     await expect(edicao.getByText('Aguardando primeiro acesso', { exact: true })).toBeVisible()

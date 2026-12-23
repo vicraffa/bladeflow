@@ -50,7 +50,7 @@ test('cria serviço', async ({ page }) => {
 })
 
 test('cria barbeiro com serviço e jornada', async ({ page }) => {
-  await page.goto('/cadastros/barbeiros')
+  await page.goto('/equipe/barbeiros')
   await page.getByRole('button', { name: 'Novo barbeiro' }).click()
   await painel(page).getByLabel('Nome').fill('Barbeiro Novo E2E')
   await painel(page).getByLabel('Telefone').fill('(11) 97777-0005')
@@ -70,12 +70,12 @@ test('cria barbeiro com serviço e jornada', async ({ page }) => {
   await page.getByRole('button', { name: 'Salvar jornada' }).click()
   await expect(page.getByText('Jornada salva')).toBeVisible()
 
-  await page.goto('/cadastros/barbeiros')
+  await page.goto('/equipe/barbeiros')
   await expect(page.getByRole('row', { name: /Barbeiro Novo E2E/ })).toContainText('Corte E2E')
 })
 
 test('telefone que já tem conta mostra o aviso', async ({ page }) => {
-  await page.goto('/cadastros/barbeiros')
+  await page.goto('/equipe/barbeiros')
   await page.getByRole('button', { name: 'Novo barbeiro' }).click()
   await painel(page).getByLabel('Nome').fill('Qualquer nome')
   await painel(page).getByLabel('Telefone').fill(usuarios.cliente.telefone)

@@ -42,6 +42,8 @@ export interface OpcaoDeBarbeiro {
   nome: string
   descricao: string
   valor: string
+  /** Linha pequena sob o valor (ex.: serviços cobertos pela assinatura). */
+  detalheDoValor?: string
 }
 
 export interface OpcaoDeHorario {
@@ -248,11 +250,18 @@ export function PainelDeNovoAgendamento(p: PainelDeNovoAgendamentoProps) {
                         selecionado ? 'border-4 border-primary' : 'border-input',
                       )}
                     />
-                    <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="text-sm font-medium">{b.nome}</span>
-                      <span className="text-xs text-muted-foreground">{b.descricao}</span>
+                    <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="text-sm font-medium">{b.nome}</span>
+                        <span className="text-xs text-muted-foreground">{b.descricao}</span>
+                      </span>
+                      <span className="flex flex-col sm:items-end sm:text-right">
+                        <span className="text-sm font-medium whitespace-nowrap">{b.valor}</span>
+                        {b.detalheDoValor && (
+                          <span className="text-xs text-muted-foreground">{b.detalheDoValor}</span>
+                        )}
+                      </span>
                     </span>
-                    <span className="text-sm font-medium whitespace-nowrap">{b.valor}</span>
                   </button>
                 )
               })}

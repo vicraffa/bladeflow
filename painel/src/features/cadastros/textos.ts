@@ -1,7 +1,7 @@
 import type { MapaDeErros } from '@/lib/erros'
 
 export const textos = {
-  abas: { unidades: 'Unidades', servicos: 'Serviços', barbeiros: 'Barbeiros' },
+  abas: { rotulo: 'Cadastros', unidades: 'Unidades', servicos: 'Serviços' },
   comum: {
     salvar: 'Salvar',
     salvando: 'Salvando…',

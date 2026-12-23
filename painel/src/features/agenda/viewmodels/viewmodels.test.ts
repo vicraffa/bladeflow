@@ -4,7 +4,8 @@ import { http } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { criarEmbrulho } from '@/testes/renderizar'
 import { json, problema, servidor } from '@/testes/servidor'
-import { useNovoAgendamentoVM } from './useNovoAgendamentoVM'
+import { textos } from '../textos'
+import { somaDaParteAvulsa, useNovoAgendamentoVM } from './useNovoAgendamentoVM'
 
 const DIA = '2026-12-07'
 const cliente: Esquemas['ClienteVisto'] = { id: 7, nome: 'Diego Rocha', telefone: '+5511912345678' }
@@ -246,5 +247,189 @@ describe('useNovoAgendamentoVM: passos no celular', () => {
     respostas.push(problema(409, 'HORARIO_INDISPONIVEL'))
     await act(() => result.current.confirmar())
     expect(result.current.passo).toBe(3)
+  })
+})
+
+type Cobertura = NonNullable<Esquemas['DisponibilidadeResposta']['cobertura']>
+
+// Dois serviços (Corte 40,00 · Barba 20,00) e dois barbeiros (Ana e Bruno) com preços próprios.
+function prepararComDoisServicos(cobertura: Cobertura) {
+  servidor.use(
+    http.get('/v1/servicos', () =>
+      json([
+        { id: 1, nome: 'Corte', duracaoMinutos: 30, precoReferencia: '40.00', ativo: true },
+        { id: 2, nome: 'Barba', duracaoMinutos: 30, precoReferencia: '20.00', ativo: true },
+      ]),
+    ),
+    http.get('/v1/barbeiros', () =>
+      json([
+        {
+          id: 1,
+          nome: 'Ana',
+          unidadeId: 10,
+          ativo: true,
+          servicos: [
+            { servicoId: 1, nome: 'Corte', duracaoMinutos: 30, preco: '40.00' },
+            { servicoId: 2, nome: 'Barba', duracaoMinutos: 30, preco: '20.00' },
+          ],
+        },
+        {
+          id: 2,
+          nome: 'Bruno',
+          unidadeId: 10,
+          ativo: true,
+          servicos: [
+            { servicoId: 1, nome: 'Corte', duracaoMinutos: 30, preco: '35.00' },
+            { servicoId: 2, nome: 'Barba', duracaoMinutos: 30, preco: '25.00' },
+          ],
+        },
+      ]),
+    ),
+    http.get('/v1/clientes', () => json({ itens: [cliente], pagina: 0, tamanho: 8, total: 1 })),
+    http.get('/v1/unidades/10/disponibilidade', () =>
+      json({
+        data: DIA,
+        duracaoMinutos: 60,
+        horarios: [
+          { inicio: `${DIA}T10:00:00-03:00`, barbeiroIds: [1, 2], aPartirDe: '40.00' },
+          { inicio: `${DIA}T10:30:00-03:00`, barbeiroIds: [1, 2], aPartirDe: '40.00' },
+        ],
+        barbeiros: [
+          { id: 1, nome: 'Ana', preco: '60.00', atendimentosNoDia: 0 },
+          { id: 2, nome: 'Bruno', preco: '60.00', atendimentosNoDia: 0 },
+        ],
+        deFora: [],
+        cobertura,
+      }),
+    ),
+  )
+}
+
+async function preencherComDoisServicos(result: {
+  current: ReturnType<typeof useNovoAgendamentoVM>
+}) {
+  act(() => result.current.setBusca('Die'))
+  await waitFor(() => expect(result.current.resultados).toHaveLength(1))
+  act(() => result.current.resultados[0]!.escolher())
+  await waitFor(() => expect(result.current.servicos).toHaveLength(2))
+  act(() => result.current.marcarServico('1'))
+  act(() => result.current.marcarServico('2'))
+  // Espera a disponibilidade e os preços por barbeiro (o caso misto precisa dos dois).
+  await waitFor(() => expect(result.current.barbeiros.every((b) => b.valor !== '')).toBe(true))
+}
+
+describe('useNovoAgendamentoVM: cobertura no passo do barbeiro', () => {
+  it('sem cobertura, cada barbeiro mostra o próprio preço e "Qualquer um" mostra o menor', async () => {
+    prepararComDoisServicos({
+      servicos: [
+        { servicoId: 1, coberto: false },
+        { servicoId: 2, coberto: false },
+      ],
+      limiteAtingido: false,
+    })
+    const { result } = renderizar()
+    await preencherComDoisServicos(result)
+    expect(result.current.barbeiros[0]!.valor).toMatch(/^a partir de R\$\s60,00$/)
+    expect(result.current.barbeiros[1]!.valor).toMatch(/^R\$\s60,00$/)
+    expect(result.current.barbeiros[1]!.detalheDoValor).toBeUndefined()
+  })
+
+  it('tudo coberto: "Coberto pela assinatura" e total R$ 0,00', async () => {
+    prepararComDoisServicos({
+      servicos: [
+        { servicoId: 1, coberto: true },
+        { servicoId: 2, coberto: true },
+      ],
+      limiteAtingido: false,
+    })
+    const { result } = renderizar()
+    await preencherComDoisServicos(result)
+    for (const b of result.current.barbeiros) {
+      expect(b.valor).toBe('Coberto pela assinatura')
+      expect(b.detalheDoValor).toBeUndefined()
+    }
+    act(() => result.current.escolherBarbeiro('1'))
+    act(() => result.current.escolherHorario('10:00'))
+    expect(result.current.resumo.total).toMatch(/^R\$\s0,00$/)
+    act(() => result.current.escolherBarbeiro('qualquer'))
+    act(() => result.current.escolherHorario('10:00'))
+    expect(result.current.resumo.total).toMatch(/^R\$\s0,00$/)
+  })
+
+  it('caso misto: valor é só o pago, com "Corte coberto" embaixo; total do "Qualquer um" é a partir de', async () => {
+    prepararComDoisServicos({
+      servicos: [
+        { servicoId: 1, coberto: true },
+        { servicoId: 2, coberto: false },
+      ],
+      limiteAtingido: false,
+    })
+    const { result } = renderizar()
+    await preencherComDoisServicos(result)
+    expect(result.current.barbeiros[0]!.valor).toMatch(/^a partir de R\$\s20,00$/)
+    expect(result.current.barbeiros[0]!.detalheDoValor).toBe('Corte coberto')
+    expect(result.current.barbeiros[1]!.valor).toMatch(/^R\$\s20,00$/)
+    expect(result.current.barbeiros[1]!.detalheDoValor).toBe('Corte coberto')
+    expect(result.current.barbeiros[2]!.valor).toMatch(/^R\$\s25,00$/)
+    expect(result.current.barbeiros[2]!.detalheDoValor).toBe('Corte coberto')
+
+    act(() => result.current.escolherBarbeiro('1'))
+    act(() => result.current.escolherHorario('10:00'))
+    expect(result.current.resumo.total).toMatch(/^R\$\s20,00$/)
+    act(() => result.current.escolherBarbeiro('qualquer'))
+    act(() => result.current.escolherHorario('10:00'))
+    expect(result.current.resumo.total).toMatch(/^a partir de R\$\s20,00$/)
+  })
+
+  it('no limite do plano, nada conta como coberto: preços normais no barbeiro, no resumo e em "Qualquer um"', async () => {
+    prepararComDoisServicos({
+      servicos: [
+        { servicoId: 1, coberto: true },
+        { servicoId: 2, coberto: true },
+      ],
+      limiteAtingido: true,
+    })
+    const { result } = renderizar()
+    await preencherComDoisServicos(result)
+    // (a) o barbeiro mostra o preço normal, sem "Coberto pela assinatura"
+    expect(result.current.barbeiros[1]!.valor).toMatch(/^R\$\s60,00$/)
+    expect(result.current.barbeiros[1]!.detalheDoValor).toBeUndefined()
+    // (c) "Qualquer um" mostra "a partir de"
+    expect(result.current.barbeiros[0]!.valor).toMatch(/^a partir de R\$\s60,00$/)
+    // (b) o resumo não marca nenhum item como coberto
+    act(() => result.current.escolherBarbeiro('1'))
+    act(() => result.current.escolherHorario('10:00'))
+    await waitFor(() => expect(result.current.resumo.total).toMatch(/^R\$\s60,00$/))
+    expect(result.current.resumo.itens.every((i) => i.coberto === false)).toBe(true)
+    expect(result.current.resumo.itens.map((i) => i.detalhe)).toEqual([
+      textos.formNovo.avulso,
+      textos.formNovo.avulso,
+    ])
+  })
+})
+
+describe('somaDaParteAvulsa', () => {
+  const precos = [
+    { servicoId: 1, preco: '40.00' },
+    { servicoId: 2, preco: '20.50' },
+  ]
+  it('soma só os serviços pagos, com duas casas', () => {
+    expect(somaDaParteAvulsa([2], precos)).toBe('20.50')
+    expect(somaDaParteAvulsa([1, 2], precos)).toBe('60.50')
+    expect(somaDaParteAvulsa([], precos)).toBe('0.00')
+  })
+  it('sem preço para algum serviço pago, não há soma', () => {
+    expect(somaDaParteAvulsa([3], precos)).toBeUndefined()
+    expect(somaDaParteAvulsa([1], undefined)).toBeUndefined()
+  })
+})
+
+describe('textos: servicosCobertos', () => {
+  it('um, dois e três nomes', () => {
+    expect(textos.formNovo.servicosCobertos(['Corte'])).toBe('Corte coberto')
+    expect(textos.formNovo.servicosCobertos(['Corte', 'Barba'])).toBe('Corte e Barba cobertos')
+    expect(textos.formNovo.servicosCobertos(['Corte', 'Barba', 'Sobrancelha'])).toBe(
+      'Corte, Barba e Sobrancelha cobertos',
+    )
   })
 })

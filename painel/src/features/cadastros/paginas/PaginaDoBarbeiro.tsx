@@ -1,6 +1,6 @@
 import { useParams, useSearchParams } from 'react-router'
 import { useDetalheDoBarbeiroVM } from '../viewmodels/barbeiros'
-import { AbasDosCadastros } from '../views/comum'
+import { AbasDaEquipe } from '@/features/equipe'
 import { DetalheDoBarbeiro } from '../views/Barbeiros'
 
 export function PaginaDoBarbeiro() {
@@ -10,10 +10,10 @@ export function PaginaDoBarbeiro() {
   const vm = useDetalheDoBarbeiroVM(Number(id))
   return (
     <div className="flex flex-col gap-4">
-      <AbasDosCadastros unidade={unidade} />
+      <AbasDaEquipe unidade={unidade} />
       <DetalheDoBarbeiro
         vm={vm}
-        linkDaLista={`/cadastros/barbeiros${unidade ? `?unidade=${unidade}` : ''}`}
+        linkDaLista={`/equipe/barbeiros${unidade ? `?unidade=${unidade}` : ''}`}
       />
     </div>
   )

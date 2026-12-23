@@ -14,6 +14,8 @@ interface HandleComTitulo {
   titulo?: string
   /** Tela que não depende da unidade (ex.: Equipe): sem o seletor no topo. */
   semUnidade?: boolean
+  /** Tela da agenda: a página não rola; só a área da agenda rola. */
+  telaCheia?: boolean
 }
 
 export function useLayoutVM() {
@@ -61,6 +63,7 @@ export function useLayoutVM() {
   }, [unidadeId, unidades.data, listaDeUnidades, setParametros])
 
   const semUnidade = matches.some((m) => (m.handle as HandleComTitulo | undefined)?.semUnidade)
+  const telaCheia = matches.some((m) => (m.handle as HandleComTitulo | undefined)?.telaCheia)
 
   const titulo =
     [...matches]
@@ -76,6 +79,7 @@ export function useLayoutVM() {
     perfis: rotuloDosPerfis(perfis),
     itens,
     titulo,
+    telaCheia,
     unidades: listaDeUnidades,
     /** Só a recepção filtra por unidade; o barbeiro vê a própria agenda; a Equipe não tem unidade. */
     mostraUnidade: vePendencias && !semUnidade,

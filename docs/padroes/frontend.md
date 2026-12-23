@@ -43,7 +43,7 @@ Painel (`painel/`) e app (`app/`) compartilham TypeScript, o cliente de API e as
 ### Reuso entre telas ([ADR-0032](../adr/0032-pasta-shared-e-index-das-telas.md))
 - **Antes de criar** um componente, um hook ou uma função, procure em `src/shared/`, nos `index.ts` das telas e em `pacotes/dominio`. Só crie se nada servir.
 - **Genérico usado por 2 ou mais telas** vai para `src/shared/`:
-  - `views/`: `BarraDaLista`, `ListaCarregando`, `ListaVazia`, `Paginacao`, `Secao`, `Situacao`;
+  - `views/`: `AbasDeNavegacao`, `BarraDaLista`, `ListaCarregando`, `ListaVazia`, `Paginacao`, `Secao`, `Situacao`;
   - `model/`: `sessao`, `catalogo`, `agendamento`;
   - `textos.ts`.
 
@@ -68,6 +68,7 @@ Painel (`painel/`) e app (`app/`) compartilham TypeScript, o cliente de API e as
   ├── components/ui/  shadcn/ui
   ├── features/
   │   ├── agenda/     model/, viewmodels/, views/, paginas/, textos.ts, index.ts (público)
+  │   ├── equipe/     viewmodels/, views/, paginas/, textos.ts, index.ts (público)
   │   ├── assinaturas/
   │   └── ...
   ├── shared/         views/, model/, textos.ts: o genérico de 2 ou mais telas (ADR-0032)

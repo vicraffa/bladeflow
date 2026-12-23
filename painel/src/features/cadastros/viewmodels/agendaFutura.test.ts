@@ -36,7 +36,7 @@ function prepararBarbeiro(barbeiro: typeof barbeiroAtivo = barbeiroAtivo) {
 async function montar(barbeiro: typeof barbeiroAtivo = barbeiroAtivo) {
   prepararBarbeiro(barbeiro)
   const { result } = renderHook(() => useDetalheDoBarbeiroVM(1), {
-    wrapper: criarEmbrulho('/cadastros/barbeiros/1'),
+    wrapper: criarEmbrulho('/equipe/barbeiros/1'),
   })
   await waitFor(() => expect(result.current.nome).toBe(barbeiro.barbeiro.nome))
   await waitFor(() => expect(result.current.outrasUnidades).toHaveLength(1))

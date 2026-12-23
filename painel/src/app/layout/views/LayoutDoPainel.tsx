@@ -129,7 +129,12 @@ function SeletorDeUnidade({ vm, className }: { vm: LayoutVM; className?: string 
 
 export function LayoutDoPainel({ vm, children }: { vm: LayoutVM; children: ReactNode }) {
   return (
-    <div className="flex min-h-dvh bg-background">
+    <div
+      className={cn(
+        'bg-background',
+        vm.telaCheia ? 'flex h-dvh overflow-hidden' : 'flex min-h-dvh',
+      )}
+    >
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 border-r border-border lg:block">
         <MenuLateral vm={vm} />
       </aside>
@@ -142,7 +147,11 @@ export function LayoutDoPainel({ vm, children }: { vm: LayoutVM; children: React
         </SheetContent>
       </Sheet>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div
+        className={cn(
+          vm.telaCheia ? 'flex min-h-0 min-w-0 flex-1 flex-col' : 'flex min-w-0 flex-1 flex-col',
+        )}
+      >
         <header className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3 lg:h-16 lg:px-6 lg:py-0">
           <Button
             variant="ghost"
@@ -156,7 +165,15 @@ export function LayoutDoPainel({ vm, children }: { vm: LayoutVM; children: React
           <h1 className="min-w-0 flex-1 truncate text-xl font-semibold">{vm.titulo}</h1>
           {vm.mostraUnidade && <SeletorDeUnidade vm={vm} className="w-full sm:w-52" />}
         </header>
-        <main className="min-w-0 flex-1 p-4 lg:p-6">{children}</main>
+        <main
+          className={cn(
+            vm.telaCheia
+              ? 'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden p-4 lg:p-6'
+              : 'min-w-0 flex-1 p-4 lg:p-6',
+          )}
+        >
+          {children}
+        </main>
       </div>
     </div>
   )

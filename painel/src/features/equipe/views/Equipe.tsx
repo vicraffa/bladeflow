@@ -292,7 +292,7 @@ export function PainelDeUsuario({
                   <Checkbox id="perfil-BARBEIRO" className="mt-0.5" checked disabled />
                   <div className="flex flex-col gap-0.5">
                     <Label htmlFor="perfil-BARBEIRO">{t.perfis.BARBEIRO}</Label>
-                    <span className="text-xs text-muted-foreground">{t.barbeiroNosCadastros}</span>
+                    <span className="text-xs text-muted-foreground">{t.barbeiroNaEquipe}</span>
                   </div>
                 </div>
               )}

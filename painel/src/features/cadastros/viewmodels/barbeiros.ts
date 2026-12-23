@@ -62,7 +62,7 @@ export function useBarbeirosVM() {
           ? t.nenhumServico
           : (b.servicos ?? []).map((s) => s.nome).join(', '),
       ativo: b.ativo ?? true,
-      link: `/cadastros/barbeiros/${b.id}${unidadeDaUrl ? `?unidade=${unidadeDaUrl}` : ''}`,
+      link: `/equipe/barbeiros/${b.id}${unidadeDaUrl ? `?unidade=${unidadeDaUrl}` : ''}`,
     })),
     carregando: consulta.isPending,
     erro: consulta.isError,

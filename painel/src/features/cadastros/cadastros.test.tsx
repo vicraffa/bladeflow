@@ -211,7 +211,7 @@ describe('Cadastros · Barbeiros', () => {
         return json([joao])
       }),
     )
-    renderizarApp('/cadastros/barbeiros?unidade=10')
+    renderizarApp('/equipe/barbeiros?unidade=10')
     const tabela = await screen.findByRole('table')
     expect(within(tabela).getByText('João Lima')).toBeInTheDocument()
     expect(within(tabela).getByText('Corte')).toBeInTheDocument()
@@ -228,7 +228,7 @@ describe('Cadastros · Barbeiros', () => {
         return json<Esquemas['BarbeiroCriado']>({ id: 31, usuarioId: 1, contaExistente: true }, 201)
       }),
     )
-    const { usuario } = renderizarApp('/cadastros/barbeiros?unidade=10')
+    const { usuario } = renderizarApp('/equipe/barbeiros?unidade=10')
     await usuario.click(await screen.findByRole('button', { name: 'Novo barbeiro' }))
     await usuario.type(painel().getByLabelText('Nome'), 'Ana Paula')
     await usuario.type(painel().getByLabelText('Telefone'), '11999990000')
@@ -237,7 +237,7 @@ describe('Cadastros · Barbeiros', () => {
     expect(corpo).toEqual({ nome: 'Ana Paula', telefone: '11999990000', unidadeId: 10 })
     expect(painel().getByRole('link', { name: 'Abrir cadastro do barbeiro' })).toHaveAttribute(
       'href',
-      '/cadastros/barbeiros/31?unidade=10',
+      '/equipe/barbeiros/31?unidade=10',
     )
   })
 
@@ -247,7 +247,7 @@ describe('Cadastros · Barbeiros', () => {
       http.get('/v1/barbeiros', () => json([])),
       http.post('/v1/barbeiros', () => json({ id: 32, usuarioId: 5, contaExistente: false }, 201)),
     )
-    const { usuario } = renderizarApp('/cadastros/barbeiros?unidade=10')
+    const { usuario } = renderizarApp('/equipe/barbeiros?unidade=10')
     await usuario.click(await screen.findByRole('button', { name: 'Novo barbeiro' }))
     await usuario.type(painel().getByLabelText('Nome'), 'Novo')
     await usuario.type(painel().getByLabelText('Telefone'), '11999990002')
@@ -261,7 +261,7 @@ describe('Cadastros · Barbeiros', () => {
       http.get('/v1/barbeiros', () => json([])),
       http.post('/v1/barbeiros', () => problema(409, 'JA_E_BARBEIRO')),
     )
-    const { usuario } = renderizarApp('/cadastros/barbeiros?unidade=10')
+    const { usuario } = renderizarApp('/equipe/barbeiros?unidade=10')
     await usuario.click(await screen.findByRole('button', { name: 'Novo barbeiro' }))
     await usuario.type(painel().getByLabelText('Nome'), 'João')
     await usuario.type(painel().getByLabelText('Telefone'), '11999990003')
@@ -293,7 +293,7 @@ describe('Cadastros · Barbeiros', () => {
         return json([])
       }),
     )
-    const { usuario } = renderizarApp('/cadastros/barbeiros/30')
+    const { usuario } = renderizarApp('/equipe/barbeiros/30')
     expect(await screen.findByRole('heading', { name: 'João Lima' })).toBeInTheDocument()
 
     await usuario.click(screen.getByRole('checkbox', { name: 'Barba · 15 min' }))
@@ -332,7 +332,7 @@ describe('Cadastros · Barbeiros', () => {
         return json({ id: 1 }, 201)
       }),
     )
-    const { usuario } = renderizarApp('/cadastros/barbeiros/30')
+    const { usuario } = renderizarApp('/equipe/barbeiros/30')
     await screen.findByRole('heading', { name: 'João Lima' })
     fireEvent.change(screen.getByLabelText('Data de início'), { target: { value: '2026-12-04' } })
     fireEvent.change(screen.getByLabelText('Hora de início'), { target: { value: '15:00' } })
@@ -370,5 +370,64 @@ describe('Cadastros · Barbeiros · prévia da agenda futura', () => {
     expect(screen.getByText(/Maria Souza/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Confirmar e realocar' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Voltar' })).toBeInTheDocument()
+  })
+})
+
+describe('Equipe · abas e Barbeiros (Tarefa G)', () => {
+  const joao: Esquemas['BarbeiroResposta'] = {
+    id: 30,
+    nome: 'João Lima',
+    unidadeId: 10,
+    ativo: true,
+    servicos: [],
+  }
+
+  it('/cadastros/barbeiros redireciona para a Equipe, mantendo a unidade', async () => {
+    sessaoCom(exemplos.admin)
+    servidor.use(http.get('/v1/barbeiros', () => json([])))
+    const { roteador } = renderizarApp('/cadastros/barbeiros?unidade=10')
+    await waitFor(() => expect(roteador.state.location.pathname).toBe('/equipe/barbeiros'))
+    expect(roteador.state.location.search).toBe('?unidade=10')
+  })
+
+  it('/cadastros/barbeiros/:id redireciona para o barbeiro na Equipe', async () => {
+    sessaoCom(exemplos.admin)
+    servidor.use(http.get('/v1/barbeiros/:id', () => json(joao)))
+    const { roteador } = renderizarApp('/cadastros/barbeiros/30?unidade=10')
+    await waitFor(() => expect(roteador.state.location.pathname).toBe('/equipe/barbeiros/30'))
+    expect(roteador.state.location.search).toBe('?unidade=10')
+  })
+
+  it('a Equipe mostra as abas Usuários (ativa) e Barbeiros', async () => {
+    sessaoCom(exemplos.admin)
+    servidor.use(http.get('/v1/usuarios', () => json([])))
+    renderizarApp('/equipe')
+    const abas = within(await screen.findByRole('navigation', { name: 'Equipe' }))
+    expect(abas.getByRole('link', { name: 'Usuários' })).toHaveAttribute('aria-current', 'page')
+    expect(abas.getByRole('link', { name: 'Barbeiros' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('Barbeiros da Equipe marca a própria aba e mantém a unidade nas outras', async () => {
+    sessaoCom(exemplos.admin)
+    servidor.use(http.get('/v1/barbeiros', () => json([joao])))
+    renderizarApp('/equipe/barbeiros?unidade=10')
+    const abas = within(await screen.findByRole('navigation', { name: 'Equipe' }))
+    expect(abas.getByRole('link', { name: 'Barbeiros' })).toHaveAttribute('aria-current', 'page')
+    expect(abas.getByRole('link', { name: 'Usuários' })).not.toHaveAttribute('aria-current')
+    expect(abas.getByRole('link', { name: 'Usuários' })).toHaveAttribute(
+      'href',
+      '/equipe?unidade=10',
+    )
+  })
+
+  it('Cadastros tem só Unidades e Serviços', async () => {
+    sessaoCom(exemplos.admin)
+    servidor.use(
+      http.get('/v1/unidades', () => json([exemplos.unidadeCentro])),
+      http.get('/v1/unidades/:id/excecoes', () => json([])),
+    )
+    renderizarApp('/cadastros/unidades')
+    const abas = within(await screen.findByRole('navigation', { name: 'Cadastros' }))
+    expect(abas.getAllByRole('link').map((a) => a.textContent)).toEqual(['Unidades', 'Serviços'])
   })
 })

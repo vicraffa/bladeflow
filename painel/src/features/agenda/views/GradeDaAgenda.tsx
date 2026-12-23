@@ -20,9 +20,9 @@ export function GradeDaAgenda({ colunas, inicio, fim, agora, aoAbrir }: GradePro
   const horas = horasCheias(inicio, fim)
   const mostraAgora = agora != null && agora >= inicio && agora <= fim
   return (
-    <div className="overflow-x-auto" role="region" aria-label={textos.barbeiros}>
+    <div className="min-h-0 flex-1 overflow-auto" role="region" aria-label={textos.barbeiros}>
       <div className="min-w-max">
-        <div className="flex border-b border-border">
+        <div className="sticky top-0 z-10 flex border-b border-border bg-background">
           <div className="w-14 shrink-0" />
           {colunas.map((c) => (
             <div key={c.barbeiroId} className="flex min-w-56 flex-1 items-center gap-3 px-2 py-3">

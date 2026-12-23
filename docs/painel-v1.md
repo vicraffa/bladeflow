@@ -22,10 +22,10 @@ Mapa de telas, rotas e menus do painel web (`painel/`). Regras de negócio na [S
 | `/planos` | Planos | ✓ | — | — |
 | `/cadastros/unidades` | Unidades, funcionamento e exceções | ✓ | — | — |
 | `/cadastros/servicos` | Catálogo de serviços | ✓ | — | — |
-| `/cadastros/barbeiros`, `/cadastros/barbeiros/:id` | Barbeiros: serviços e preços, jornada, bloqueios, alocação | ✓ | — | — |
 | `/relatorios/caixa` | Caixa, com CSV | ✓ | ✓ | — |
 | `/relatorios/producao`, `/relatorios/assinaturas` | Produção e assinaturas, com CSV | ✓ | — | — |
-| `/equipe` | Usuários, perfis e desativação (P27) | ✓ | — | — |
+| `/equipe` | Usuários, perfis e desativação (P27). Abas Usuários e Barbeiros | ✓ | — | — |
+| `/equipe/barbeiros`, `/equipe/barbeiros/:id` | Barbeiros: serviços e preços, jornada, bloqueios, alocação. Os endereços `/cadastros/barbeiros` redirecionam, mantendo `?unidade=` | ✓ | — | — |
 | `/minha-agenda` | Agenda do dia do barbeiro, só leitura, sem telefone de cliente | — | — | ✓ |
 | `/meu-faturamento` | Produção filtrada no barbeiro | — | — | ✓ |
 | `/conta` | Dados só leitura, trocar senha (encerra as outras sessões, P40) e sair | ✓ | ✓ | ✓ |
@@ -33,7 +33,7 @@ Mapa de telas, rotas e menus do painel web (`painel/`). Regras de negócio na [S
 Tela inicial após o login: `/agenda` (ADMIN, ATENDENTE) ou `/minha-agenda` (só BARBEIRO).
 
 ## Estrutura da tela
-- **Menu lateral** (no celular, gaveta): Agenda, Pendências (com contador), Clientes, Assinaturas, Relatórios; o ADMIN vê também a seção "Gestão" com Planos, Cadastros e Equipe. No rodapé ficam o nome do usuário, a Conta e o botão Sair.
+- **Menu lateral** (no celular, gaveta): Agenda, Pendências (com contador), Clientes, Assinaturas, Relatórios; o ADMIN vê também a seção "Gestão" com Planos, Cadastros e Equipe. Cadastros tem Unidades e Serviços; Equipe tem Usuários e Barbeiros. No rodapé ficam o nome do usuário, a Conta e o botão Sair.
 - **Seletor de unidade** no topo: "Todas as unidades" ou uma unidade. Vai na URL e fica lembrado no aparelho. No celular, fica numa linha própria, abaixo do título.
 - **Painéis laterais** para criar e ver agendamentos, sem sair da agenda. **Diálogos** só para confirmações (cancelar, encaixe, anular).
 - **Toasts** com a mensagem do `codigo` do erro (mapa por feature) e mensagem genérica de reserva.
@@ -41,6 +41,7 @@ Tela inicial após o login: `/agenda` (ADMIN, ATENDENTE) ou `/minha-agenda` (só
 ## Telas e regras que a interface precisa mostrar
 
 ### Agenda (`/agenda`)
+- **Rolagem:** a página da Agenda não rola: a barra do topo e o cabeçalho ficam fixos e só a área da agenda rola (Dia, Semana, Mês e celular). Na grade, os nomes dos barbeiros ficam fixos ao rolar. Decisão do dono em 22/12/2026.
 - Visão **Dia**: uma coluna por barbeiro da unidade e grade de 15 min, mais:
   - linha da hora atual;
   - bloqueios com fundo cinza, borda tracejada e o motivo escrito; fora da jornada (inclusive almoço) em cinza claro;
@@ -64,6 +65,11 @@ Seções:
 1. **Cliente:** busca por nome ou telefone, ou cadastro rápido com nome e telefone, sem senha (P13).
 2. **Serviços:** um ou mais.
 3. **Barbeiro ou "Qualquer um":** "Qualquer um" mostra "a partir de R$ X" (P04). Cada barbeiro mostra o preço total dos serviços com ele e quantos atendimentos tem no dia (mantido na revisão). Só aparecem barbeiros que fazem todos os serviços escolhidos, com uma linha explicando quem ficou de fora.
+   - **Cobertura da assinatura** (decisão do dono em 22/12/2026): dos serviços escolhidos, os cobertos pelo crédito são os que `coberto(servicoId)` aprova; os outros são pagos.
+     - Todos cobertos: o barbeiro mostra "Coberto pela assinatura"; "Qualquer um" mostra o mesmo texto, sem "a partir de".
+     - Misto (ex.: Corte coberto e Barba paga): o barbeiro mostra só a soma da parte paga (ex.: R$ 20,00), com a linha cinza "Corte coberto" embaixo. "Qualquer um" mostra "a partir de R$ X" (a menor soma da parte paga) e a mesma linha.
+     - Resumo com "Qualquer um": R$ 0,00 quando tudo está coberto; no caso misto, "a partir de R$ X". Com barbeiro escolhido, o resumo não muda.
+     - No limite do plano, nada conta como coberto: aparecem os preços normais.
 4. **Horário livre** na grade de 15 min, dentro do horizonte de 1 mês. Na criação normal, respeita a antecedência de 1 h.
 5. **Resumo e confirmação:** barbeiro, preço exato e cobertura ("Coberto pela assinatura · usa 1 crédito" ou "Avulso · R$ X").
 
@@ -182,10 +188,10 @@ Valores exatos dos fundamentos e o catálogo de componentes: [`padroes/design.md
 | 2 | Pendências (sem pagamento, não atualizado com correção, sem barbeiro com atribuição); registrar (1440 e 360), corrigir e anular pagamento | Aprovada (motivo obrigatório na correção, P28) |
 | 3 | Clientes e ficha; assinaturas (contratar, renovar, cancelar, desfazer cancelamento) | Regras decididas (P29). Decidido em 07/12/2026: telas feitas direto no código com o catálogo de [`padroes/design.md`](padroes/design.md), sem Figma, e aprovadas por capturas em 1440 e 360 px (como os Cadastros) |
 | 4 | Visão do barbeiro (360): minha agenda e meu faturamento | — |
-| 5 | Planos, cadastros (unidades, serviços, barbeiros com jornada, bloqueios e prévias de realocação, P12/P14) e Equipe | — |
+| 5 | Planos, cadastros (unidades, serviços, barbeiros com jornada, bloqueios e prévias de realocação, P12/P14) e Equipe (barbeiros movidos de Cadastros para Equipe em 22/12/2026) | — |
 | 6 | Relatórios: caixa, produção e assinaturas, com CSV | — |
 
-**Cadastros (unidades, serviços, barbeiros com jornada, preços e bloqueios) fora da rodada 5:** feitos direto no código com o catálogo de [`padroes/design.md`](padroes/design.md), sem tela no Figma, e aprovados por captura de tela em 1440 e 360 px (aprovados em 22/12/2026). As prévias das mudanças de barbeiro (P12, P14, P36) também foram feitas direto no código, com a mesma aprovação por captura (aprovada em 22/12/2026).
+**Cadastros (unidades, serviços, barbeiros com jornada, preços e bloqueios) fora da rodada 5:** feitos direto no código com o catálogo de [`padroes/design.md`](padroes/design.md), sem tela no Figma, e aprovados por captura de tela em 1440 e 360 px (aprovados em 22/12/2026). As prévias das mudanças de barbeiro (P12, P14, P36) também foram feitas direto no código, com a mesma aprovação por captura (aprovada em 22/12/2026). Desde 22/12/2026, os barbeiros estão em Equipe > Barbeiros (decisão do dono), e Cadastros tem só Unidades e Serviços.
 
 ## Fundamentos visuais
 Resumo. Os valores exatos e o catálogo de componentes estão em [`padroes/design.md`](padroes/design.md).

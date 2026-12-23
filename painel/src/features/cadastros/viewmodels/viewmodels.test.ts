@@ -95,13 +95,13 @@ describe('ViewModels', () => {
       ),
     )
     const { result } = renderHook(() => useBarbeirosVM(), {
-      wrapper: criarEmbrulho('/cadastros/barbeiros?unidade=10'),
+      wrapper: criarEmbrulho('/equipe/barbeiros?unidade=10'),
     })
     await waitFor(() => expect(result.current.linhas[0]?.unidade).toBe('Centro'))
     expect(result.current.linhas[0]).toMatchObject({
       servicos: 'Nenhum serviço',
       ativo: false,
-      link: '/cadastros/barbeiros/1?unidade=10',
+      link: '/equipe/barbeiros/1?unidade=10',
     })
   })
 })
