@@ -29,6 +29,7 @@ bladeflow/
 - Itens marcados **[PENDENTE Pxx]** não estão decididos. Não invente a regra: pergunte, ou, se a tarefa exigir, use a proposta do arquivo da pendência e registre a escolha nele.
 - Decisão de negócio nova ou alterada: atualize a SPEC (com o histórico de versões), o arquivo da pendência e o índice `docs/pendencias/README.md`.
 - Decisão técnica nova ou alterada: novo ADR em `docs/adr/` (nunca reescreva um ADR aceito; substitua-o) e ajuste os padrões afetados.
+- Toda etapa nova (funcionalidade, correção, mudança de CI, infra ou processo) atualiza, no mesmo PR, a documentação que ela afeta: este `CLAUDE.md`, os `README.md` (raiz e subprojetos) e `docs/`. Se nenhuma documentação muda, diga isso na descrição do PR.
 
 ## Regras que não podem ser quebradas
 

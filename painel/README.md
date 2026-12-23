@@ -18,6 +18,7 @@ Painel web da barbearia: React + Vite + shadcn/ui. Padrões em [`docs/padroes/fr
 - O proxy do Vite manda `/v1` para `http://localhost:8080`, na mesma origem do painel, para os cookies e o CSRF funcionarem como em produção. Com a API em outra porta, use `BLADEFLOW_API_URL=http://localhost:8081`.
 - A prévia dos componentes da agenda, do pagamento e das pendências fica em `/_previa`. Ela só existe em `vite dev`.
 - O E2E sobe um PostgreSQL próprio (`e2e/compose.e2e.yaml`, porta 5433, dados em memória), a API na 8082 e o painel na 5180, e apaga o banco no fim. Ele nunca toca no banco do `compose.yaml`.
+- No CI, o E2E roda no workflow `.github/workflows/e2e.yml` em todo PR que muda o painel, os pacotes ou a API.
 
 ## Estrutura
 ```

@@ -3,7 +3,7 @@ name: fronts
 # Sem "paths" no gatilho de propósito, como no api.yml: o job "fronts" vira check obrigatório do
 # ruleset da main depois do primeiro verde e precisa reportar status em todo PR. A detecção de
 # mudança acontece dentro do job (docs/padroes/git-e-ci.md).
-# O E2E do painel (Playwright, com API e PostgreSQL) entra num PR seguinte.
+# O E2E do painel (Playwright, com API e PostgreSQL) fica no e2e.yml.
 on:
   pull_request:
   push:
