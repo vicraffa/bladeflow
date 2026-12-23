@@ -268,6 +268,33 @@ describe('sair', () => {
     expect(tokenDeAcesso()).toBeNull()
   })
 
+  it('ao sair, apaga os dados do cliente: quem entra depois no mesmo aparelho não vê a conta anterior', async () => {
+    const outraConta = { id: 8, nome: 'Ana Souza', telefone: '+5511912345678', perfis: ['CLIENTE'] }
+    servidor.use(
+      http.get(rota('/v1/me'), ({ request }) => {
+        const autorizacao = request.headers.get('Authorization')
+        if (autorizacao === 'Bearer acesso-1') return json(exemplos.cliente)
+        if (autorizacao === 'Bearer acesso-2') return json(outraConta)
+        return problema(401, 'NAO_AUTENTICADO')
+      }),
+      http.post(rota('/v1/auth/logout'), () => new HttpResponse(null, { status: 204 })),
+      http.post(rota('/v1/auth/login'), () => json(sessao(2))),
+    )
+    await iniciarSessao(sessao(1))
+    await abrir('/')
+
+    await screen.findByText('Olá, Carlos Lima')
+    await tocar('Sair')
+    await screen.findByRole('header', { name: 'Entrar' })
+    await digitar('Telefone', '(11) 91234-5678')
+    await digitar('Senha', 'senha-da-ana')
+    await tocar('Entrar')
+
+    expect(await screen.findByText('Olá, Ana Souza')).toBeOnTheScreen()
+    expect(screen.queryByText('Olá, Carlos Lima')).not.toBeOnTheScreen()
+    expect(screen.queryByText('(11) 98765-4321')).not.toBeOnTheScreen()
+  })
+
   it('sai do aparelho mesmo sem resposta da API', async () => {
     contaLogada()
     servidor.use(http.post(rota('/v1/auth/logout'), () => HttpResponse.error()))
