@@ -253,7 +253,7 @@ describe('useNovoAgendamentoVM: passos no celular', () => {
 type Cobertura = NonNullable<Esquemas['DisponibilidadeResposta']['cobertura']>
 
 // Dois serviços (Corte 40,00 · Barba 20,00) e dois barbeiros (Ana e Bruno) com preços próprios.
-function prepararComDoisServicos(cobertura: Cobertura) {
+function prepararComDoisServicos(cobertura: Cobertura, livresAs1030: number[] = [1, 2]) {
   servidor.use(
     http.get('/v1/servicos', () =>
       json([
@@ -292,7 +292,7 @@ function prepararComDoisServicos(cobertura: Cobertura) {
         duracaoMinutos: 60,
         horarios: [
           { inicio: `${DIA}T10:00:00-03:00`, barbeiroIds: [1, 2], aPartirDe: '40.00' },
-          { inicio: `${DIA}T10:30:00-03:00`, barbeiroIds: [1, 2], aPartirDe: '40.00' },
+          { inicio: `${DIA}T10:30:00-03:00`, barbeiroIds: livresAs1030, aPartirDe: '40.00' },
         ],
         barbeiros: [
           { id: 1, nome: 'Ana', preco: '60.00', atendimentosNoDia: 0 },
@@ -379,6 +379,29 @@ describe('useNovoAgendamentoVM: cobertura no passo do barbeiro', () => {
     act(() => result.current.escolherBarbeiro('qualquer'))
     act(() => result.current.escolherHorario('10:00'))
     expect(result.current.resumo.total).toMatch(/^a partir de R\$\s20,00$/)
+  })
+
+  it('caso misto em "Qualquer um": o total usa só os barbeiros livres no horário escolhido', async () => {
+    prepararComDoisServicos(
+      {
+        servicos: [
+          { servicoId: 1, coberto: true },
+          { servicoId: 2, coberto: false },
+        ],
+        limiteAtingido: false,
+      },
+      [2],
+    )
+    const { result } = renderizar()
+    await preencherComDoisServicos(result)
+    // Às 10:30 só o Bruno (R$ 25,00 de Barba) está livre.
+    act(() => result.current.escolherHorario('10:30'))
+    await waitFor(() => expect(result.current.resumo.total).toMatch(/^a partir de R\$\s25,00$/))
+    // O passo do barbeiro não muda: ainda vale o menor entre todos (Ana, R$ 20,00).
+    expect(result.current.barbeiros[0]!.valor).toMatch(/^a partir de R\$\s20,00$/)
+    // Às 10:00 os dois estão livres.
+    act(() => result.current.escolherHorario('10:00'))
+    await waitFor(() => expect(result.current.resumo.total).toMatch(/^a partir de R\$\s20,00$/))
   })
 
   it('no limite do plano, nada conta como coberto: preços normais no barbeiro, no resumo e em "Qualquer um"', async () => {

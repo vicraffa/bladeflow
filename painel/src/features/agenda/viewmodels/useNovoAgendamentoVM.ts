@@ -215,17 +215,24 @@ export function useNovoAgendamentoVM(p: ParametrosDoNovo) {
     return { valor: precoInteiro ? formatarDinheiro(precoInteiro) : '', detalheDoValor: undefined }
   }
 
-  const aPartirDe = geral.data?.horarios?.find(
+  const horarioNaDisponibilidade = geral.data?.horarios?.find(
     (h) => formatarHora(h.inicio ?? '') === hora,
-  )?.aPartirDe
-  // Caso misto em "Qualquer um": o menor valor pago entre os barbeiros que atendem tudo.
-  const menorParteAvulsa = (() => {
-    const somas = (geral.data?.barbeiros ?? [])
-      .map((b) => somaDaParteAvulsa(idsPagos, precosDoBarbeiro(b.id ?? 0)))
+  )
+  const aPartirDe = horarioNaDisponibilidade?.aPartirDe
+  // Caso misto em "Qualquer um": o menor valor pago entre os barbeiros informados.
+  const menorParteAvulsa = (barbeiroIds: number[]) => {
+    const somas = barbeiroIds
+      .map((id) => somaDaParteAvulsa(idsPagos, precosDoBarbeiro(id)))
       .filter((v): v is string => v !== undefined)
       .map(Number)
     return somas.length ? Math.min(...somas).toFixed(2) : undefined
-  })()
+  }
+  // No passo do barbeiro ainda não há horário: valem todos os que atendem os serviços.
+  const menorParteDeTodos = menorParteAvulsa((geral.data?.barbeiros ?? []).map((b) => b.id ?? 0))
+  // No resumo, com horário escolhido, só valem os barbeiros livres nele.
+  const menorParteNoHorario = horarioNaDisponibilidade
+    ? menorParteAvulsa(horarioNaDisponibilidade.barbeiroIds ?? [])
+    : menorParteDeTodos
   const total = barbeiroId
     ? itens.every((i) => i.precoAvulso != null)
       ? formatarDinheiro(somar(itens.map((i) => i.precoAvulso ?? '0')))
@@ -233,8 +240,8 @@ export function useNovoAgendamentoVM(p: ParametrosDoNovo) {
     : todosCobertos
       ? formatarDinheiro('0.00')
       : misto
-        ? menorParteAvulsa
-          ? t.aPartirDe(formatarDinheiro(menorParteAvulsa))
+        ? menorParteNoHorario
+          ? t.aPartirDe(formatarDinheiro(menorParteNoHorario))
           : '—'
         : aPartirDe
           ? t.aPartirDe(formatarDinheiro(aPartirDe))
@@ -312,7 +319,7 @@ export function useNovoAgendamentoVM(p: ParametrosDoNovo) {
     if (todosCobertos) return { valor: t.cobertoPelaAssinatura }
     if (misto) {
       return {
-        valor: menorParteAvulsa ? t.aPartirDe(formatarDinheiro(menorParteAvulsa)) : '',
+        valor: menorParteDeTodos ? t.aPartirDe(formatarDinheiro(menorParteDeTodos)) : '',
         detalheDoValor: t.servicosCobertos(nomesCobertos),
       }
     }

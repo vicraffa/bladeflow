@@ -68,7 +68,7 @@ Seções:
    - **Cobertura da assinatura** (decisão do dono em 22/12/2026): dos serviços escolhidos, os cobertos pelo crédito são os que `coberto(servicoId)` aprova; os outros são pagos.
      - Todos cobertos: o barbeiro mostra "Coberto pela assinatura"; "Qualquer um" mostra o mesmo texto, sem "a partir de".
      - Misto (ex.: Corte coberto e Barba paga): o barbeiro mostra só a soma da parte paga (ex.: R$ 20,00), com a linha cinza "Corte coberto" embaixo. "Qualquer um" mostra "a partir de R$ X" (a menor soma da parte paga) e a mesma linha.
-     - Resumo com "Qualquer um": R$ 0,00 quando tudo está coberto; no caso misto, "a partir de R$ X". Com barbeiro escolhido, o resumo não muda.
+     - Resumo com "Qualquer um": R$ 0,00 quando tudo está coberto; no caso misto, "a partir de R$ X", a menor soma da parte paga entre os barbeiros livres no horário escolhido. Com barbeiro escolhido, o resumo não muda.
      - No limite do plano, nada conta como coberto: aparecem os preços normais.
 4. **Horário livre** na grade de 15 min, dentro do horizonte de 1 mês. Na criação normal, respeita a antecedência de 1 h.
 5. **Resumo e confirmação:** barbeiro, preço exato e cobertura ("Coberto pela assinatura · usa 1 crédito" ou "Avulso · R$ X").
