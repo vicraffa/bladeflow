@@ -29,7 +29,7 @@ Painel (`painel/`) e app (`app/`) compartilham TypeScript, o cliente de API e as
   - Exceção só de exibição: `emCentavos` e `deCentavos` (`pacotes/dominio`) somam em centavos inteiros, sem ponto flutuante, o "Total recebido" (valor devido + gorjeta) e conferem o desconto antes de enviar. O valor cobrado é sempre o da API, que confere de novo.
 
 ### Testes
-- Vitest (painel) e Jest com `jest-expo` (app) + Testing Library. Testar comportamento visível, não implementação. No app, as telas são testadas pelas rotas reais (`renderRouter` do `expo-router/testing-library`) com o MSW ([ADR-0033](../adr/0033-app-implementacao.md)).
+- Vitest (painel) e Jest com `jest-expo` (app) + Testing Library. Testar comportamento visível, não implementação. No app, as telas são testadas pelas rotas reais (`renderRouter` do `expo-router/testing-library`) com o MSW ([ADR-0033](../adr/0033-app-implementacao.md)). O `jest.setup.ts` do app carrega as telas antes dos testes, para o primeiro teste de cada arquivo não pagar a transformação, e tira a espera entre as novas tentativas do TanStack Query.
 - Mock de rede com MSW, usando os tipos do cliente gerado.
 - ViewModel com `renderHook` e MSW; View só com props ([ADR-0020](../adr/0020-mvvm-nos-fronts.md)).
 - **E2E do painel** com `@playwright/test` em `painel/e2e` (`pnpm --filter painel e2e`): navegador real contra a API local num PostgreSQL só do E2E (porta 5433), nunca no banco do `compose.yaml` ([ADR-0019](../adr/0019-painel-implementacao.md)).

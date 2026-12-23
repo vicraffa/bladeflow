@@ -1,8 +1,9 @@
 import type { Esquemas } from '@bladeflow/api-client'
-import { hojeEmSaoPaulo } from '@bladeflow/dominio'
+import { formatarDiaCurto, hojeEmSaoPaulo, somarDias } from '@bladeflow/dominio'
 import { http, HttpResponse } from 'msw'
-import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library'
+import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library'
 import { iniciarSessao } from '@/lib/sessao'
+import { INTERVALO_DA_CONFERENCIA_MS } from '@/lib/useHojeEmSaoPaulo'
 import { exemplos, json, problema, rota, servidor, sessao } from '@/testes/servidor'
 
 const hoje = hojeEmSaoPaulo()
@@ -151,19 +152,15 @@ describe('agendar', () => {
     await screen.findByText('Olá, Carlos Lima')
     await tocar('Agendar horário')
 
-    // O TanStack Query repete duas vezes um 5xx antes de mostrar o erro.
+    // O TanStack Query repete duas vezes um 5xx antes de mostrar o erro (sem espera nos testes).
     expect(
-      await screen.findByText(
-        'Não foi possível carregar. Verifique a conexão.',
-        {},
-        { timeout: 10_000 },
-      ),
+      await screen.findByText('Não foi possível carregar. Verifique a conexão.'),
     ).toBeOnTheScreen()
     expect(screen.queryByText('Nenhuma unidade disponível agora.')).not.toBeOnTheScreen()
     fora = false
     await tocar('Tentar de novo')
     expect(await screen.findByRole('radio', { name: 'Centro' })).toBeOnTheScreen()
-  }, 15_000)
+  })
 
   it('com "Qualquer um", mostra a cobertura e o "a partir de", envia sem barbeiro e confirma', async () => {
     const pedidos: { corpo: unknown; chave: string | null }[] = []
@@ -433,6 +430,39 @@ describe('agendar', () => {
     expect(screen.getByRole('radio', { name: 'Pedro' })).toBeChecked()
     await waitFor(() => expect(barbeiroIds).toContain('2'))
     expect(barbeiroIds[0]).toBeNull()
+  })
+
+  it('se o dia vira com a tela aberta, os dias passam a começar no novo hoje', async () => {
+    const datas: (string | null)[] = []
+    servidor.use(
+      http.get(rota('/v1/unidades/10/disponibilidade'), ({ request }) => {
+        datas.push(new URL(request.url).searchParams.get('data'))
+        return json(disponibilidade())
+      }),
+    )
+    await abrirLogado()
+    await screen.findByText('Olá, Carlos Lima')
+    await tocar('Agendar horário')
+    await escolher('radio', 'Centro')
+    await escolher('checkbox', 'Corte')
+    await tocar('Continuar')
+    await fireEvent.press(await screen.findByRole('button', { name: '14:00' }))
+    await screen.findByRole('header', { name: 'Confira o agendamento' })
+    await tocar('Voltar')
+    expect(screen.getByRole('button', { name: '14:00' })).toBeSelected()
+
+    const amanha = somarDias(hoje, 1)
+    await act(async () => {
+      jest.setSystemTime(Date.now() + 24 * 60 * 60 * 1000)
+      jest.advanceTimersByTime(INTERVALO_DA_CONFERENCIA_MS)
+    })
+
+    expect(
+      await screen.findByRole('button', { name: formatarDiaCurto(amanha), selected: true }),
+    ).toBeOnTheScreen()
+    expect(screen.queryByRole('button', { name: formatarDiaCurto(hoje) })).toBeNull()
+    await waitFor(() => expect(datas).toContain(amanha))
+    expect(await screen.findByRole('button', { name: '14:00' })).not.toBeSelected()
   })
 
   it('sem horário livre no dia, avisa', async () => {

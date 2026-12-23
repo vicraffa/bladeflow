@@ -6,7 +6,6 @@ import {
   formatarDiaCurto,
   formatarDinheiro,
   formatarHora,
-  hojeEmSaoPaulo,
   iniciais,
   menorValor,
   somaDaParteAvulsa,
@@ -16,6 +15,8 @@ import {
 import { randomUUID } from 'expo-crypto'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
+
+import { useHojeEmSaoPaulo } from '@/lib/useHojeEmSaoPaulo'
 import {
   useBarbeiros,
   useCriarAgendamento,
@@ -60,9 +61,14 @@ export function useAgendarVM() {
   const [unidadeId, setUnidadeId] = useState<number | null>(null)
   const [servicoIds, setServicoIds] = useState<number[]>([])
   const [barbeiro, setBarbeiro] = useState<number | typeof QUALQUER_UM | null>(null)
-  const [hoje] = useState(() => hojeEmSaoPaulo())
-  const [data, setData] = useState(hoje)
-  const [inicio, setInicio] = useState<string | null>(null)
+  const hoje = useHojeEmSaoPaulo()
+  const [dataEscolhida, setData] = useState(hoje)
+  const [inicioEscolhido, setInicio] = useState<string | null>(null)
+  // Se o dia virou com a tela aberta, um dia que ficou no passado volta para hoje, e o
+  // horário escolhido nele deixa de valer.
+  const diaPassou = dataEscolhida < hoje
+  const data = diaPassou ? hoje : dataEscolhida
+  const inicio = diaPassou ? null : inicioEscolhido
   const [erro, setErro] = useState<string | null>(null)
   const [criado, setCriado] = useState<Agendamento | null>(null)
   // Idempotency-Key: a mesma enquanto o pedido é o mesmo (novas tentativas), outra se ele muda.
