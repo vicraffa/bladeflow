@@ -19,6 +19,53 @@ export const textos = {
       NAO_COMPARECEU: 'Não compareceu',
     } as Record<string, string>,
     semBarbeiro: 'Barbeiro a definir pela barbearia',
+    historico: 'Ver agendamentos anteriores',
+  },
+  detalhe: {
+    voltar: 'Voltar',
+    titulo: 'Seu agendamento',
+    carregando: 'Carregando o agendamento…',
+    erro: 'Não foi possível carregar o agendamento.',
+    naoEncontrado: 'Este agendamento não foi encontrado.',
+    tentarDeNovo: 'Tentar de novo',
+    status: 'Situação',
+    valorDoAtendimento: 'Valor do atendimento',
+    canceladoPorVoce: (quando: string) => `Cancelado por você ${quando}`,
+    canceladoPelaBarbearia: (quando: string) => `Cancelado pela barbearia ${quando}`,
+    cancelar: 'Cancelar agendamento',
+    prazo: {
+      dentro: (ate: string) =>
+        `Cancelando até ${ate}, o crédito da assinatura volta para você. Depois disso, o crédito não volta.`,
+      ateOInicio: 'Cancelando antes do início do horário, o crédito da assinatura volta para você.',
+      fora: (ate: string) =>
+        `O prazo para o crédito da assinatura voltar acabou ${ate}. Se cancelar agora, o crédito não volta.`,
+      semUnidade:
+        'Dentro do prazo da unidade, o crédito da assinatura volta para você. Depois dele, não volta.',
+    },
+    confirmacao: {
+      titulo: 'Cancelar este agendamento?',
+      sim: 'Sim, cancelar',
+      cancelando: 'Cancelando…',
+      nao: 'Não, manter',
+      semRemarcacao: 'Não dá para remarcar: para outro horário, faça um novo agendamento.',
+    },
+    cancelado: {
+      titulo: 'Agendamento cancelado',
+      devolveu: 'O crédito da assinatura voltou para você.',
+      naoDevolveu:
+        'O crédito da assinatura não voltou, porque o cancelamento foi depois do prazo da unidade.',
+    },
+    jaComecou: 'Depois do início do horário, só a barbearia pode cancelar.',
+  },
+  historico: {
+    titulo: 'Agendamentos anteriores',
+    voltar: 'Voltar',
+    carregando: 'Carregando…',
+    erro: 'Não foi possível carregar os agendamentos anteriores.',
+    tentarDeNovo: 'Tentar de novo',
+    nenhum: 'Você ainda não tem agendamentos anteriores.',
+    mais: 'Carregar mais',
+    carregandoMais: 'Carregando…',
   },
   agendar: {
     voltar: 'Voltar',
@@ -106,4 +153,17 @@ export const errosDoAgendamento: MapaDeErros = {
     titulo: 'Seu plano já tem o máximo de agendamentos futuros.',
     mensagem: 'Cancele um deles ou peça à barbearia para agendar como avulso.',
   },
+}
+
+export const errosDoCancelamento: MapaDeErros = {
+  JA_COMECOU: {
+    titulo: 'O horário já começou.',
+    mensagem: 'Depois do início, só a barbearia pode cancelar.',
+  },
+  STATUS_INVALIDO: { titulo: 'Este agendamento já foi finalizado e não pode mais ser cancelado.' },
+  PAGAMENTO_VALIDO: {
+    titulo: 'Este atendimento já tem pagamento registrado.',
+    mensagem: 'Fale com a barbearia.',
+  },
+  NAO_ENCONTRADO: { titulo: 'Este agendamento não foi encontrado.' },
 }

@@ -3,7 +3,7 @@ import { formatarDiaCurto, hojeEmSaoPaulo, somarDias } from '@bladeflow/dominio'
 import { http, HttpResponse } from 'msw'
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library'
 import { iniciarSessao } from '@/lib/sessao'
-import { INTERVALO_DA_CONFERENCIA_MS } from '@/lib/useHojeEmSaoPaulo'
+import { INTERVALO_DA_CONFERENCIA_MS } from '@/lib/useAgora'
 import { exemplos, json, problema, rota, servidor, sessao } from '@/testes/servidor'
 
 const hoje = hojeEmSaoPaulo()
