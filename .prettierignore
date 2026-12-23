@@ -5,6 +5,8 @@ pnpm-lock.yaml
 pacotes/api-client/openapi.json
 pacotes/api-client/src/gerado/
 **/dist/
+app/.expo/
+app/expo-env.d.ts
 **/coverage/
 painel/test-results/
 painel/playwright-report/

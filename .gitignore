@@ -25,6 +25,7 @@ target/
 node_modules/
 dist/
 .expo/
+app/expo-env.d.ts
 coverage/
 *.tsbuildinfo
 

@@ -1,4 +1,10 @@
-# Pacotes do monorepo (ADR-0008). O app (Expo) entra quando existir.
+# Pacotes do monorepo (ADR-0008).
 packages:
   - painel
+  - app
   - pacotes/*
+
+# Scripts de instalação: nenhum roda. O @parcel/watcher (dependência do Metro/Expo) já traz o
+# binário pronto pelos pacotes opcionais da plataforma; o script dele só compila como reserva.
+allowBuilds:
+  '@parcel/watcher': false
