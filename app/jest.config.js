@@ -7,6 +7,9 @@ module.exports = {
   // O renderRouter do Expo Router liga os timers falsos. O fetch do Node (e o MSW) depende de
   // nextTick, setImmediate e queueMicrotask reais para entregar as respostas.
   fakeTimers: { doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] },
+  // O primeiro teste de cada arquivo carrega o Expo Router inteiro. No CI, rodando junto com os
+  // testes do painel, isso passou dos 5 s padrão do Jest.
+  testTimeout: 20_000,
   testEnvironment: '<rootDir>/jest.ambiente.js',
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   // O preset não transforma .mjs.
