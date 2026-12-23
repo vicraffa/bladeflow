@@ -34,7 +34,7 @@ Tela inicial após o login: `/agenda` (ADMIN, ATENDENTE) ou `/minha-agenda` (só
 
 ## Estrutura da tela
 - **Menu lateral** (no celular, gaveta): Agenda, Pendências (com contador), Clientes, Assinaturas, Relatórios; o ADMIN vê também a seção "Gestão" com Planos, Cadastros e Equipe. No rodapé ficam o nome do usuário, a Conta e o botão Sair.
-- **Seletor de unidade** no topo: "Todas as unidades" ou uma unidade. Vai na URL e fica lembrado no aparelho.
+- **Seletor de unidade** no topo: "Todas as unidades" ou uma unidade. Vai na URL e fica lembrado no aparelho. No celular, fica numa linha própria, abaixo do título.
 - **Painéis laterais** para criar e ver agendamentos, sem sair da agenda. **Diálogos** só para confirmações (cancelar, encaixe, anular).
 - **Toasts** com a mensagem do `codigo` do erro (mapa por feature) e mensagem genérica de reserva.
 
@@ -120,6 +120,14 @@ No **encaixe**, o passo 4 aceita horário fora da jornada ou bloqueado, com avis
 - **Pagamento do ciclo da assinatura:** a correção mostra só forma e gorjeta, e o botão "Anular" não aparece (P39).
 - **"Registrar pagamento"** aparece a partir do início do atendimento, em Agendado, Concluído ou Não atualizado, com valor devido e sem pagamento válido (P39).
 
+### Cadastros: prévia das mudanças de barbeiro (P12, P14, P36)
+- Realocar, Inativar barbeiro, Bloquear e Salvar jornada consultam antes a prévia da API (`.../realocacao/previa`, `.../inativacao/previa`, `.../bloqueios/previa`, `POST .../jornada/previa`).
+- Sem agendamentos afetados, a mudança é aplicada direto, sem diálogo.
+- Com afetados, abre o diálogo "Agendamentos afetados": quantos são, a lista (data e hora, cliente, serviços) e a explicação "Cada agendamento vai para outro barbeiro livre da mesma unidade, com o mesmo preço e o crédito reservado. O que não couber fica em Pendências › Sem barbeiro, para a recepção atribuir ou cancelar." Ações: "Voltar" e, em vermelho (destrutivo), "Confirmar e realocar" / "Confirmar e inativar" / "Confirmar e bloquear" / "Confirmar e salvar jornada".
+- A confirmação envia `idsPrevia`. Se a agenda mudou nesse meio-tempo (422 `CONFIRMACAO_NECESSARIA`), o diálogo mostra a lista nova com o aviso "A agenda mudou enquanto você revisava. Confira a lista atualizada e confirme de novo."
+- Depois de aplicar, a agenda e as pendências são recarregadas.
+- Feita direto no código com o catálogo de [`padroes/design.md`](padroes/design.md), sem Figma; aprovada por capturas em 1440 e 360 px em 22/12/2026.
+
 ### Rodada 3: regras já decididas (telas pendentes por limite do Figma)
 - **Clientes:** busca por nome ou telefone, filtro de assinatura e tabela com Cliente, Assinatura (ou "Sem acesso ao app", ou "Expirada em…"), Último atendimento, Próximo agendamento e "Ver ficha".
 - **Ficha do cliente:**
@@ -177,7 +185,7 @@ Valores exatos dos fundamentos e o catálogo de componentes: [`padroes/design.md
 | 5 | Planos, cadastros (unidades, serviços, barbeiros com jornada, bloqueios e prévias de realocação, P12/P14) e Equipe | — |
 | 6 | Relatórios: caixa, produção e assinaturas, com CSV | — |
 
-**Cadastros (unidades, serviços, barbeiros com jornada, preços e bloqueios) fora da rodada 5:** feitos direto no código com o catálogo de [`padroes/design.md`](padroes/design.md), sem tela no Figma, e aprovados por captura de tela em 1440 e 360 px (aprovação pendente). As prévias de realocação (P12, P14) continuam na rodada 5.
+**Cadastros (unidades, serviços, barbeiros com jornada, preços e bloqueios) fora da rodada 5:** feitos direto no código com o catálogo de [`padroes/design.md`](padroes/design.md), sem tela no Figma, e aprovados por captura de tela em 1440 e 360 px (aprovados em 22/12/2026). As prévias das mudanças de barbeiro (P12, P14, P36) também foram feitas direto no código, com a mesma aprovação por captura (aprovada em 22/12/2026).
 
 ## Fundamentos visuais
 Resumo. Os valores exatos e o catálogo de componentes estão em [`padroes/design.md`](padroes/design.md).

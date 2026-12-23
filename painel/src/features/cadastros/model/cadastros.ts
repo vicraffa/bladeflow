@@ -3,6 +3,7 @@
 import type { Esquemas } from '@bladeflow/api-client'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, exigir } from '@/lib/api'
+import { agendaKeys } from '@/shared/model/agendamento'
 import { cadastrosKeys } from '@/shared/model/catalogo'
 
 export type Intervalo = Esquemas['IntervaloResposta']
@@ -10,6 +11,7 @@ export type IntervaloEnviado = Esquemas['IntervaloJson']
 export type Excecao = Esquemas['ExcecaoResposta']
 export type BarbeiroDetalhe = Esquemas['BarbeiroDetalheResposta']
 export type Bloqueio = Esquemas['BloqueioResposta']
+export type Afetado = Esquemas['AfetadoResposta']
 export type DadosDaUnidade = Esquemas['UnidadeRequest']
 export type DadosDoServico = Esquemas['ServicoRequest']
 export type DadosDoBarbeiro = Esquemas['BarbeiroRequest']
@@ -20,6 +22,20 @@ function useMutacaoDoCadastro<V, R>(executar: (variaveis: V) => Promise<R>) {
   return useMutation({
     mutationFn: executar,
     onSuccess: () => cliente.invalidateQueries({ queryKey: cadastrosKeys.tudo }),
+  })
+}
+
+// Mudança de barbeiro que pode afetar a agenda futura: também recarrega agenda e pendências.
+function useMutacaoComAgendaFutura<V, R>(executar: (variaveis: V) => Promise<R>) {
+  const cliente = useQueryClient()
+  return useMutation({
+    mutationFn: executar,
+    onSuccess: () =>
+      Promise.all([
+        cliente.invalidateQueries({ queryKey: cadastrosKeys.tudo }),
+        cliente.invalidateQueries({ queryKey: agendaKeys.tudo }),
+        cliente.invalidateQueries({ queryKey: ['pendencias'] }),
+      ]),
   })
 }
 
@@ -149,37 +165,95 @@ export function useDefinirServicosDoBarbeiro() {
   )
 }
 
+// Prévias (P36): só leitura, sem invalidar nada. A View não chama estas funções; o ViewModel chama.
+
+export function buscarPreviaDaJornada(id: number, semana: IntervaloEnviado[]): Promise<Afetado[]> {
+  return exigir(
+    api.POST('/v1/barbeiros/{id}/jornada/previa', { params: { path: { id } }, body: semana }),
+  )
+}
+
+export function buscarPreviaDaRealocacao(id: number, unidadeId: number): Promise<Afetado[]> {
+  return exigir(
+    api.GET('/v1/barbeiros/{id}/realocacao/previa', {
+      params: { path: { id }, query: { unidadeId } },
+    }),
+  )
+}
+
+export function buscarPreviaDaInativacao(id: number): Promise<Afetado[]> {
+  return exigir(api.GET('/v1/barbeiros/{id}/inativacao/previa', { params: { path: { id } } }))
+}
+
+export function buscarPreviaDoBloqueio(
+  id: number,
+  inicio: string,
+  fim: string,
+): Promise<Afetado[]> {
+  return exigir(
+    api.GET('/v1/barbeiros/{id}/bloqueios/previa', {
+      params: { path: { id }, query: { inicio, fim } },
+    }),
+  )
+}
+
+// Mudanças: `idsPrevia` vai na query, como confirmação dos afetados (P36).
+
 export function useDefinirJornada() {
-  return useMutacaoDoCadastro(({ id, semana }: { id: number; semana: IntervaloEnviado[] }) =>
-    exigir(api.PUT('/v1/barbeiros/{id}/jornada', { params: { path: { id } }, body: semana })),
+  return useMutacaoComAgendaFutura(
+    ({ id, semana, idsPrevia }: { id: number; semana: IntervaloEnviado[]; idsPrevia?: number[] }) =>
+      exigir(
+        api.PUT('/v1/barbeiros/{id}/jornada', {
+          params: { path: { id }, query: { idsPrevia } },
+          body: semana,
+        }),
+      ),
   )
 }
 
 export function useRealocarBarbeiro() {
-  return useMutacaoDoCadastro(({ id, unidadeId }: { id: number; unidadeId: number }) =>
-    exigir(
-      api.POST('/v1/barbeiros/{id}/realocacao', {
-        params: { path: { id } },
-        body: { unidadeId },
-      }),
-    ),
+  return useMutacaoComAgendaFutura(
+    ({ id, unidadeId, idsPrevia }: { id: number; unidadeId: number; idsPrevia?: number[] }) =>
+      exigir(
+        api.POST('/v1/barbeiros/{id}/realocacao', {
+          params: { path: { id }, query: { idsPrevia } },
+          body: { unidadeId },
+        }),
+      ),
   )
 }
 
 export function useAtivacaoDoBarbeiro() {
-  return useMutacaoDoCadastro(({ id, ativo }: { id: number; ativo: boolean }) =>
-    ativo
-      ? exigir(api.POST('/v1/barbeiros/{id}/reativacao', { params: { path: { id } } }))
-      : exigir(api.POST('/v1/barbeiros/{id}/inativacao', { params: { path: { id } } })),
+  return useMutacaoComAgendaFutura(
+    ({ id, ativo, idsPrevia }: { id: number; ativo: boolean; idsPrevia?: number[] }) =>
+      ativo
+        ? exigir(api.POST('/v1/barbeiros/{id}/reativacao', { params: { path: { id } } }))
+        : exigir(
+            api.POST('/v1/barbeiros/{id}/inativacao', {
+              params: { path: { id }, query: { idsPrevia } },
+            }),
+          ),
   )
 }
 
 export function useBloquear() {
-  return useMutacaoDoCadastro(
-    ({ id, inicio, fim, motivo }: { id: number; inicio: string; fim: string; motivo: string }) =>
+  return useMutacaoComAgendaFutura(
+    ({
+      id,
+      inicio,
+      fim,
+      motivo,
+      idsPrevia,
+    }: {
+      id: number
+      inicio: string
+      fim: string
+      motivo: string
+      idsPrevia?: number[]
+    }) =>
       exigir(
         api.POST('/v1/barbeiros/{id}/bloqueios', {
-          params: { path: { id } },
+          params: { path: { id }, query: { idsPrevia } },
           body: { inicio, fim, motivo },
         }),
       ),
