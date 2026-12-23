@@ -12,6 +12,10 @@ import {
 } from '@bladeflow/dominio'
 import { useBarbeiros, useServicos, useUnidades } from '@/shared/model/catalogo'
 import {
+  buscarPreviaDaInativacao,
+  buscarPreviaDaJornada,
+  buscarPreviaDaRealocacao,
+  buscarPreviaDoBloqueio,
   useApagarBloqueio,
   useAtivacaoDoBarbeiro,
   useBarbeiro,
@@ -23,6 +27,7 @@ import {
 } from '../model/cadastros'
 import { minutos, naGrade } from '../model/semana'
 import { textos } from '../textos'
+import { useConfirmacaoDaAgendaFutura } from './agendaFutura'
 import {
   avisarErro,
   erroDaSemanaDaApi,
@@ -162,6 +167,7 @@ export function useDetalheDoBarbeiroVM(id: number) {
   const ativacao = useAtivacaoDoBarbeiro()
   const bloquear = useBloquear()
   const apagarBloqueio = useApagarBloqueio()
+  const confirmacao = useConfirmacaoDaAgendaFutura()
 
   const barbeiro = consulta.data?.barbeiro
   const ativo = barbeiro?.ativo ?? true
@@ -198,6 +204,10 @@ export function useDetalheDoBarbeiroVM(id: number) {
   })
 
   const unidadeAtual = unidades.data?.find((u) => u.id === barbeiro?.unidadeId)
+  const outrasUnidades = (unidades.data ?? [])
+    .filter((u) => u.id !== barbeiro?.unidadeId)
+    .map((u) => ({ id: String(u.id), nome: u.nome ?? '' }))
+  const nomeDaUnidadeNova = outrasUnidades.find((u) => u.id === unidadeNova)?.nome ?? ''
 
   return {
     carregando: consulta.isPending,
@@ -240,16 +250,18 @@ export function useDetalheDoBarbeiroVM(id: number) {
     },
 
     semana,
-    salvandoJornada: definirJornada.isPending,
+    salvandoJornada: definirJornada.isPending || confirmacao.ocupado,
     salvarJornada: async () => {
       const lista = semana.paraEnvio()
       if (!lista) return
-      try {
-        await definirJornada.mutateAsync({ id, semana: lista })
-        toast.success(t.jornadaSalva)
-      } catch (erro) {
-        semana.setErro(erroDaSemanaDaApi(erro))
-      }
+      await confirmacao.iniciar({
+        titulo: t.previa.tituloJornada,
+        rotuloConfirmar: t.previa.confirmarJornada,
+        previa: () => buscarPreviaDaJornada(id, lista),
+        aplicar: (idsPrevia) => definirJornada.mutateAsync({ id, semana: lista, idsPrevia }),
+        aoAplicar: () => toast.success(t.jornadaSalva),
+        aoFalhar: (erro) => semana.setErro(erroDaSemanaDaApi(erro)),
+      })
     },
 
     bloqueios: (consulta.data?.bloqueiosFuturos ?? []).map((b) => ({
@@ -259,20 +271,22 @@ export function useDetalheDoBarbeiroVM(id: number) {
       motivo: b.motivo ?? '',
     })),
     formBloqueio,
-    salvandoBloqueio: formBloqueio.formState.isSubmitting,
+    salvandoBloqueio: formBloqueio.formState.isSubmitting || confirmacao.ocupado,
     criarBloqueio: formBloqueio.handleSubmit(async (d) => {
-      try {
-        await bloquear.mutateAsync({
-          id,
-          inicio: instanteEmSaoPaulo(d.inicioData, d.inicioHora),
-          fim: instanteEmSaoPaulo(d.fimData, d.fimHora),
-          motivo: d.motivo,
-        })
-        toast.success(t.bloqueioCriado)
-        formBloqueio.reset()
-      } catch (erro) {
-        mostrarErroNoFormulario(formBloqueio, erro, ['motivo'])
-      }
+      const inicio = instanteEmSaoPaulo(d.inicioData, d.inicioHora)
+      const fim = instanteEmSaoPaulo(d.fimData, d.fimHora)
+      await confirmacao.iniciar({
+        titulo: t.previa.tituloBloqueio,
+        rotuloConfirmar: t.previa.confirmarBloqueio,
+        previa: () => buscarPreviaDoBloqueio(id, inicio, fim),
+        aplicar: (idsPrevia) =>
+          bloquear.mutateAsync({ id, inicio, fim, motivo: d.motivo, idsPrevia }),
+        aoAplicar: () => {
+          toast.success(t.bloqueioCriado)
+          formBloqueio.reset()
+        },
+        aoFalhar: (erro) => mostrarErroNoFormulario(formBloqueio, erro, ['motivo']),
+      })
     }),
     removerBloqueio: async (bloqueioId: number) => {
       try {
@@ -283,32 +297,49 @@ export function useDetalheDoBarbeiroVM(id: number) {
       }
     },
 
-    outrasUnidades: (unidades.data ?? [])
-      .filter((u) => u.id !== barbeiro?.unidadeId)
-      .map((u) => ({ id: String(u.id), nome: u.nome ?? '' })),
+    outrasUnidades,
     unidadeNova,
     setUnidadeNova,
-    realocando: realocar.isPending,
+    realocando: realocar.isPending || confirmacao.ocupado,
     realocar: async () => {
       if (!unidadeNova) return
-      try {
-        await realocar.mutateAsync({ id, unidadeId: Number(unidadeNova) })
-        setUnidadeNova('')
-        toast.success(t.realocado)
-      } catch (erro) {
-        avisarErro(erro)
-      }
+      const unidadeId = Number(unidadeNova)
+      await confirmacao.iniciar({
+        titulo: t.previa.tituloRealocacao(nomeDaUnidadeNova),
+        rotuloConfirmar: t.previa.confirmarRealocacao,
+        previa: () => buscarPreviaDaRealocacao(id, unidadeId),
+        aplicar: (idsPrevia) => realocar.mutateAsync({ id, unidadeId, idsPrevia }),
+        aoAplicar: () => {
+          setUnidadeNova('')
+          toast.success(t.realocado)
+        },
+        aoFalhar: avisarErro,
+      })
     },
 
-    alternandoSituacao: ativacao.isPending,
+    alternandoSituacao: ativacao.isPending || confirmacao.ocupado,
     alternarSituacao: async () => {
-      try {
-        await ativacao.mutateAsync({ id, ativo: !ativo })
-        toast.success(ativo ? t.inativado : t.reativado)
-      } catch (erro) {
-        avisarErro(erro)
+      if (!ativo) {
+        // Reativar não afeta agenda: sem prévia.
+        try {
+          await ativacao.mutateAsync({ id, ativo: true })
+          toast.success(t.reativado)
+        } catch (erro) {
+          avisarErro(erro)
+        }
+        return
       }
+      await confirmacao.iniciar({
+        titulo: t.previa.tituloInativacao,
+        rotuloConfirmar: t.previa.confirmarInativacao,
+        previa: () => buscarPreviaDaInativacao(id),
+        aplicar: (idsPrevia) => ativacao.mutateAsync({ id, ativo: false, idsPrevia }),
+        aoAplicar: () => toast.success(t.inativado),
+        aoFalhar: avisarErro,
+      })
     },
+
+    confirmacao,
   }
 }
 

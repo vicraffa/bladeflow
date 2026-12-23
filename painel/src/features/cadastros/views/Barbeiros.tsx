@@ -29,6 +29,7 @@ import type { BarbeirosVM, DetalheDoBarbeiroVM, NovoBarbeiroVM } from '../viewmo
 import { BarraDaLista, ListaCarregando, ListaVazia } from '@/shared/views/Listas'
 import { Secao } from '@/shared/views/Secao'
 import { Situacao } from '@/shared/views/Situacao'
+import { DialogoDaPrevia } from './DialogoDaPrevia'
 import { EditorDeSemana } from './comum'
 
 const t = textos.barbeiros
@@ -313,7 +314,7 @@ export function DetalheDoBarbeiro({
               noValidate
               className="flex flex-col gap-4 rounded-md border border-border p-4"
             >
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Campo
                   id="bloqueio-inicio-data"
                   rotulo={t.inicioData}
@@ -405,6 +406,7 @@ export function DetalheDoBarbeiro({
           </Bloco>
         </div>
       </div>
+      <DialogoDaPrevia vm={vm.confirmacao} />
     </div>
   )
 }

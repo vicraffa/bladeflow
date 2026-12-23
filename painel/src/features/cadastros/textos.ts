@@ -161,6 +161,26 @@ export const textos = {
     reativado: 'Barbeiro reativado',
     inativoAviso: 'Barbeiro inativo: reative para alterar serviços, jornada, bloqueios ou unidade.',
     erroPreco: 'Informe um valor com até 2 casas, ex.: 45,00.',
+    previa: {
+      tituloRealocacao: (unidade: string) => `Realocar para ${unidade}?`,
+      tituloInativacao: 'Inativar barbeiro?',
+      tituloBloqueio: 'Criar bloqueio?',
+      tituloJornada: 'Salvar a nova jornada?',
+      quantos: (n: number) =>
+        n === 1
+          ? '1 agendamento futuro será afetado.'
+          : `${n} agendamentos futuros serão afetados.`,
+      explicacao:
+        'Cada agendamento vai para outro barbeiro livre da mesma unidade, com o mesmo preço e o crédito reservado. O que não couber fica em Pendências › Sem barbeiro, para a recepção atribuir ou cancelar.',
+      mudou:
+        'A agenda mudou enquanto você revisava. Confira a lista atualizada e confirme de novo.',
+      voltar: 'Voltar',
+      confirmarRealocacao: 'Confirmar e realocar',
+      confirmarInativacao: 'Confirmar e inativar',
+      confirmarBloqueio: 'Confirmar e bloquear',
+      confirmarJornada: 'Confirmar e salvar jornada',
+      listaRotulo: 'Agendamentos afetados',
+    },
   },
   validacao: {
     obrigatorio: 'Preencha este campo.',

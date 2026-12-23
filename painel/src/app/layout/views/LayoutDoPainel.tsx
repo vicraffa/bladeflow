@@ -143,7 +143,7 @@ export function LayoutDoPainel({ vm, children }: { vm: LayoutVM; children: React
       </Sheet>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center gap-3 border-b border-border px-4 py-3 lg:h-16 lg:px-6 lg:py-0">
+        <header className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3 lg:h-16 lg:px-6 lg:py-0">
           <Button
             variant="ghost"
             size="icon-sm"
@@ -154,7 +154,7 @@ export function LayoutDoPainel({ vm, children }: { vm: LayoutVM; children: React
             <Menu className="size-5" aria-hidden />
           </Button>
           <h1 className="min-w-0 flex-1 truncate text-xl font-semibold">{vm.titulo}</h1>
-          {vm.mostraUnidade && <SeletorDeUnidade vm={vm} className="w-36 sm:w-52" />}
+          {vm.mostraUnidade && <SeletorDeUnidade vm={vm} className="w-full sm:w-52" />}
         </header>
         <main className="min-w-0 flex-1 p-4 lg:p-6">{children}</main>
       </div>

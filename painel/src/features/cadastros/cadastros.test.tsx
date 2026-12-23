@@ -1,9 +1,11 @@
 import type { Esquemas } from '@bladeflow/api-client'
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { http } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { renderizarApp } from '@/testes/renderizar'
 import { exemplos, json, problema, servidor, sessaoCom } from '@/testes/servidor'
+import type { ConfirmacaoDaAgendaFutura } from './viewmodels/agendaFutura'
+import { DialogoDaPrevia } from './views/DialogoDaPrevia'
 
 function painel() {
   return within(screen.getByRole('dialog'))
@@ -285,6 +287,7 @@ describe('Cadastros · Barbeiros', () => {
         enviados.servicos = await request.json()
         return json(joao)
       }),
+      http.post('/v1/barbeiros/:id/jornada/previa', () => json([])),
       http.put('/v1/barbeiros/:id/jornada', async ({ request }) => {
         enviados.jornada = await request.json()
         return json([])
@@ -323,6 +326,7 @@ describe('Cadastros · Barbeiros', () => {
       http.get('/v1/barbeiros/:id', () =>
         json({ barbeiro: joao, jornada: [], bloqueiosFuturos: [] }),
       ),
+      http.get('/v1/barbeiros/:id/bloqueios/previa', () => json([])),
       http.post('/v1/barbeiros/:id/bloqueios', async ({ request }) => {
         corpo = await request.json()
         return json({ id: 1 }, 201)
@@ -343,5 +347,28 @@ describe('Cadastros · Barbeiros', () => {
         motivo: 'Consulta',
       }),
     )
+  })
+})
+
+describe('Cadastros · Barbeiros · prévia da agenda futura', () => {
+  it('o diálogo da prévia mostra os afetados e o botão de confirmar', () => {
+    const vm: ConfirmacaoDaAgendaFutura = {
+      aberto: true,
+      titulo: 'Realocar para Norte?',
+      rotuloConfirmar: 'Confirmar e realocar',
+      quantos: '1 agendamento futuro será afetado.',
+      itens: [
+        { id: 7, quando: '23/12/2026 10:00–10:30', cliente: 'Maria Souza', servicos: 'Corte' },
+      ],
+      mudou: false,
+      ocupado: false,
+      iniciar: async () => undefined,
+      confirmar: async () => undefined,
+      fechar: () => undefined,
+    }
+    render(<DialogoDaPrevia vm={vm} />)
+    expect(screen.getByText(/Maria Souza/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Confirmar e realocar' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Voltar' })).toBeInTheDocument()
   })
 })
